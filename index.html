@@ -243,6 +243,15 @@
     }
     #stageCanvas { display: block; width: 100%; height: 100%; }
 
+    /* Przycisk losowania podpisu — zawsze widoczny pod podglądem */
+    .act-btn.stage-random {
+      flex: 0 0 auto;
+      width: 100%;
+      min-height: 44px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
     /* Podpis na podglądzie: co tu widać */
     .stage-tag {
       position: absolute;
@@ -755,6 +764,7 @@
           <canvas id="stageCanvas"></canvas>
           <div class="stage-tag">Podgląd</div>
         </div>
+        <button class="act-btn accent stage-random" onclick="randomizeSubtitle()" title="Wstaw losowe hasło z zestawu">🎲 Losuj podpis</button>
       </section>
 
       <!-- KROKI -->
@@ -809,9 +819,7 @@
             </button>
             <div class="acc-body" id="body-tekst">
               <p class="field-label">Podpis to napis pod logo. Ma zawsze ten sam kolor co logo.</p>
-              <button class="act-btn accent big" onclick="randomizeSubtitle()" title="Wstaw losowe hasło">🎲 Losuj hasło</button>
-
-              <label class="field-label" for="inSubText">…albo wpisz swój tekst (litery zmienią się na wielkie):</label>
+              <label class="field-label" for="inSubText">Wpisz swój tekst (litery zmienią się na wielkie) albo wylosuj hasło przyciskiem 🎲 pod podglądem:</label>
               <input type="text" class="text-input" id="inSubText" value="HEAT RESISTANT • THERMO ACTIVE" placeholder="Wpisz swój tekst…" oninput="setParam('subText', this.value)" />
               <div class="act-row">
                 <button class="act-btn" onclick="insertDot()" title="Dopisz kropkę rozdzielającą •">Wstaw •</button>

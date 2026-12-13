@@ -48,8 +48,8 @@ główny kolor pliku źródłowego).
 
 | Przycisk | Co robi |
 |---|---|
-| 🎲 Losuj hasło | wstawia losowe hasło z pliku `podpisy_451_f_zestaw_do_losowania.txt` |
-| Pole tekstowe | albo wpisz swój tekst (zawsze wielkimi literami) |
+| 🎲 Losuj podpis (pod podglądem, zawsze widoczny) | wstawia losowe hasło z pliku `podpisy_451_f_zestaw_do_losowania.txt` |
+| Pole tekstowe | wpisz swój tekst (zawsze wielkimi literami) |
 | Wstaw • | dopisuje kropkę rozdzielającą |
 | Ukryj / Pokaż podpis | chowa albo pokazuje podpis |
 | Zmień wygląd podpisu (Rozwiń ▾) | wielkość liter, odstęp od logo, rozstrzelenie liter, czcionka |
