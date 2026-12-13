@@ -421,6 +421,18 @@
     }
     textarea:focus { border-color: var(--accent); }
 
+    /* Informacja: losowanie z wczytanego pliku */
+    .pool-note {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+      font-size: 12px; color: var(--text-muted); line-height: 1.45;
+    }
+    .pool-note b { color: var(--text-main); word-break: break-all; }
+    .pool-reset {
+      border: 0; background: none; padding: 6px 0; min-height: 32px;
+      color: var(--accent); font: inherit; font-weight: 700;
+      text-decoration: underline; cursor: pointer;
+    }
+
     /* Przyciski akcji w krokach */
     .act-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .act-btn {
@@ -1010,6 +1022,15 @@
                 <button class="act-btn" id="btnRandomize">🎲 Losuj zdania</button>
                 <button class="act-btn" id="btnClear">✕ Wyczyść</button>
               </div>
+              <input id="textFileInput" type="file" accept=".txt,text/plain" class="hidden" />
+              <div class="act-row">
+                <button class="act-btn" id="btnLoadText" title="Wczytaj tekst z pliku .txt — losowanie będzie brało zdania z tego pliku">📂 Wczytaj plik .txt</button>
+                <button class="act-btn" id="btnSaveText" title="Zapisz tekst z pola jako plik .txt">💾 Zapisz jako .txt</button>
+              </div>
+              <div class="pool-note hidden" id="poolNote">
+                <span>🎲 Losuję zdania z pliku <b id="poolName"></b> (<span id="poolCount"></span>)</span>
+                <button type="button" class="pool-reset" id="btnPoolReset">wróć do wbudowanych zdań</button>
+              </div>
               <button class="act-btn toggle on" id="btnLoop">Powtarzaj tekst, aż wypełni cały blok</button>
             </div>
           </div>
@@ -1365,8 +1386,12 @@
     const BG_FILE = { '#f4f5f7': 'biale', '#0f1115': 'czarne', '#2a2e38': 'grafit', '#ff5500': 'pomarancz', transparent: 'bez-tla' };
     const ALIGN_NAMES = { 'justify-all': 'pełny blok', justify: 'justowanie', left: 'do lewej', center: 'do środka' };
 
+    // Zdania z wczytanego pliku .txt (null = losujemy z wbudowanej listy)
+    let textPool = null;      // tablica zdań
+    let textPoolName = '';    // nazwa pliku, do podpisu
+
     function generateRandomText() {
-      const copy = POLISH_SENTENCES.slice();
+      const copy = (textPool && textPool.length ? textPool : POLISH_SENTENCES).slice();
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
@@ -1819,7 +1844,7 @@
 
       const words = state.text.trim() ? state.text.trim().split(/\s+/).length : 0;
       $('subText').textContent = !words ? 'brak tekstu' :
-        (state.textIsRandom ? 'wylosowane polskie zdania' : 'własny tekst, ' + words + ' słów') +
+        (state.textIsRandom ? (textPool ? 'wylosowane z pliku ' + textPoolName : 'wylosowane polskie zdania') : 'własny tekst, ' + words + ' słów') +
         (state.loopText ? ', powtarzany' : '');
       $('subText').classList.toggle('warn', !words);
 
@@ -1935,6 +1960,109 @@
       textInput.focus();
       schedulePreview();
     });
+    // --- Plik tekstowy: wczytaj / zapisz / losuj z niego ---
+    const POOL_KEY = 'typografia_textPool';
+
+    // Dzieli tekst na zdania. Każdy wiersz osobno, więc wiersze bez kropek
+    // (np. lista haseł, wiersz) też stają się osobnymi zdaniami do losowania.
+    function splitSentences(text) {
+      const out = [];
+      text.split(/\r?\n/).forEach(function (line) {
+        const parts = line.match(/[^.!?\u2026]+(?:[.!?\u2026]+[\u201D"\u00BB')\]]*|$)/g) || [];
+        parts.forEach(function (p) {
+          const s = p.replace(/\s+/g, ' ').trim();
+          if (/[\p{L}\p{N}]/u.test(s)) out.push(s);
+        });
+      });
+      return out;
+    }
+    function pluralZdan(n) {
+      if (n === 1) return '1 zdanie';
+      const d = n % 10, dd = n % 100;
+      return n + (d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? ' zdania' : ' zdań');
+    }
+    function syncPoolNote() {
+      $('poolNote').classList.toggle('hidden', !textPool);
+      if (textPool) {
+        $('poolName').textContent = textPoolName;
+        $('poolCount').textContent = pluralZdan(textPool.length);
+      }
+    }
+    function setPool(sentences, name, persist) {
+      textPool = sentences && sentences.length ? sentences : null;
+      textPoolName = textPool ? name : '';
+      if (persist) {
+        try {
+          if (textPool) window.localStorage.setItem(POOL_KEY, JSON.stringify({ name: name, sentences: sentences }));
+          else window.localStorage.removeItem(POOL_KEY);
+        } catch (e) { /* za duży plik albo zablokowany zapis — działa do zamknięcia strony */ }
+      }
+      syncPoolNote();
+    }
+    // Plik zapamiętany z poprzedniej wizyty
+    (function () {
+      try {
+        const saved = JSON.parse(safeStorage.get(POOL_KEY) || 'null');
+        if (saved && Array.isArray(saved.sentences) && saved.sentences.length) {
+          setPool(saved.sentences, String(saved.name || 'plik.txt'), false);
+          if (state.textIsRandom) { state.text = generateRandomText(); textInput.value = state.text; }
+        }
+      } catch (e) {}
+    })();
+
+    // Odczyt pliku: najpierw UTF-8; jeśli wyjdą krzaczki, próbujemy
+    // windows-1250 (stary Notatnik zapisuje polskie litery w tym kodowaniu).
+    function decodeText(buf) {
+      let txt = new TextDecoder('utf-8').decode(buf);
+      // (krzaczki = znak zastępczy U+FFFD)
+      if (txt.indexOf('�') !== -1) {
+        try { txt = new TextDecoder('windows-1250').decode(buf); } catch (e) {}
+      }
+      return txt.replace(/^﻿/, '');
+    }
+
+    $('btnLoadText').addEventListener('click', function () { $('textFileInput').click(); });
+    $('textFileInput').addEventListener('change', async function (e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const txt = decodeText(await file.arrayBuffer());
+        const sentences = splitSentences(txt);
+        if (!sentences.length) { showToast('W tym pliku nie ma tekstu.', 'error'); return; }
+        setPool(sentences, file.name, true);
+        state.text = txt.trim();
+        state.textIsRandom = false;
+        textInput.value = state.text;
+        schedulePreview();
+        showToast('Wczytano ' + file.name + ' — ' + pluralZdan(sentences.length) + ' do losowania', 'success');
+      } catch (err) {
+        showToast('Nie udało się wczytać tego pliku.', 'error');
+      }
+    });
+
+    $('btnSaveText').addEventListener('click', function () {
+      const txt = textInput.value;
+      if (!txt.trim()) { showToast('Pole tekstu jest puste — nie ma czego zapisać.', 'error'); return; }
+      // BOM na początku: Notatnik w Windows na pewno pokaże polskie litery
+      const blob = new Blob(['﻿' + txt.replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'blok-tekst.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      showToast('Zapisano blok-tekst.txt', 'success');
+    });
+
+    $('btnPoolReset').addEventListener('click', function () {
+      setPool(null, '', true);
+      randomize();
+      showToast('Losuję znowu z wbudowanych zdań');
+    });
+
     $('btnLoop').addEventListener('click', function () {
       state.loopText = !state.loopText;
       this.classList.toggle('on', state.loopText);
