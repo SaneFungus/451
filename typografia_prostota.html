@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5500'/%3E%3Ctext x='16' y='21' font-family='Georgia' font-weight='700' font-size='14' fill='white' text-anchor='middle'%3EAa%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Blok tekstu do druku</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Interfejs: Inter. Kroje do bloku: gotyckie i klasyczne, wszystkie z polskimi znakami -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Almendra:wght@400;700&family=Courier+Prime:wght@400;700&family=EB+Garamond:wght@400..800&family=Grenze+Gotisch:wght@100..900&family=Jacquard+24&family=MedievalSharp&family=Pirata+One&family=Playfair+Display:wght@400..900&family=Texturina:opsz,wght@12..72,100..900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS I RESET (te same co w Studiu Druku / Logo Studio 451°)
+       ===================================================================== */
+    :root {
+      --bg-outer: #08090c;
+      --bg-app: #0f1115;
+      --bg-card: #161920;
+      --bg-elevated: #20242e;
+      --bg-input: #12141a;
+      --border: #2a2f3b;
+      --border-light: #383f4f;
+      --text-main: #f4f6fa;
+      --text-muted: #a3abbb;
+      --accent: #ff5500;
+      --accent-hover: #ff6e26;
+      --accent-soft: rgba(255, 85, 0, 0.16);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-num: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Komputer: podgląd po lewej, kroki po prawej */
+    @media (min-width: 900px) {
+      .app-shell {
+        max-width: 1180px;
+        height: min(880px, 94dvh);
+        max-height: 94dvh;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      }
+      .app-body { flex-direction: row !important; }
+      .stage-column {
+        flex: 1 1 60% !important;
+        max-height: none !important;
+        height: 100% !important;
+        padding: 16px !important;
+      }
+      .controls-column {
+        flex: 0 0 420px !important;
+        border-top: none !important;
+        border-left: 1px solid var(--border);
+        border-radius: 0 !important;
+      }
+    }
+
+    /* Telefon poziomo: podgląd po lewej, kroki po prawej, na cały ekran */
+    @media (orientation: landscape) and (max-height: 560px) {
+      .app-shell {
+        max-width: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+      }
+      .app-body { flex-direction: row !important; }
+      .stage-column {
+        flex: 1 1 54% !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        height: 100% !important;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 10px !important;
+      }
+      .controls-column {
+        flex: 1 1 46% !important;
+        max-width: 440px;
+        border-top: none !important;
+        border-left: 1px solid var(--border);
+        border-radius: 0 !important;
+      }
+    }
+
+    /* =====================================================================
+       2. GÓRNY PASEK
+       ===================================================================== */
+    .top-bar {
+      height: 52px;
+      flex-shrink: 0;
+      padding: 0 10px;
+      padding-top: env(safe-area-inset-top, 0px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #ff8800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 85, 0, 0.3);
+    }
+
+    .brand-title { font-size: 13px; font-weight: 700; white-space: nowrap; display: none; }
+    @media (min-width: 560px) { .brand-title { display: block; } }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    .btn-top {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-top:active { transform: scale(0.95); }
+    .btn-top:disabled { opacity: 0.4; pointer-events: none; }
+    .btn-top.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(255, 85, 0, 0.3);
+    }
+    .btn-top.primary:hover { background: var(--accent-hover); }
+    .btn-top .long { display: none; }
+    @media (min-width: 400px) { .btn-top .long { display: inline; } }
+
+    /* =====================================================================
+       3. GŁÓWNY OBSZAR: PODGLĄD + KROKI
+       ===================================================================== */
+    .app-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stage-column {
+      flex: 0 0 48%;
+      min-height: 220px;
+      max-height: 52%;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 8px;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 10px 36px; /* dół: miejsce na plakietkę z wymiarem */
+    }
+
+    /* Płótno ma dokładnie proporcje nadruku; pomarańczowa ramka = brzeg bloku */
+    #previewCanvas {
+      display: block;
+      box-shadow: 0 0 0 1px var(--accent), 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    #previewCanvas.bg-white { background-color: #ffffff; }
+    #previewCanvas.bg-black { background-color: #000000; }
+    #previewCanvas.bg-checker,
+    .result-preview img.bg-checker {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #d8dce3 25%, transparent 25%),
+        linear-gradient(-45deg, #d8dce3 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d8dce3 75%),
+        linear-gradient(-45deg, transparent 75%, #d8dce3 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    /* Ciemna szachownica, gdy litery są jasne — inaczej białego tekstu nie widać */
+    #previewCanvas.bg-checker.dark,
+    .result-preview img.bg-checker.dark {
+      background-color: #1b1e26;
+      background-image:
+        linear-gradient(45deg, #2a2f3b 25%, transparent 25%),
+        linear-gradient(-45deg, #2a2f3b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a2f3b 75%),
+        linear-gradient(-45deg, transparent 75%, #2a2f3b 75%);
+    }
+
+    /* Wymiar i jakość — mała plakietka w rogu podglądu */
+    .stage-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      max-width: calc(100% - 20px);
+      background: rgba(15, 17, 21, 0.86);
+      border: 1px solid var(--border-light);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-tag.q-ok { border-color: rgba(52, 211, 153, 0.6); color: var(--ok); }
+    .stage-tag.q-warn { border-color: rgba(251, 191, 36, 0.6); color: var(--warn); }
+
+    /* Przyciski pod podglądem (jak „Losuj podpis” w Logo Studio) */
+    .stage-actions { display: flex; gap: 6px; margin-top: 8px; flex-shrink: 0; }
+    .stage-actions .act-btn { flex: 1 1 0; min-width: 0; }
+
+    .controls-column {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      overflow: hidden;
+    }
+
+    .controls-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       4. KROKI (ROZWIJANE PANELE)
+       ===================================================================== */
+    .acc {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+    }
+    .acc.open { border-color: rgba(255, 85, 0, 0.55); }
+    .acc.pulse { animation: pulse 1s ease 2; }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 85, 0, 0); }
+      50% { box-shadow: 0 0 0 4px rgba(255, 85, 0, 0.45); }
+    }
+
+    .acc-head {
+      width: 100%;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .acc-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .acc.open .acc-num { background: var(--accent); color: #fff; }
+    .acc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .acc-title { font-size: 15px; font-weight: 700; }
+    .acc-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .acc-sub.warn { color: var(--warn); }
+    .acc-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 8px 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .acc-toggle .t-close { display: none; }
+    .acc.open .acc-toggle { background: var(--accent-soft); border-color: var(--accent); }
+    .acc.open .acc-toggle .t-open { display: none; }
+    .acc.open .acc-toggle .t-close { display: inline; }
+    .acc-chev { width: 16px; height: 16px; flex-shrink: 0; transition: transform 0.15s ease; }
+    .acc.open .acc-chev { transform: rotate(180deg); color: var(--accent); }
+    .acc-head:hover .acc-toggle { border-color: var(--accent); }
+
+    .acc-body {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 2px 12px 12px;
+    }
+    .acc.open .acc-body { display: flex; }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .field-label b { color: var(--text-main); }
+
+    /* Pole na własny tekst */
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px; /* 16px: iPhone nie powiększa wtedy strony */
+      line-height: 1.45;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    textarea:focus { border-color: var(--accent); }
+
+    /* Przyciski akcji w krokach */
+    .act-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .act-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .act-btn:active { transform: scale(0.97); }
+    .act-btn:disabled { opacity: 0.4; pointer-events: none; }
+    .act-btn.accent {
+      background: linear-gradient(135deg, var(--accent), #ff7700);
+      border-color: transparent;
+      color: #fff;
+    }
+    .act-btn.big { width: 100%; min-height: 52px; font-size: 15px; }
+    .act-btn.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    /* Przełącznik wł./wył. z kropką */
+    .act-btn.toggle { justify-content: flex-start; white-space: normal; text-align: left; padding: 8px 12px; }
+    .act-btn.toggle::before {
+      content: '';
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border-light);
+      flex-shrink: 0;
+    }
+    .act-btn.toggle.on::before { background: var(--accent); border-color: var(--accent); }
+
+    /* Lista wyborów z opisem */
+    .opt-list { display: flex; flex-direction: column; gap: 6px; }
+    .opt-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .opt-item .opt-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-light);
+      flex-shrink: 0;
+    }
+    .opt-item .opt-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .opt-item strong { font-size: 13px; }
+    .opt-item small { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+    .opt-item.on { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-item.on .opt-dot { border-color: var(--accent); box-shadow: inset 0 0 0 4px var(--bg-app); background: var(--accent); }
+
+    /* Kroje pisma: każdy przycisk pokazuje nazwę w swoim kroju */
+    .font-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .font-btn {
+      min-height: 50px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 17px;
+      line-height: 1.15;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .font-btn.on { border-color: var(--accent); background: var(--accent-soft); }
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Kolory: kółka jak w Logo Studio */
+    .choice-row { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+    .pal-sw {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pal-sw:active { transform: scale(0.92); }
+    .pal-sw.active {
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(255, 85, 0, 0.35);
+    }
+    .color-row { display: flex; align-items: center; gap: 8px; }
+    .color-pick {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444);
+    }
+    .color-pick .color-now {
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .color-pick input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .hex-box {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+    }
+    .hex-box span { font-family: var(--font-num); color: var(--text-muted); margin-right: 2px; }
+    .hex-box input {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: var(--font-num);
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .hex-box:focus-within { border-color: var(--accent); }
+
+    /* Dodatkowe panele rozwijane wewnątrz kroku */
+    details.more {
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    details.more[open] { border-color: var(--accent); }
+    details.more > summary {
+      list-style: none;
+      min-height: 50px;
+      padding: 6px 10px 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    details.more > summary > span { display: flex; flex-direction: column; gap: 2px; }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary small { font-weight: 500; color: var(--text-muted); font-size: 12px; }
+    details.more > summary::after {
+      content: 'Rozwiń ▾';
+      flex-shrink: 0;
+      height: 30px;
+      line-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    details.more[open] > summary::after {
+      content: 'Zwiń ▴';
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .more-body { display: flex; flex-direction: column; gap: 10px; padding: 2px 12px 12px; }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ctrl-val {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    /* Suwak reaguje tylko na kropkę (jak w Logo Studio) */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 34px;
+      background: transparent;
+      pointer-events: none;
+    }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--bg-elevated); }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--bg-elevated); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -11px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      cursor: grab;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      cursor: grab;
+    }
+    input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
+
+    /* Suwak z przyciskami − / + po bokach */
+    .slider-row { display: flex; align-items: center; gap: 8px; }
+    .slider-row .act-btn { flex: 0 0 44px; padding: 0; font-size: 18px; }
+
+    .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pill-btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 4px 9px;
+      line-height: 1.25;
+    }
+    .pill-btn small { display: block; font-weight: 500; font-size: 10.5px; opacity: 0.85; }
+    .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Wymiar w cm: −1  −0,5  [ 28.0 ]  +0,5  +1 */
+    .step-row { display: flex; align-items: center; gap: 4px; }
+    .step-row .act-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0;
+      font-family: var(--font-num);
+      font-size: 12px;
+    }
+    .num-input {
+      width: 88px;
+      flex-shrink: 0;
+      height: 44px;
+      padding: 0 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      color: #fff;
+      font-family: var(--font-num);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .num-input:focus { border-color: var(--accent); }
+
+    /* Podsumowanie pliku przed pobraniem */
+    .spec-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 12px;
+    }
+    .spec-box div { display: flex; justify-content: space-between; gap: 8px; }
+    .spec-box span:first-child { color: var(--text-muted); font-weight: 600; }
+    .spec-box span:last-child { font-weight: 700; text-align: right; }
+    .q-ok-txt { color: var(--ok); }
+    .q-warn-txt { color: var(--warn); }
+
+    .warn-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.08);
+      color: var(--warn);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* Gotowy plik: nazwa, podgląd, zapisz / udostępnij */
+    .result-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--accent);
+      background: var(--bg-card);
+    }
+    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .result-name {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .result-size { font-family: var(--font-num); font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .result-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+    }
+    .result-preview img { max-height: 160px; max-width: 100%; border-radius: 4px; user-select: auto; -webkit-user-select: auto; -webkit-touch-callout: default; }
+    .result-preview img.bg-white { background: #fff; }
+    .result-preview img.bg-black { background: #000; }
+    .result-preview span { font-size: 11.5px; color: var(--text-muted); text-align: center; line-height: 1.4; }
+
+    .note { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+    /* =====================================================================
+       5. OKNO: KARTA STARTOWA
+       ===================================================================== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 9, 12, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .start-box { user-select: text; -webkit-user-select: text; gap: 12px; }
+    .start-box h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    .start-lead { font-size: 14px; line-height: 1.5; color: var(--text-main); }
+    .start-steps { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .start-steps li { display: flex; gap: 12px; align-items: center; }
+    .start-steps strong { font-size: 15px; }
+    .start-tip { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+    .start-go {
+      height: 50px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (orientation: landscape) and (max-height: 560px) {
+      .top-bar { height: 44px; }
+      .btn-top { height: 34px; }
+      .controls-scroll { padding-top: 8px; gap: 6px; }
+      .acc-head { min-height: 50px; padding: 6px 10px; }
+      .stage-actions .act-btn { min-height: 38px; }
+      .modal-backdrop { padding: 8px; }
+      .start-box { max-width: 480px; padding: 12px 16px; gap: 8px; }
+      .start-box h2 { font-size: 17px; }
+      .start-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+      .start-go { height: 44px; }
+    }
+
+    /* Komunikat (zamiast alert()) */
+    .toast {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      max-width: 92%;
+      background: rgba(22, 25, 32, 0.96);
+      border: 1px solid var(--border-light);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: rgba(52, 211, 153, 0.7); }
+    .toast.warn { border-color: rgba(251, 191, 36, 0.7); }
+    .toast.error { border-color: rgba(248, 113, 113, 0.8); }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell" id="appShell">
+
+    <!-- GÓRNY PASEK -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge">Aa</div>
+        <span class="brand-title">Blok tekstu do druku</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn-top" id="btnHelp" title="Jak to działa — instrukcja">?<span class="long">&nbsp;Pomoc</span></button>
+        <button class="btn-top primary" id="btnQuickSave" title="Pobierz gotowy plik PNG">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Pobierz</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-body">
+
+      <!-- PODGLĄD -->
+      <section class="stage-column">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="previewCanvas" class="bg-checker" aria-label="Podgląd bloku tekstu"></canvas>
+          <div class="stage-tag q-ok" id="stageTag">28 × 28 cm</div>
+        </div>
+        <div class="stage-actions">
+          <button class="act-btn" id="btnRandomStage">🎲 Losuj tekst</button>
+        </div>
+      </section>
+
+      <!-- KROKI -->
+      <section class="controls-column">
+        <div class="controls-scroll" id="controlsScroll">
+
+          <!-- KROK 1: TEKST -->
+          <div class="acc" id="sec-text">
+            <button class="acc-head" data-section="text" aria-expanded="false" aria-controls="body-text">
+              <span class="acc-num">1</span>
+              <span class="acc-text">
+                <span class="acc-title">Wpisz tekst</span>
+                <span class="acc-sub" id="subText">wylosowane polskie zdania</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-text">
+              <p class="field-label">Wpisz albo wklej własny tekst. Możesz też wylosować gotowe polskie zdania.</p>
+              <textarea id="textInput" placeholder="Wpisz własne zdania…" aria-label="Tekst bloku"></textarea>
+              <div class="act-row">
+                <button class="act-btn" id="btnRandomize">🎲 Losuj zdania</button>
+                <button class="act-btn" id="btnClear">✕ Wyczyść</button>
+              </div>
+              <button class="act-btn toggle on" id="btnLoop">Powtarzaj tekst, aż wypełni cały blok</button>
+            </div>
+          </div>
+
+          <!-- KROK 2: ROZMIAR -->
+          <div class="acc" id="sec-format">
+            <button class="acc-head" data-section="format" aria-expanded="false" aria-controls="body-format">
+              <span class="acc-num">2</span>
+              <span class="acc-text">
+                <span class="acc-title">Ustaw rozmiar nadruku</span>
+                <span class="acc-sub" id="subFormat">teraz: 28 × 28 cm</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-format">
+              <p class="field-label">Jak duży ma być blok tekstu na koszulce? Wybierz gotowy rozmiar albo wpisz własny niżej. Wymiary są w centymetrach.</p>
+              <div class="pill-row" id="presetRow">
+                <button type="button" class="pill-btn" data-preset="kieszonka">Kieszonka<small>10 × 10</small></button>
+                <button type="button" class="pill-btn" data-preset="kwadrat">Kwadrat front<small>28 × 28</small></button>
+                <button type="button" class="pill-btn" data-preset="a4">Przód A4<small>21 × 29,7</small></button>
+                <button type="button" class="pill-btn" data-preset="a3">Duży front A3<small>29,7 × 42</small></button>
+                <button type="button" class="pill-btn" data-preset="plecy">Plecy<small>30 × 40</small></button>
+              </div>
+
+              <details class="more" id="moreSize">
+                <summary><span>Wpisz własny rozmiar <small>kwadrat albo prostokąt, w cm</small></span></summary>
+                <div class="more-body">
+                  <div class="pill-row" id="shapeRow">
+                    <button type="button" class="pill-btn" data-shape="square">Kwadrat<small>boki równe</small></button>
+                    <button type="button" class="pill-btn" data-shape="rect">Prostokąt<small>dowolne boki</small></button>
+                  </div>
+                  <div>
+                    <div class="ctrl-label"><span id="widthLabel">Bok kwadratu (cm)</span><span class="ctrl-val">5–45 cm</span></div>
+                    <div class="step-row">
+                      <button type="button" class="act-btn size-step" data-dim="w" data-step="-1">−1</button>
+                      <button type="button" class="act-btn size-step" data-dim="w" data-step="-0.5">−0,5</button>
+                      <input id="widthNum" class="num-input" type="number" inputmode="decimal" step="0.5" min="5" max="45" value="28" aria-label="Szerokość w centymetrach" />
+                      <button type="button" class="act-btn size-step" data-dim="w" data-step="0.5">+0,5</button>
+                      <button type="button" class="act-btn size-step" data-dim="w" data-step="1">+1</button>
+                    </div>
+                  </div>
+                  <div id="heightField" class="hidden">
+                    <div class="ctrl-label"><span>Wysokość (cm)</span><span class="ctrl-val">5–55 cm</span></div>
+                    <div class="step-row">
+                      <button type="button" class="act-btn size-step" data-dim="h" data-step="-1">−1</button>
+                      <button type="button" class="act-btn size-step" data-dim="h" data-step="-0.5">−0,5</button>
+                      <input id="heightNum" class="num-input" type="number" inputmode="decimal" step="0.5" min="5" max="55" value="28" aria-label="Wysokość w centymetrach" />
+                      <button type="button" class="act-btn size-step" data-dim="h" data-step="0.5">+0,5</button>
+                      <button type="button" class="act-btn size-step" data-dim="h" data-step="1">+1</button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="more">
+                <summary><span>Dokładność druku <small>teraz: <span id="dpiSummary">300 DPI</span></small></span></summary>
+                <div class="more-body">
+                  <p class="field-label"><b>DPI</b> to liczba punktów obrazka na cal (2,54 cm). Więcej punktów = ostrzejsze litery, ale większy plik. Do koszulek wystarczy <b>300</b>.</p>
+                  <div class="pill-row" id="dpiRow">
+                    <button type="button" class="pill-btn" data-dpi="150">150<small>szkic, mały plik</small></button>
+                    <button type="button" class="pill-btn" data-dpi="300">300<small>druk</small></button>
+                    <button type="button" class="pill-btn" data-dpi="360">360<small>bardzo dokładnie</small></button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- KROK 3: LITERY -->
+          <div class="acc" id="sec-font">
+            <button class="acc-head" data-section="font" aria-expanded="false" aria-controls="body-font">
+              <span class="acc-num">3</span>
+              <span class="acc-text">
+                <span class="acc-title">Wybierz litery</span>
+                <span class="acc-sub" id="subFont">Grenze Gotisch, 18 pt</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-font">
+              <p class="field-label">Dotknij kroju pisma. Każdy ma polskie litery.</p>
+              <span class="group-label">Gotyckie</span>
+              <div class="font-grid" id="fontGridGothic"></div>
+              <span class="group-label">Klasyczne</span>
+              <div class="font-grid" id="fontGridClassic"></div>
+              <span class="group-label hidden" id="customFontLabel">Twoje kroje</span>
+              <div class="font-grid hidden" id="fontGridCustom"></div>
+              <input id="customFontInput" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+              <button class="act-btn" id="btnUploadFont">📂 Dodaj własny krój (plik .ttf, .otf, .woff)</button>
+
+              <div>
+                <div class="ctrl-label"><span>Wielkość liter <small>(pt — punkty drukarskie; 12 pt to litery w książce)</small></span><span class="ctrl-val" id="fontSizeVal">18 pt</span></div>
+                <div class="slider-row">
+                  <button class="act-btn" id="btnSizeMinus" aria-label="Mniejsze litery">−</button>
+                  <input id="fontSizePt" type="range" min="6" max="72" step="0.5" value="18" aria-label="Wielkość liter w punktach" />
+                  <button class="act-btn" id="btnSizePlus" aria-label="Większe litery">+</button>
+                </div>
+              </div>
+
+              <details class="more">
+                <summary><span>Grubość i odstępy <small>grubość liter, odstępy, wyrównanie</small></span></summary>
+                <div class="more-body">
+                  <div id="weightSliderBox">
+                    <div class="ctrl-label"><span>Grubość liter</span><span class="ctrl-val" id="fontWeightVal">400</span></div>
+                    <input id="fontWeight" type="range" min="100" max="900" step="100" value="400" aria-label="Grubość liter" />
+                  </div>
+                  <div id="weightPillBox" class="hidden">
+                    <span class="field-label">Grubość liter</span>
+                    <div class="pill-row" id="weightPillRow">
+                      <button type="button" class="pill-btn" data-weight="400">Zwykłe</button>
+                      <button type="button" class="pill-btn" data-weight="700">Grube</button>
+                    </div>
+                  </div>
+                  <p class="note hidden" id="weightNote">Ten krój ma tylko jedną grubość.</p>
+
+                  <div>
+                    <div class="ctrl-label"><span>Odstęp między wierszami</span><span class="ctrl-val" id="lineHeightVal">1,20</span></div>
+                    <input id="lineHeight" type="range" min="0.85" max="1.8" step="0.05" value="1.2" aria-label="Odstęp między wierszami" />
+                  </div>
+                  <div>
+                    <div class="ctrl-label"><span>Odstęp między literami</span><span class="ctrl-val" id="letterSpacingVal">0</span></div>
+                    <input id="letterSpacing" type="range" min="-2" max="10" step="0.5" value="0" aria-label="Odstęp między literami" />
+                  </div>
+
+                  <span class="field-label">Wyrównanie</span>
+                  <div class="pill-row" id="alignRow">
+                    <button type="button" class="pill-btn" data-align="justify-all">Pełny blok<small>równo z obu stron</small></button>
+                    <button type="button" class="pill-btn" data-align="justify">Justowanie<small>ostatni wiersz luźno</small></button>
+                    <button type="button" class="pill-btn" data-align="left">Do lewej</button>
+                    <button type="button" class="pill-btn" data-align="center">Do środka</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- KROK 4: KOLOR I TŁO -->
+          <div class="acc" id="sec-color">
+            <button class="acc-head" data-section="color" aria-expanded="false" aria-controls="body-color">
+              <span class="acc-num">4</span>
+              <span class="acc-text">
+                <span class="acc-title">Kolor liter i tło</span>
+                <span class="acc-sub" id="subColor">czarne litery, tło przezroczyste</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-color">
+              <p class="field-label">Kolor liter:</p>
+              <div class="choice-row" id="swatchRow">
+                <button type="button" class="pal-sw" data-color="#000000" style="background:#000000" title="Czarny" aria-label="Czarny"></button>
+                <button type="button" class="pal-sw" data-color="#FFFFFF" style="background:#FFFFFF" title="Biały" aria-label="Biały"></button>
+                <button type="button" class="pal-sw" data-color="#1A1A1A" style="background:#1A1A1A" title="Ciemny grafit" aria-label="Ciemny grafit"></button>
+                <button type="button" class="pal-sw" data-color="#991B1B" style="background:#991B1B" title="Czerwień" aria-label="Czerwień"></button>
+              </div>
+              <div class="color-row">
+                <label class="color-pick" title="Własny kolor — otwiera paletę">
+                  <span class="color-now" id="colorNow" style="background-color:#000000"></span>
+                  <input id="nativeColor" type="color" value="#000000" aria-label="Własny kolor liter" />
+                </label>
+                <div class="hex-box"><span>#</span><input id="hexInput" type="text" maxlength="6" value="000000" aria-label="Kod koloru liter" /></div>
+              </div>
+
+              <p class="field-label">Tło pliku:</p>
+              <div class="opt-list" id="bgList">
+                <button class="opt-item" data-bg="transparent"><span class="opt-dot"></span><span class="opt-txt"><strong>Przezroczyste</strong><small>drukują się tylko litery — zwykle tak do DTF i DTG</small></span></button>
+                <button class="opt-item" data-bg="white"><span class="opt-dot"></span><span class="opt-txt"><strong>Białe</strong><small>biały prostokąt pod literami</small></span></button>
+                <button class="opt-item" data-bg="black"><span class="opt-dot"></span><span class="opt-txt"><strong>Czarne</strong><small>czarny prostokąt pod literami</small></span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KROK 5: POBIERZ -->
+          <div class="acc" id="sec-export">
+            <button class="acc-head" data-section="export" aria-expanded="false" aria-controls="body-export">
+              <span class="acc-num">5</span>
+              <span class="acc-text">
+                <span class="acc-title">Pobierz plik</span>
+                <span class="acc-sub" id="subExport">PNG gotowy do druku</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-export">
+              <div class="spec-box">
+                <div><span>Rozmiar nadruku</span><span id="specCm">28 × 28 cm</span></div>
+                <div><span>Wielkość pliku</span><span id="specPx">3307 × 3307 px</span></div>
+                <div><span>Dokładność</span><span id="specDpi">300 DPI</span></div>
+                <div><span>Czy wszystko w porządku</span><span id="specQuality" class="q-ok-txt">tak</span></div>
+              </div>
+              <div class="warn-box hidden" id="warnBox"></div>
+
+              <button class="act-btn accent big" id="btnExport">⬇ Pobierz PNG</button>
+              <p class="note">Plik ma zapisany rozmiar w centymetrach, więc drukarnia od razu wie, jak duży ma być nadruk.</p>
+
+              <!-- Gotowy plik: działa też tam, gdzie zwykłe pobieranie jest blokowane -->
+              <div class="result-card hidden" id="resultCard">
+                <div class="result-head">
+                  <span class="result-name" id="resultName">plik.png</span>
+                  <span class="result-size" id="resultSize">0 KB</span>
+                </div>
+                <div class="result-preview">
+                  <img id="resultImg" alt="Gotowy plik PNG" />
+                  <span>Jeśli pobieranie nie ruszyło: przytrzymaj obrazek palcem i wybierz „Zapisz”, albo użyj przycisku niżej.</span>
+                </div>
+                <div class="act-row">
+                  <a class="act-btn accent" id="resultLink" href="#" download="blok.png">💾 Zapisz plik</a>
+                  <button type="button" class="act-btn hidden" id="btnShare">↗ Udostępnij</button>
+                </div>
+              </div>
+
+              <button class="act-btn hidden" id="btnExport150">Za ciężkie dla telefonu? Pobierz mniejszy (150 DPI)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- KARTA STARTOWA -->
+    <div class="modal-backdrop" id="startModal">
+      <div class="modal-box start-box" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+        <div class="modal-head">
+          <h2 id="startTitle">Blok tekstu do druku</h2>
+          <button class="modal-close" id="btnStartClose" aria-label="Zamknij">✕</button>
+        </div>
+        <p class="start-lead">Zrób zwarty blok tekstu na koszulkę, w 5 krokach:</p>
+        <ol class="start-steps">
+          <li><span class="acc-num">1</span><strong>Wpisz tekst</strong></li>
+          <li><span class="acc-num">2</span><strong>Ustaw rozmiar nadruku</strong></li>
+          <li><span class="acc-num">3</span><strong>Wybierz litery</strong></li>
+          <li><span class="acc-num">4</span><strong>Kolor liter i tło</strong></li>
+          <li><span class="acc-num">5</span><strong>Pobierz plik</strong></li>
+        </ol>
+        <p class="start-tip">Na podglądzie pomarańczowa ramka to brzeg nadruku. Szachownica oznacza przezroczyste tło — w pliku jej nie ma.</p>
+        <button class="start-go" id="btnStartGo">Zaczynam</button>
+      </div>
+    </div>
+
+    <!-- KOMUNIKAT -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =====================================================================
+       DANE: ZDANIA, ROZMIARY, KROJE
+       ===================================================================== */
+    const POLISH_SENTENCES = [
+      'Zażółć gęślą jaźń — powtarzał stary zecer, układając ołowiane czcionki w drewnianej kaszcie.',
+      'Księżyc wznosił się powoli ponad wilgotną mgłą, rzucając chłodny blask na kamienne schody klasztoru.',
+      'W ciszy opustoszałej biblioteki słychać było wyłącznie szelest przewracanych kart pergaminu.',
+      'Późną jesienią liście dębu i buku pokrywają wąską ścieżkę gęstym, szeleszczącym kobiercem.',
+      'Zegar na ratuszowej wieży wybił północ głębokim, drżącym dźwiękiem, który niósł się nad uśpionym miastem.',
+      'Światło świecy drgało przy każdym podmuchu wiatru wpadającym przez niedomkniętą okiennicę.',
+      'W starym rękopisie zachowały się drobne notatki na marginesach, skreślone wyblakłym atramentem.',
+      'Pociąg pospieszny przemknął przez zaśnieżony wiadukt, zostawiając za sobą smugę białej pary.',
+      'Każda litera w zwartym bloku tekstu pełni rolę cegły budującej nieruchomą architekturę ciszy.',
+      'Rzęsisty deszcz bębnił miarowo o ołowiane szyby, rozmywając kontury odległych latarń ulicznych.',
+      'Na mosiężnej tacy stała porcelanowa filiżanka, z której dawno już ulotnił się zapach gorzkiej kawy.',
+      'Żaden z podróżnych nie pamiętał dokładnej nazwy miasteczka, w którym zatrzymał się nocny dyliżans.',
+      'Wiosenny wiatr przyniósł ze sobą woń mokrej ziemi, żywicy oraz kwitnących w sadzie czereśni.',
+      'Cień starej lipy kładł się ukośnie na brukowanym dziedzińcu, skracając się z każdą godziną.',
+      'Złocone inicjały na pierwszej karcie kroniki wciąż zachwycały precyzją dawnego rzemiosła.',
+      'Klucz do ciężkich, dębowych drzwi zaginął przed laty w jednym z zakurzonych kufrów na strychu.',
+      'Słońce chyliło się ku zachodowi, barwiąc chmury na kolor ciemnej miedzi i głębokiego karmazynu.',
+      'Ostatnie zdanie rozdziału urwało się w połowie wersu, pozostawiając czytelnika z pytaniem.'
+    ];
+
+    const PRESETS = {
+      kieszonka: { w: 10, h: 10, shape: 'square' },
+      kwadrat:   { w: 28, h: 28, shape: 'square' },
+      a4:        { w: 21, h: 29.7, shape: 'rect' },
+      a3:        { w: 29.7, h: 42, shape: 'rect' },
+      plecy:     { w: 30, h: 40, shape: 'rect' }
+    };
+
+    // Jakie grubości naprawdę ma każdy krój (z linku Google Fonts powyżej).
+    // variable: dowolna grubość z zakresu; inaczej tylko wartości z listy.
+    const FONTS = [
+      { name: 'Grenze Gotisch',   group: 'gothic',  variable: true,  min: 100, max: 900 },
+      { name: 'Pirata One',       group: 'gothic',  weights: [400] },
+      { name: 'Texturina',        group: 'gothic',  variable: true,  min: 100, max: 900 },
+      { name: 'MedievalSharp',    group: 'gothic',  weights: [400] },
+      { name: 'Almendra',         group: 'gothic',  weights: [400, 700] },
+      { name: 'Jacquard 24',      group: 'gothic',  weights: [400] },
+      { name: 'Times New Roman',  group: 'classic', weights: [400, 700] },
+      { name: 'Georgia',          group: 'classic', weights: [400, 700] },
+      { name: 'EB Garamond',      group: 'classic', variable: true,  min: 400, max: 800 },
+      { name: 'Playfair Display', group: 'classic', variable: true,  min: 400, max: 900 },
+      { name: 'Courier Prime',    group: 'classic', weights: [400, 700] }
+    ];
+
+    const BG_NAMES = { transparent: 'tło przezroczyste', white: 'tło białe', black: 'tło czarne' };
+    const BG_FILE = { transparent: 'przezroczyste', white: 'biale', black: 'czarne' };
+    const COLOR_NAMES = { '#000000': 'czarne', '#FFFFFF': 'białe', '#1A1A1A': 'grafitowe', '#991B1B': 'czerwone' };
+    const ALIGN_NAMES = { 'justify-all': 'pełny blok', justify: 'justowanie', left: 'do lewej', center: 'do środka' };
+
+    function generateRandomText() {
+      const copy = POLISH_SENTENCES.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+      }
+      return copy.slice(0, 14).join(' ');
+    }
+
+    /* =====================================================================
+       STAN
+       ===================================================================== */
+    const state = {
+      openSection: '',
+      shape: 'square',
+      widthCm: 28,
+      heightCm: 28,
+      dpi: 300,
+      text: generateRandomText(),
+      textIsRandom: true,
+      loopText: true,
+      fontFamily: 'Grenze Gotisch',
+      fontSizePt: 18,
+      fontWeight: 400,
+      lineHeight: 1.2,
+      letterSpacing: 0,          // -2..10 (1 jednostka = 0,015 wielkości litery)
+      align: 'justify-all',
+      color: '#000000',
+      exportBg: 'transparent',
+      isExporting: false,
+      preset: 'kwadrat'
+    };
+    const customFonts = [];      // nazwy wgranych krojów
+    let lastExport = null;
+
+    const $ = function (id) { return document.getElementById(id); };
+
+    /* =====================================================================
+       BEZPIECZNY ZAPIS USTAWIEŃ (nie wywraca się w zablokowanym oknie)
+       ===================================================================== */
+    const safeStorage = {
+      get: function (key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
+      set: function (key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
+    };
+
+    /* =====================================================================
+       KOMUNIKAT
+       ===================================================================== */
+    let toastTimer = null;
+    function showToast(msg, type) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.className = 'toast'; }, 3200);
+    }
+    window.addEventListener('error', function (e) {
+      showToast('Błąd aplikacji: ' + (e && e.message ? e.message : 'nieznany'), 'error');
+    });
+
+    /* =====================================================================
+       POMOCNICZE
+       ===================================================================== */
+    function fmt(n, digits) {
+      // 29.7 → "29,7", 28 → "28"
+      const d = digits === undefined ? 1 : digits;
+      const s = Number.isInteger(n) ? String(n) : n.toFixed(d);
+      return s.replace('.', ',');
+    }
+    function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function fontInfo(name) {
+      for (let i = 0; i < FONTS.length; i++) if (FONTS[i].name === name) return FONTS[i];
+      return { name: name, group: 'custom', weights: [400] };
+    }
+    function fontString(sizePx) {
+      return state.fontWeight + ' ' + sizePx + 'px "' + state.fontFamily + '", "Times New Roman", serif';
+    }
+    function luminance(hex) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.substr(0, 2), 16) / 255;
+      const g = parseInt(h.substr(2, 2), 16) / 255;
+      const b = parseInt(h.substr(4, 2), 16) / 255;
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    // Wczytuje krój (w danej grubości), zanim narysujemy nim cokolwiek.
+    // Bez tego pierwszy podgląd i plik mogły wyjść zwykłym Times New Roman.
+    function ensureFont(timeoutMs) {
+      try {
+        if (!document.fonts || !document.fonts.load) return Promise.resolve();
+        const load = document.fonts.load(fontString(24), 'ŻźĄąĘę').catch(function () {});
+        const timeout = new Promise(function (r) { setTimeout(r, timeoutMs || 4000); });
+        return Promise.race([load, timeout]);
+      } catch (e) {
+        return Promise.resolve();
+      }
+    }
+
+    /* =====================================================================
+       GEOMETRIA I SPRAWDZENIE JAKOŚCI
+       ===================================================================== */
+    function getSpecs(overrideDpi) {
+      const dpi = overrideDpi || state.dpi;
+      const wCm = state.widthCm;
+      const hCm = state.shape === 'square' ? state.widthCm : state.heightCm;
+      const pxW = Math.max(10, Math.round((wCm / 2.54) * dpi));
+      const pxH = Math.max(10, Math.round((hCm / 2.54) * dpi));
+      const fontSizePx = state.fontSizePt * (dpi / 72);
+      const mp = (pxW * pxH) / 1000000;
+      return { dpi: dpi, wCm: wCm, hCm: hCm, pxW: pxW, pxH: pxH, fontSizePx: fontSizePx, mp: mp };
+    }
+
+    function getWarnings(s) {
+      const w = [];
+      if (state.fontSizePt < 8) {
+        w.push('Litery mniejsze niż 8 pt (teraz ' + fmt(state.fontSizePt) + ' pt) mogą się zlać na koszulce.');
+      }
+      if (s.mp > 16) {
+        w.push('Plik jest bardzo duży (' + fmt(s.mp) + ' mln punktów). Telefon może go nie udźwignąć — wybierz 150 DPI w kroku 2 albo pobierz na komputerze.');
+      }
+      const lum = luminance(state.color);
+      if (state.exportBg === 'white' && lum > 0.85) {
+        w.push('Jasne litery na białym tle będą prawie niewidoczne.');
+      } else if (state.exportBg === 'black' && lum < 0.12) {
+        w.push('Ciemne litery na czarnym tle będą prawie niewidoczne.');
+      }
+      if (!state.text.trim()) {
+        w.push('Brak tekstu — plik będzie pusty. Wpisz coś w kroku 1.');
+      }
+      return w;
+    }
+
+    /* =====================================================================
+       SKŁAD TEKSTU NA PŁÓTNIE (ten sam układ dla każdego DPI)
+       ===================================================================== */
+    function measureWordWidth(ctx, chars, spacingPx) {
+      if (Math.abs(spacingPx) < 0.01) return ctx.measureText(chars.join('')).width;
+      let total = 0;
+      for (let i = 0; i < chars.length; i++) {
+        total += ctx.measureText(chars[i]).width;
+        if (i < chars.length - 1) total += spacingPx;
+      }
+      return total;
+    }
+
+    function drawWord(ctx, chars, x, y, spacingPx) {
+      if (Math.abs(spacingPx) < 0.01) { ctx.fillText(chars.join(''), x, y); return; }
+      let curX = x;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], curX, y);
+        curX += ctx.measureText(chars[i]).width + spacingPx;
+      }
+    }
+
+    function layoutLines(ctx, rawText, maxWidth, maxLines, loop, spacingPx) {
+      const cleaned = (rawText || '').replace(/\s+/g, ' ').trim();
+      if (!cleaned) return [];
+
+      // Array.from dzieli na prawdziwe znaki (także emoji), a nie na połówki
+      const baseWords = cleaned.split(' ').map(function (w) {
+        const chars = Array.from(w);
+        return { chars: chars, width: measureWordWidth(ctx, chars, spacingPx) };
+      });
+      const spaceWidth = ctx.measureText(' ').width + spacingPx;
+      const lines = [];
+      let currentLine = [];
+      let currentWidth = 0;
+      let wordIdx = 0;
+      let safety = 0;
+
+      while (lines.length < maxLines && safety < 40000) {
+        safety++;
+        if (!loop && wordIdx >= baseWords.length) {
+          if (currentLine.length > 0) lines.push(currentLine);
+          break;
+        }
+        const word = baseWords[wordIdx % baseWords.length];
+        if (currentLine.length === 0) {
+          currentLine.push(word);
+          currentWidth = word.width;
+          wordIdx++;
+        } else if (currentWidth + spaceWidth + word.width <= maxWidth) {
+          currentLine.push(word);
+          currentWidth += spaceWidth + word.width;
+          wordIdx++;
+        } else {
+          lines.push(currentLine);
+          currentLine = [];
+          currentWidth = 0;
+        }
+      }
+      return lines;
+    }
+
+    function renderToCanvas(canvas, renderScale, bgMode, overrideDpi) {
+      const s = getSpecs(overrideDpi);
+      const outW = Math.max(10, Math.round(s.pxW * renderScale));
+      const outH = Math.max(10, Math.round(s.pxH * renderScale));
+      canvas.width = outW;
+      canvas.height = outH;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return false;
+
+      ctx.save();
+      ctx.scale(outW / s.pxW, outH / s.pxH);
+      ctx.clearRect(0, 0, s.pxW, s.pxH);
+      if (bgMode === 'white' || bgMode === 'black') {
+        ctx.fillStyle = bgMode === 'white' ? '#FFFFFF' : '#000000';
+        ctx.fillRect(0, 0, s.pxW, s.pxH);
+      }
+
+      const fontSizePx = s.fontSizePx;
+      const spacingPx = fontSizePx * (state.letterSpacing * 0.015);
+      ctx.font = fontString(fontSizePx);
+      ctx.fillStyle = state.color;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      const lineHeightPx = fontSizePx * state.lineHeight;
+      const maxLines = Math.max(1, Math.floor((s.pxH - fontSizePx) / lineHeightPx) + 1);
+      const lines = layoutLines(ctx, state.text, s.pxW, maxLines, state.loopText, spacingPx);
+
+      if (lines.length > 0) {
+        // Pełne wiersze rozkładamy równo od górnej do dolnej krawędzi bloku
+        let stepY = lineHeightPx;
+        if (lines.length === maxLines && lines.length > 1) {
+          stepY = (s.pxH - fontSizePx) / (lines.length - 1);
+        }
+        const normalSpace = ctx.measureText(' ').width + spacingPx;
+
+        for (let i = 0; i < lines.length; i++) {
+          const words = lines[i];
+          const y = i * stepY;
+          const isLast = i === lines.length - 1;
+          let totalWordsW = 0;
+          for (let w = 0; w < words.length; w++) totalWordsW += words[w].width;
+          const naturalW = totalWordsW + normalSpace * Math.max(0, words.length - 1);
+
+          const shouldJustify = words.length > 1 &&
+            (state.align === 'justify-all' || (state.align === 'justify' && !isLast));
+
+          if (shouldJustify) {
+            const gap = (s.pxW - totalWordsW) / (words.length - 1);
+            let curX = 0;
+            for (let w = 0; w < words.length; w++) {
+              drawWord(ctx, words[w].chars, curX, y, spacingPx);
+              curX += words[w].width + gap;
+            }
+          } else {
+            let curX = state.align === 'center' ? (s.pxW - naturalW) / 2 : 0;
+            for (let w = 0; w < words.length; w++) {
+              drawWord(ctx, words[w].chars, curX, y, spacingPx);
+              curX += words[w].width + normalSpace;
+            }
+          }
+        }
+      }
+      ctx.restore();
+      return true;
+    }
+
+    /* =====================================================================
+       PODGLĄD: płótno dopasowane do okna i do gęstości ekranu
+       ===================================================================== */
+    let previewQueued = false;
+    function schedulePreview() {
+      if (previewQueued) return;
+      previewQueued = true;
+      requestAnimationFrame(function () {
+        previewQueued = false;
+        renderPreview();
+      });
+    }
+
+    function renderPreview() {
+      const s = getSpecs();
+      const wrap = $('canvasWrapper');
+      const canvas = $('previewCanvas');
+      const availW = Math.max(40, wrap.clientWidth - 20);
+      const availH = Math.max(40, wrap.clientHeight - 46); // odstępy + miejsce na plakietkę
+      const fit = Math.min(availW / s.pxW, availH / s.pxH);
+      const cssW = Math.max(10, Math.floor(s.pxW * fit));
+      const cssH = Math.max(10, Math.floor(s.pxH * fit));
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+
+      // Rysujemy tyle punktów, ile ekran naprawdę pokazuje (ostro także na telefonie)
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const scale = Math.min(1, (cssW * dpr) / s.pxW);
+      renderToCanvas(canvas, scale, 'transparent');
+
+      canvas.classList.remove('bg-checker', 'bg-white', 'bg-black', 'dark');
+      if (state.exportBg === 'white') canvas.classList.add('bg-white');
+      else if (state.exportBg === 'black') canvas.classList.add('bg-black');
+      else {
+        canvas.classList.add('bg-checker');
+        if (luminance(state.color) > 0.7) canvas.classList.add('dark');
+      }
+      syncInfo(s);
+    }
+
+    /* =====================================================================
+       OPISY KROKÓW, PLAKIETKA, PODSUMOWANIE
+       ===================================================================== */
+    function syncInfo(s) {
+      const warnings = getWarnings(s);
+      const sizeTxt = fmt(s.wCm) + ' × ' + fmt(s.hCm) + ' cm';
+
+      const tag = $('stageTag');
+      tag.textContent = sizeTxt + ' • ' + s.dpi + ' DPI' + (warnings.length ? ' • ⚠ uwaga' : '');
+      tag.className = 'stage-tag ' + (warnings.length ? 'q-warn' : 'q-ok');
+
+      const words = state.text.trim() ? state.text.trim().split(/\s+/).length : 0;
+      $('subText').textContent = !words ? 'brak tekstu' :
+        (state.textIsRandom ? 'wylosowane polskie zdania' : 'własny tekst, ' + words + ' słów') +
+        (state.loopText ? ', powtarzany' : '');
+      $('subText').classList.toggle('warn', !words);
+
+      $('subFormat').textContent = 'teraz: ' + sizeTxt + ', ' + s.dpi + ' DPI';
+      $('dpiSummary').textContent = s.dpi + ' DPI';
+      $('subFont').textContent = state.fontFamily + ', ' + fmt(state.fontSizePt) + ' pt, ' + ALIGN_NAMES[state.align];
+      const colorName = COLOR_NAMES[state.color.toUpperCase()] || ('kolor #' + state.color.slice(1).toUpperCase());
+      $('subColor').textContent = colorName + ' litery, ' + BG_NAMES[state.exportBg];
+
+      $('specCm').textContent = sizeTxt;
+      $('specPx').textContent = s.pxW + ' × ' + s.pxH + ' px';
+      $('specDpi').textContent = s.dpi + ' DPI';
+      const q = $('specQuality');
+      q.textContent = warnings.length ? 'sprawdź uwagi niżej' : 'tak';
+      q.className = warnings.length ? 'q-warn-txt' : 'q-ok-txt';
+      const wb = $('warnBox');
+      wb.innerHTML = '';
+      warnings.forEach(function (msg) {
+        const p = document.createElement('span');
+        p.textContent = '⚠ ' + msg;
+        wb.appendChild(p);
+      });
+      wb.classList.toggle('hidden', !warnings.length);
+      $('subExport').textContent = warnings.length ? '⚠ są uwagi przed pobraniem' : 'PNG gotowy do druku';
+      $('subExport').classList.toggle('warn', warnings.length > 0);
+      $('btnExport150').classList.toggle('hidden', !(s.mp > 16 && s.dpi > 150));
+    }
+
+    /* =====================================================================
+       KROKI: OTWIERANIE I ZAMYKANIE
+       ===================================================================== */
+    function syncSections() {
+      document.querySelectorAll('.acc').forEach(function (sec) {
+        const id = sec.id.replace('sec-', '');
+        const open = state.openSection === id;
+        sec.classList.toggle('open', open);
+        sec.querySelector('.acc-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      // Wysokość panelu kroków się zmienia — podgląd na komputerze się nie rusza, na telefonie tak
+      schedulePreview();
+    }
+    function scrollToSection(id) {
+      const sec = $('sec-' + id);
+      requestAnimationFrame(function () { sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    }
+    function toggleSection(id) {
+      state.openSection = state.openSection === id ? '' : id;
+      syncSections();
+      if (state.openSection) scrollToSection(id);
+    }
+    function openSection(id, highlight) {
+      state.openSection = id;
+      syncSections();
+      scrollToSection(id);
+      if (highlight) {
+        const sec = $('sec-' + id);
+        sec.classList.remove('pulse');
+        void sec.offsetWidth;
+        sec.classList.add('pulse');
+      }
+    }
+    document.querySelectorAll('.acc-head').forEach(function (btn) {
+      btn.addEventListener('click', function () { toggleSection(btn.dataset.section); });
+    });
+
+    /* =====================================================================
+       KARTA STARTOWA
+       ===================================================================== */
+    const START_SEEN_KEY = 'typo_prostota_start_seen_v1';
+    function openStart() { $('startModal').classList.add('open'); }
+    function closeStart(goFirst) {
+      $('startModal').classList.remove('open');
+      safeStorage.set(START_SEEN_KEY, '1');
+      if (goFirst) openSection('text', true);
+    }
+    $('btnHelp').addEventListener('click', openStart);
+    $('btnStartClose').addEventListener('click', function () { closeStart(false); });
+    $('btnStartGo').addEventListener('click', function () { closeStart(true); });
+    $('startModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeStart(false); });
+
+    /* =====================================================================
+       KROK 1: TEKST
+       ===================================================================== */
+    const textInput = $('textInput');
+    textInput.value = state.text;
+    textInput.addEventListener('input', function () {
+      state.text = textInput.value;
+      state.textIsRandom = false;
+      schedulePreview();
+    });
+    function randomize() {
+      state.text = generateRandomText();
+      state.textIsRandom = true;
+      textInput.value = state.text;
+      schedulePreview();
+    }
+    $('btnRandomize').addEventListener('click', randomize);
+    $('btnRandomStage').addEventListener('click', function () {
+      randomize();
+      showToast('Wylosowano nowe zdania');
+    });
+    $('btnClear').addEventListener('click', function () {
+      state.text = '';
+      state.textIsRandom = false;
+      textInput.value = '';
+      textInput.focus();
+      schedulePreview();
+    });
+    $('btnLoop').addEventListener('click', function () {
+      state.loopText = !state.loopText;
+      this.classList.toggle('on', state.loopText);
+      schedulePreview();
+    });
+
+    /* =====================================================================
+       KROK 2: ROZMIAR
+       ===================================================================== */
+    function syncSizeUI() {
+      const isSquare = state.shape === 'square';
+      $('heightField').classList.toggle('hidden', isSquare);
+      $('widthLabel').textContent = isSquare ? 'Bok kwadratu (cm)' : 'Szerokość (cm)';
+      $('widthNum').value = state.widthCm;
+      $('heightNum').value = isSquare ? state.widthCm : state.heightCm;
+      document.querySelectorAll('#shapeRow .pill-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.shape === state.shape);
+      });
+      document.querySelectorAll('#presetRow .pill-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.preset === state.preset);
+      });
+      document.querySelectorAll('#dpiRow .pill-btn').forEach(function (b) {
+        b.classList.toggle('active', parseInt(b.dataset.dpi, 10) === state.dpi);
+      });
+    }
+
+    function setWidth(v) {
+      const num = parseFloat(String(v).replace(',', '.'));
+      if (isNaN(num)) { syncSizeUI(); return; }
+      const c = Math.round(clamp(num, 5, 45) * 10) / 10;
+      if (c !== num) showToast('Szerokość: od 5 do 45 cm', 'warn');
+      state.widthCm = c;
+      if (state.shape === 'square') state.heightCm = c;
+      state.preset = '';
+      syncSizeUI();
+      schedulePreview();
+    }
+    function setHeight(v) {
+      const num = parseFloat(String(v).replace(',', '.'));
+      if (isNaN(num)) { syncSizeUI(); return; }
+      const c = Math.round(clamp(num, 5, 55) * 10) / 10;
+      if (c !== num) showToast('Wysokość: od 5 do 55 cm', 'warn');
+      state.heightCm = c;
+      state.preset = '';
+      syncSizeUI();
+      schedulePreview();
+    }
+
+    $('presetRow').addEventListener('click', function (e) {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      const p = PRESETS[btn.dataset.preset];
+      state.widthCm = p.w;
+      state.heightCm = p.h;
+      state.shape = p.shape;
+      state.preset = btn.dataset.preset;
+      syncSizeUI();
+      schedulePreview();
+    });
+    $('shapeRow').addEventListener('click', function (e) {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      state.shape = btn.dataset.shape;
+      if (state.shape === 'square') state.heightCm = state.widthCm;
+      state.preset = '';
+      syncSizeUI();
+      schedulePreview();
+    });
+    document.querySelectorAll('.size-step').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const step = parseFloat(b.dataset.step);
+        if (b.dataset.dim === 'w') setWidth(state.widthCm + step);
+        else setHeight((state.shape === 'square' ? state.widthCm : state.heightCm) + step);
+      });
+    });
+    $('widthNum').addEventListener('change', function () { setWidth(this.value); });
+    $('heightNum').addEventListener('change', function () { setHeight(this.value); });
+    $('dpiRow').addEventListener('click', function (e) {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      state.dpi = parseInt(btn.dataset.dpi, 10) || 300;
+      syncSizeUI();
+      schedulePreview();
+    });
+
+    /* =====================================================================
+       KROK 3: LITERY
+       ===================================================================== */
+    function makeFontButton(name, container) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'font-btn';
+      b.dataset.font = name;
+      b.style.fontFamily = '"' + name + '", "Times New Roman", serif';
+      b.textContent = name;
+      b.title = name;
+      b.addEventListener('click', function () { selectFont(name); });
+      container.appendChild(b);
+    }
+    FONTS.forEach(function (f) {
+      makeFontButton(f.name, f.group === 'gothic' ? $('fontGridGothic') : $('fontGridClassic'));
+    });
+
+    function syncFontUI() {
+      document.querySelectorAll('.font-btn').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.font === state.fontFamily);
+      });
+      const info = fontInfo(state.fontFamily);
+      const slider = $('fontWeight');
+      if (info.variable) {
+        $('weightSliderBox').classList.remove('hidden');
+        $('weightPillBox').classList.add('hidden');
+        $('weightNote').classList.add('hidden');
+        slider.min = info.min;
+        slider.max = info.max;
+        slider.value = state.fontWeight;
+        $('fontWeightVal').textContent = String(state.fontWeight);
+      } else if (info.weights.length > 1) {
+        $('weightSliderBox').classList.add('hidden');
+        $('weightPillBox').classList.remove('hidden');
+        $('weightNote').classList.add('hidden');
+        document.querySelectorAll('#weightPillRow .pill-btn').forEach(function (b) {
+          b.classList.toggle('active', parseInt(b.dataset.weight, 10) === state.fontWeight);
+        });
+      } else {
+        $('weightSliderBox').classList.add('hidden');
+        $('weightPillBox').classList.add('hidden');
+        $('weightNote').classList.remove('hidden');
+      }
+      $('fontSizePt').value = state.fontSizePt;
+      $('fontSizeVal').textContent = fmt(state.fontSizePt) + ' pt';
+      $('lineHeightVal').textContent = state.lineHeight.toFixed(2).replace('.', ',');
+      $('letterSpacingVal').textContent = fmt(state.letterSpacing);
+      document.querySelectorAll('#alignRow .pill-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.align === state.align);
+      });
+    }
+
+    // Grubość dopasowana do tego, co krój naprawdę ma (inaczej suwak "nic nie robił")
+    function fitWeightToFont() {
+      const info = fontInfo(state.fontFamily);
+      if (info.variable) {
+        state.fontWeight = clamp(state.fontWeight, info.min, info.max);
+      } else {
+        let best = info.weights[0];
+        info.weights.forEach(function (w) {
+          if (Math.abs(w - state.fontWeight) < Math.abs(best - state.fontWeight)) best = w;
+        });
+        state.fontWeight = best;
+      }
+    }
+
+    function refreshFontThenPreview() {
+      schedulePreview();
+      ensureFont().then(schedulePreview);
+    }
+
+    function selectFont(name) {
+      state.fontFamily = name;
+      fitWeightToFont();
+      syncFontUI();
+      refreshFontThenPreview();
+    }
+
+    function setFontSize(v) {
+      state.fontSizePt = Math.round(clamp(v, 6, 72) * 2) / 2;
+      syncFontUI();
+      schedulePreview();
+    }
+    $('fontSizePt').addEventListener('input', function () { setFontSize(parseFloat(this.value)); });
+    $('btnSizeMinus').addEventListener('click', function () { setFontSize(state.fontSizePt - 1); });
+    $('btnSizePlus').addEventListener('click', function () { setFontSize(state.fontSizePt + 1); });
+
+    $('fontWeight').addEventListener('input', function () {
+      state.fontWeight = parseInt(this.value, 10);
+      $('fontWeightVal').textContent = String(state.fontWeight);
+      refreshFontThenPreview();
+    });
+    $('weightPillRow').addEventListener('click', function (e) {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      state.fontWeight = parseInt(btn.dataset.weight, 10);
+      syncFontUI();
+      refreshFontThenPreview();
+    });
+    $('lineHeight').addEventListener('input', function () {
+      state.lineHeight = parseFloat(this.value);
+      syncFontUI();
+      schedulePreview();
+    });
+    $('letterSpacing').addEventListener('input', function () {
+      state.letterSpacing = parseFloat(this.value);
+      syncFontUI();
+      schedulePreview();
+    });
+    $('alignRow').addEventListener('click', function (e) {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      state.align = btn.dataset.align;
+      syncFontUI();
+      schedulePreview();
+    });
+
+    // Własny plik kroju
+    $('btnUploadFont').addEventListener('click', function () { $('customFontInput').click(); });
+    $('customFontInput').addEventListener('change', async function (e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (typeof FontFace === 'undefined') {
+        showToast('Ta przeglądarka nie umie wczytać własnego kroju.', 'error');
+        return;
+      }
+      const base = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9\s\-_]/g, '').trim() || 'WlasnyKroj';
+      // Ta sama nazwa drugi raz → dopisujemy numer, żeby nie było dwóch identycznych przycisków
+      let name = base;
+      let n = 2;
+      while (customFonts.indexOf(name) !== -1 || FONTS.some(function (f) { return f.name === name; })) {
+        name = base + ' ' + n++;
+      }
+      try {
+        const buf = await file.arrayBuffer();
+        const ff = new FontFace(name, buf);
+        await ff.load();
+        document.fonts.add(ff);
+        customFonts.push(name);
+        $('customFontLabel').classList.remove('hidden');
+        $('fontGridCustom').classList.remove('hidden');
+        makeFontButton(name, $('fontGridCustom'));
+        selectFont(name);
+        showToast('Dodano krój: ' + name, 'success');
+      } catch (err) {
+        showToast('Nie udało się wczytać tego pliku kroju.', 'error');
+      }
+    });
+
+    /* =====================================================================
+       KROK 4: KOLOR I TŁO
+       ===================================================================== */
+    function setColor(hex) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+      state.color = hex.toUpperCase();
+      syncColorUI();
+      schedulePreview();
+    }
+    function syncColorUI() {
+      $('colorNow').style.backgroundColor = state.color;
+      $('nativeColor').value = state.color.toLowerCase();
+      if (document.activeElement !== $('hexInput')) $('hexInput').value = state.color.slice(1);
+      document.querySelectorAll('#swatchRow .pal-sw').forEach(function (sw) {
+        sw.classList.toggle('active', sw.dataset.color.toUpperCase() === state.color);
+      });
+      document.querySelectorAll('#bgList .opt-item').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.bg === state.exportBg);
+      });
+    }
+    $('swatchRow').addEventListener('click', function (e) {
+      const sw = e.target.closest('.pal-sw');
+      if (sw) setColor(sw.dataset.color);
+    });
+    $('nativeColor').addEventListener('input', function () { setColor(this.value); });
+    $('hexInput').addEventListener('input', function () {
+      const v = this.value.replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
+      if (v !== this.value) this.value = v;
+      if (v.length === 6) setColor('#' + v);
+    });
+    $('hexInput').addEventListener('blur', function () { this.value = state.color.slice(1); });
+    $('bgList').addEventListener('click', function (e) {
+      const btn = e.target.closest('.opt-item');
+      if (!btn) return;
+      state.exportBg = btn.dataset.bg;
+      syncColorUI();
+      schedulePreview();
+    });
+
+    /* =====================================================================
+       PNG Z ZAPISANYM ROZMIAREM (fragment "pHYs" = punkty na metr)
+       Dzięki temu program drukarni otwiera plik od razu w centymetrach.
+       ===================================================================== */
+    const CRC32_TABLE = (function () {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function setPngDpi(buffer, dpi) {
+      const src = new Uint8Array(buffer);
+      if (src.length < 33) return src;
+      const dv = new DataView(src.buffer, src.byteOffset, src.byteLength);
+
+      // Nowy fragment pHYs
+      const ppm = Math.round(dpi / 0.0254);
+      const phys = new Uint8Array(21);
+      const pv = new DataView(phys.buffer);
+      pv.setUint32(0, 9);
+      phys.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
+      pv.setUint32(8, ppm);
+      pv.setUint32(12, ppm);
+      phys[16] = 1; // jednostka: metr
+      pv.setUint32(17, crc32(phys.subarray(4, 17)));
+
+      // Przepisujemy plik fragment po fragmencie: stary pHYs (jeśli przeglądarka
+      // go dodała) wyrzucamy, nowy wstawiamy zaraz po nagłówku IHDR.
+      const parts = [src.subarray(0, 8)];
+      let pos = 8;
+      while (pos + 12 <= src.length) {
+        const len = dv.getUint32(pos);
+        const type = String.fromCharCode(src[pos + 4], src[pos + 5], src[pos + 6], src[pos + 7]);
+        const end = pos + 12 + len;
+        if (end > src.length) return src; // uszkodzony plik — zostawiamy bez zmian
+        if (type !== 'pHYs') parts.push(src.subarray(pos, end));
+        if (type === 'IHDR') parts.push(phys);
+        pos = end;
+      }
+      let total = 0;
+      parts.forEach(function (p) { total += p.length; });
+      const out = new Uint8Array(total);
+      let off = 0;
+      parts.forEach(function (p) { out.set(p, off); off += p.length; });
+      return out;
+    }
+
+    /* =====================================================================
+       KROK 5: POBIERANIE (link + podgląd do przytrzymania + udostępnianie)
+       ===================================================================== */
+    function setBusy(busy) {
+      state.isExporting = busy;
+      $('btnExport').disabled = busy;
+      $('btnExport150').disabled = busy;
+      $('btnQuickSave').disabled = busy;
+      $('btnExport').textContent = busy ? '⏳ Przygotowuję plik…' : '⬇ Pobierz PNG';
+    }
+
+    async function buildPng(overrideDpi) {
+      const s = getSpecs(overrideDpi);
+      await ensureFont(6000);                         // plik zawsze właściwym krojem
+      await new Promise(function (r) { setTimeout(r, 30); }); // daj ekranowi odświeżyć napis
+
+      const canvas = document.createElement('canvas');
+      renderToCanvas(canvas, 1, state.exportBg, s.dpi);
+      const raw = await new Promise(function (resolve) {
+        try { canvas.toBlob(function (b) { resolve(b); }, 'image/png'); } catch (e) { resolve(null); }
+      });
+      canvas.width = canvas.height = 1; // zwolnij pamięć od razu
+      if (!raw || raw.size < 100) throw new Error('MEMORY_LIMIT');
+
+      const blob = new Blob([setPngDpi(await raw.arrayBuffer(), s.dpi)], { type: 'image/png' });
+      const filename = 'blok-' + fmt(s.wCm).replace(',', '.') + 'x' + fmt(s.hCm).replace(',', '.') +
+        'cm-' + s.dpi + 'dpi-' + BG_FILE[state.exportBg] + '.png';
+
+      if (lastExport && lastExport.url) {
+        const old = lastExport.url;
+        setTimeout(function () { try { URL.revokeObjectURL(old); } catch (e) {} }, 60000);
+      }
+      let file = null;
+      try { file = new File([blob], filename, { type: 'image/png' }); } catch (e) {}
+      lastExport = { blob: blob, url: URL.createObjectURL(blob), filename: filename, file: file, specs: s, bg: state.exportBg, light: luminance(state.color) > 0.7 };
+      return lastExport;
+    }
+
+    function showResult(asset) {
+      $('resultName').textContent = asset.filename;
+      $('resultSize').textContent = asset.blob.size > 1048576
+        ? fmt(asset.blob.size / 1048576) + ' MB'
+        : Math.round(asset.blob.size / 1024) + ' KB';
+      const img = $('resultImg');
+      img.className = asset.bg === 'transparent' ? ('bg-checker' + (asset.light ? ' dark' : '')) : 'bg-' + asset.bg;
+      img.src = asset.url;
+      const link = $('resultLink');
+      link.href = asset.url;
+      link.download = asset.filename;
+      const canShare = !!(asset.file && navigator.share && navigator.canShare && navigator.canShare({ files: [asset.file] }));
+      $('btnShare').classList.toggle('hidden', !canShare);
+      $('resultCard').classList.remove('hidden');
+    }
+
+    async function runExport(overrideDpi) {
+      if (state.isExporting) return;
+      setBusy(true);
+      try {
+        const asset = await buildPng(overrideDpi);
+        showResult(asset);
+        $('resultLink').click();
+        showToast('Gotowe: ' + asset.filename, 'success');
+        requestAnimationFrame(function () { $('resultCard').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+      } catch (err) {
+        if (err && err.message === 'MEMORY_LIMIT') {
+          showToast('Za mało pamięci na ten rozmiar. Spróbuj 150 DPI.', 'error');
+          $('btnExport150').classList.remove('hidden');
+        } else {
+          showToast('Nie udało się przygotować pliku PNG.', 'error');
+        }
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    $('btnExport').addEventListener('click', function () { runExport(); });
+    $('btnExport150').addEventListener('click', function () { runExport(150); });
+    $('btnQuickSave').addEventListener('click', function () {
+      openSection('export');
+      runExport();
+    });
+    $('btnShare').addEventListener('click', async function () {
+      if (!lastExport || !lastExport.file) return;
+      try {
+        await navigator.share({ files: [lastExport.file], title: 'Blok tekstu do druku' });
+      } catch (err) {
+        if (!err || err.name !== 'AbortError') showToast('Nie udało się udostępnić — użyj przycisku Zapisz plik.', 'warn');
+      }
+    });
+
+    /* =====================================================================
+       START
+       ===================================================================== */
+    syncSizeUI();
+    syncFontUI();
+    syncColorUI();
+    syncSections();
+    renderPreview();
+    ensureFont().then(schedulePreview);
+
+    // Każdy doczytany krój → odśwież podgląd (fonts.ready potrafi skończyć się,
+    // zanim płótno w ogóle poprosi o krój, więc sam "ready" nie wystarcza)
+    try {
+      if (document.fonts) {
+        if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', schedulePreview);
+        if (document.fonts.ready) document.fonts.ready.then(schedulePreview);
+      }
+    } catch (e) {}
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(schedulePreview).observe($('canvasWrapper'));
+    } else {
+      window.addEventListener('resize', schedulePreview);
+    }
+
+    if (!safeStorage.get(START_SEEN_KEY)) openStart();
+  })();
+  </script>
+</body>
+</html>
