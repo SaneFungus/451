@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5500'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='800' font-size='11' fill='white' text-anchor='middle'%3EMM%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Studio Druku — obrazek w dokładnym rozmiarze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- PDF.js: odczyt plików PDF (także wielostronicowych) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- jsPDF: zapis PDF w dokładnym wymiarze w milimetrach -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS I RESET (te same co w Logo Studio 451°)
+       ===================================================================== */
+    :root {
+      --bg-outer: #08090c;
+      --bg-app: #0f1115;
+      --bg-card: #161920;
+      --bg-elevated: #20242e;
+      --bg-input: #12141a;
+      --border: #2a2f3b;
+      --border-light: #383f4f;
+      --text-main: #f4f6fa;
+      --text-muted: #a3abbb;
+      --accent: #ff5500;
+      --accent-hover: #ff6e26;
+      --accent-soft: rgba(255, 85, 0, 0.16);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-num: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Komputer: podgląd po lewej, kroki po prawej */
+    @media (min-width: 900px) {
+      .app-shell {
+        max-width: 1180px;
+        height: min(880px, 94dvh);
+        max-height: 94dvh;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      }
+      .app-body { flex-direction: row !important; }
+      .stage-column {
+        flex: 1 1 60% !important;
+        max-height: none !important;
+        height: 100% !important;
+        padding: 16px !important;
+      }
+      .controls-column {
+        flex: 0 0 420px !important;
+        border-top: none !important;
+        border-left: 1px solid var(--border);
+        border-radius: 0 !important;
+      }
+    }
+
+    /* Telefon poziomo: podgląd po lewej, kroki po prawej, na cały ekran */
+    @media (orientation: landscape) and (max-height: 560px) {
+      .app-shell {
+        max-width: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+      }
+      .app-body { flex-direction: row !important; }
+      .stage-column {
+        flex: 1 1 54% !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        height: 100% !important;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 10px !important;
+      }
+      .controls-column {
+        flex: 1 1 46% !important;
+        max-width: 440px;
+        border-top: none !important;
+        border-left: 1px solid var(--border);
+        border-radius: 0 !important;
+      }
+    }
+
+    /* =====================================================================
+       2. GÓRNY PASEK
+       ===================================================================== */
+    .top-bar {
+      height: 52px;
+      flex-shrink: 0;
+      padding: 0 10px;
+      padding-top: env(safe-area-inset-top, 0px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #ff8800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 85, 0, 0.3);
+    }
+
+    .brand-title { font-size: 13px; font-weight: 700; white-space: nowrap; display: none; }
+    @media (min-width: 560px) { .brand-title { display: block; } }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    .btn-top {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-top:active { transform: scale(0.95); }
+    .btn-top:disabled { opacity: 0.4; pointer-events: none; }
+    .btn-top.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(255, 85, 0, 0.3);
+    }
+    .btn-top.primary:hover { background: var(--accent-hover); }
+    .btn-top .long { display: none; }
+    @media (min-width: 400px) { .btn-top .long { display: inline; } }
+
+    /* =====================================================================
+       3. GŁÓWNY OBSZAR: PODGLĄD + KROKI
+       ===================================================================== */
+    .app-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stage-column {
+      flex: 0 0 48%;
+      min-height: 220px;
+      max-height: 52%;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 8px;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-app);
+      touch-action: none;
+    }
+    #editorCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    /* Jakość i wymiar — mała plakietka w rogu podglądu */
+    .stage-tag {
+      position: absolute;
+      left: 30px;
+      bottom: 8px;
+      max-width: calc(100% - 38px);
+      background: rgba(15, 17, 21, 0.82);
+      border: 1px solid var(--border-light);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-tag.q-ok { border-color: rgba(52, 211, 153, 0.6); color: var(--ok); }
+    .stage-tag.q-warn { border-color: rgba(251, 191, 36, 0.6); color: var(--warn); }
+    .stage-tag.q-bad { border-color: rgba(248, 113, 113, 0.6); color: var(--bad); }
+
+    /* Pusty podgląd, zanim wczytasz obrazek */
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      background: var(--bg-app);
+    }
+    .empty-state .empty-ico { font-size: 34px; }
+    .empty-state p { font-size: 13px; color: var(--text-muted); line-height: 1.45; max-width: 300px; }
+    .empty-state .act-row { width: 100%; max-width: 320px; flex-direction: column; }
+
+    /* Przyciski pod podglądem (jak „Losuj podpis” w Logo Studio) */
+    .stage-actions { display: flex; gap: 6px; margin-top: 8px; flex-shrink: 0; }
+    .stage-actions .act-btn { flex: 1 1 0; min-width: 0; }
+    .pdf-nav { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pdf-nav .act-btn { flex: 0 0 44px; padding: 0; }
+    .pdf-badge {
+      font-family: var(--font-num);
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .controls-column {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      overflow: hidden;
+    }
+
+    .controls-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       4. KROKI (ROZWIJANE PANELE)
+       ===================================================================== */
+    .acc {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+    }
+    .acc.open { border-color: rgba(255, 85, 0, 0.55); }
+    .acc.pulse { animation: pulse 1s ease 2; }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 85, 0, 0); }
+      50% { box-shadow: 0 0 0 4px rgba(255, 85, 0, 0.45); }
+    }
+
+    .acc-head {
+      width: 100%;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .acc-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .acc.open .acc-num { background: var(--accent); color: #fff; }
+    .acc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .acc-title { font-size: 15px; font-weight: 700; }
+    .acc-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .acc-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 8px 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .acc-toggle .t-close { display: none; }
+    .acc.open .acc-toggle { background: var(--accent-soft); border-color: var(--accent); }
+    .acc.open .acc-toggle .t-open { display: none; }
+    .acc.open .acc-toggle .t-close { display: inline; }
+    .acc-chev { width: 16px; height: 16px; flex-shrink: 0; transition: transform 0.15s ease; }
+    .acc.open .acc-chev { transform: rotate(180deg); color: var(--accent); }
+    .acc-head:hover .acc-toggle { border-color: var(--accent); }
+
+    .acc-body {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 2px 12px 12px;
+    }
+    .acc.open .acc-body { display: flex; }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .field-label b { color: var(--text-main); }
+
+    /* Przyciski akcji w krokach */
+    .act-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .act-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .act-btn:active { transform: scale(0.97); }
+    .act-btn:disabled { opacity: 0.4; pointer-events: none; }
+    .act-btn.accent {
+      background: linear-gradient(135deg, var(--accent), #ff7700);
+      border-color: transparent;
+      color: #fff;
+    }
+    .act-btn.big { width: 100%; min-height: 52px; font-size: 15px; }
+    .act-btn.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    /* Przełącznik wł./wył. z kropką */
+    .act-btn.toggle::before {
+      content: '';
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border-light);
+      flex-shrink: 0;
+    }
+    .act-btn.toggle.on::before { background: var(--accent); border-color: var(--accent); }
+
+    /* Lista wyborów z opisem (np. sposób wypełnienia brzegów) */
+    .opt-list { display: flex; flex-direction: column; gap: 6px; }
+    .opt-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .opt-item .opt-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-light);
+      flex-shrink: 0;
+    }
+    .opt-item .opt-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .opt-item strong { font-size: 13px; }
+    .opt-item small { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+    .opt-item.on { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-item.on .opt-dot { border-color: var(--accent); box-shadow: inset 0 0 0 4px var(--bg-app); background: var(--accent); }
+
+    /* Kolory: kółka jak w Logo Studio */
+    .choice-row { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+    .pal-sw {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pal-sw:active { transform: scale(0.92); }
+    .pal-sw.active {
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(255, 85, 0, 0.35);
+    }
+    .color-row { display: flex; align-items: center; gap: 8px; }
+    .color-pick {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444);
+    }
+    .color-pick .color-now {
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .color-pick input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .hex-box {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+    }
+    .hex-box span { font-family: var(--font-num); color: var(--text-muted); margin-right: 2px; }
+    .hex-box input {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: var(--font-num);
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .hex-box:focus-within { border-color: var(--accent); }
+
+    /* Dodatkowe panele rozwijane wewnątrz kroku */
+    details.more {
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    details.more[open] { border-color: var(--accent); }
+    details.more > summary {
+      list-style: none;
+      min-height: 50px;
+      padding: 6px 10px 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    details.more > summary > span { display: flex; flex-direction: column; gap: 2px; }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary small { font-weight: 500; color: var(--text-muted); font-size: 12px; }
+    details.more > summary::after {
+      content: 'Rozwiń ▾';
+      flex-shrink: 0;
+      height: 30px;
+      line-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    details.more[open] > summary::after {
+      content: 'Zwiń ▴';
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .more-body { display: flex; flex-direction: column; gap: 10px; padding: 2px 12px 12px; }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ctrl-val {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Suwak reaguje tylko na kropkę (jak w Logo Studio) */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 34px;
+      background: transparent;
+      pointer-events: none;
+    }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--bg-elevated); }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--bg-elevated); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -11px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      cursor: grab;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      cursor: grab;
+    }
+    input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
+
+    /* Suwak z przyciskami − / + po bokach */
+    .slider-row { display: flex; align-items: center; gap: 8px; }
+    .slider-row .act-btn { flex: 0 0 44px; padding: 0; font-size: 18px; }
+
+    .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pill-btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 4px 9px;
+      line-height: 1.25;
+    }
+    .pill-btn small { display: block; font-weight: 500; font-size: 10.5px; opacity: 0.85; }
+    .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Wymiar w mm: −1  −0,1  [ 97.0 ]  +0,1  +1 */
+    .step-row { display: flex; align-items: center; gap: 4px; }
+    .step-row .act-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0;
+      font-family: var(--font-num);
+      font-size: 12px;
+    }
+    .num-input {
+      width: 88px;
+      flex-shrink: 0;
+      height: 44px;
+      padding: 0 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      color: #fff;
+      font-family: var(--font-num);
+      font-size: 16px; /* 16px: iPhone nie powiększa wtedy strony */
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .num-input:focus { border-color: var(--accent); }
+    .num-input.small { width: 76px; }
+
+    /* Strzałki do dokładnego przesuwania */
+    .nudge-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .nudge-pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
+    .nudge-pad .act-btn { padding: 0; font-size: 16px; }
+    .nudge-info { display: flex; flex-direction: column; gap: 8px; min-width: 140px; flex: 1; }
+    .nudge-info .num-read { font-family: var(--font-num); font-size: 11px; color: var(--text-muted); }
+
+    /* Podsumowanie pliku przed pobraniem */
+    .spec-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 12px;
+    }
+    .spec-box div { display: flex; justify-content: space-between; gap: 8px; }
+    .spec-box span:first-child { color: var(--text-muted); font-weight: 600; }
+    .spec-box span:last-child { font-weight: 700; text-align: right; }
+    .q-ok-txt { color: var(--ok); }
+    .q-warn-txt { color: var(--warn); }
+    .q-bad-txt { color: var(--bad); }
+
+    /* Gotowy plik: nazwa, podgląd, zapisz / udostępnij */
+    .result-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--accent);
+      background: var(--bg-card);
+    }
+    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .result-name {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .result-size { font-family: var(--font-num); font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .result-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+    }
+    .result-preview img { max-height: 140px; max-width: 100%; border-radius: 6px; user-select: auto; -webkit-user-select: auto; -webkit-touch-callout: default; }
+    .result-preview span { font-size: 11.5px; color: var(--text-muted); text-align: center; line-height: 1.4; }
+
+    .note { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+    /* Lupa pipety nad palcem */
+    .loupe {
+      position: fixed;
+      z-index: 70;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+      background: var(--bg-app);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .loupe canvas { width: 100%; height: 100%; display: block; }
+    .loupe-hex {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: var(--font-num);
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* =====================================================================
+       5. OKNO: KARTA STARTOWA
+       ===================================================================== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 9, 12, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .start-box { user-select: text; -webkit-user-select: text; gap: 12px; }
+    .start-box h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    .start-lead { font-size: 14px; line-height: 1.5; color: var(--text-main); }
+    .start-steps { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .start-steps li { display: flex; gap: 12px; align-items: center; }
+    .start-steps strong { font-size: 15px; }
+    .start-tip { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+    .start-go {
+      height: 50px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (orientation: landscape) and (max-height: 560px) {
+      .top-bar { height: 44px; }
+      .btn-top { height: 34px; }
+      .controls-scroll { padding-top: 8px; gap: 6px; }
+      .acc-head { min-height: 50px; padding: 6px 10px; }
+      .stage-actions .act-btn { min-height: 38px; }
+      .modal-backdrop { padding: 8px; }
+      .start-box { max-width: 480px; padding: 12px 16px; gap: 8px; }
+      .start-box h2 { font-size: 17px; }
+      .start-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+      .start-go { height: 44px; }
+    }
+
+    /* Komunikat (zamiast alert()) */
+    .toast {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      max-width: 92%;
+      background: rgba(22, 25, 32, 0.96);
+      border: 1px solid var(--border-light);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: rgba(52, 211, 153, 0.7); }
+    .toast.warn { border-color: rgba(251, 191, 36, 0.7); }
+    .toast.error { border-color: rgba(248, 113, 113, 0.8); }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell" id="appShell">
+
+    <!-- GÓRNY PASEK -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge">mm</div>
+        <span class="brand-title">Studio Druku</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn-top" onclick="openStart()" title="Jak to działa — instrukcja">?<span class="long">&nbsp;Pomoc</span></button>
+        <button class="btn-top primary" id="btnQuickSaveTab" disabled title="Pobierz gotowy plik">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Pobierz</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-body">
+
+      <!-- PODGLĄD -->
+      <section class="stage-column">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="editorCanvas"></canvas>
+          <div class="stage-tag" id="topStatusPill">97 × 40 mm</div>
+
+          <!-- Pusty podgląd -->
+          <div class="empty-state" id="dropzoneOverlay">
+            <div class="empty-ico">🖼️</div>
+            <p>Tu zobaczysz swój obrazek na kartce w dokładnym rozmiarze. Zacznij od wczytania pliku.</p>
+            <div class="act-row">
+              <button class="act-btn accent big" id="btnSelectFileHero">📂 Wczytaj obrazek</button>
+              <button class="act-btn" id="btnLoadDemo">✨ Wypróbuj na przykładzie</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button class="act-btn" id="btnUndo" disabled title="Cofnij ostatnią zmianę">↶ Cofnij</button>
+          <button class="act-btn" id="btnToggleCleanEye" title="Pokaż tylko to, co wyjdzie na wydruku">👁 <span id="cleanEyeLabel">Czysty podgląd</span></button>
+          <div class="pdf-nav hidden" id="pdfTopNav">
+            <button class="act-btn" id="btnPdfPrev" aria-label="Poprzednia strona PDF">‹</button>
+            <span class="pdf-badge" id="pdfPageBadge">1/1</span>
+            <button class="act-btn" id="btnPdfNext" aria-label="Następna strona PDF">›</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- KROKI -->
+      <section class="controls-column">
+        <div class="controls-scroll" id="controlsScroll">
+
+          <!-- KROK 1: WCZYTAJ -->
+          <div class="acc" id="sec-plik">
+            <button class="acc-head" onclick="toggleSection('plik')" aria-expanded="false" aria-controls="body-plik">
+              <span class="acc-num">1</span>
+              <span class="acc-text">
+                <span class="acc-title">Wczytaj obrazek</span>
+                <span class="acc-sub" id="subPlik">zdjęcie, grafika albo PDF</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-plik">
+              <p class="field-label">Wybierz plik z telefonu lub komputera: <b>JPG, PNG, WebP</b> albo <b>PDF</b>. Przy PDF z wieloma stronami stronę zmienisz strzałkami pod podglądem.</p>
+              <div class="act-row">
+                <button class="act-btn accent big" id="btnOpenFileTop">📂 Wybierz plik</button>
+              </div>
+              <div class="act-row">
+                <button class="act-btn" id="btnLoadDemoStep">✨ Przykładowy obrazek</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KROK 2: ROZMIAR WYDRUKU -->
+          <div class="acc" id="sec-format">
+            <button class="acc-head" onclick="toggleSection('format')" aria-expanded="false" aria-controls="body-format">
+              <span class="acc-num">2</span>
+              <span class="acc-text">
+                <span class="acc-title">Ustaw rozmiar wydruku</span>
+                <span class="acc-sub" id="subFormat">teraz: 97 × 40 mm</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-format">
+              <p class="field-label">Jak duża ma być wydrukowana kartka? Wybierz gotowy rozmiar albo wpisz własny niżej. Wymiary są w milimetrach.</p>
+              <div class="pill-row">
+                <button type="button" class="pill-btn preset-chip" data-w="97" data-h="40">Naklejka<small>97 × 40</small></button>
+                <button type="button" class="pill-btn preset-chip" data-w="90" data-h="50">Wizytówka<small>90 × 50</small></button>
+                <button type="button" class="pill-btn preset-chip" data-w="85" data-h="55">Wizytówka EU<small>85 × 55</small></button>
+                <button type="button" class="pill-btn preset-chip" data-w="50" data-h="50">Kwadrat<small>50 × 50</small></button>
+                <button type="button" class="pill-btn preset-chip" data-w="105" data-h="148">A6<small>105 × 148</small></button>
+                <button type="button" class="pill-btn preset-chip" data-w="148" data-h="210">A5<small>148 × 210</small></button>
+                <button type="button" class="pill-btn preset-chip" data-w="210" data-h="297">A4<small>210 × 297</small></button>
+                <button type="button" class="pill-btn preset-chip" data-w="99" data-h="210">Ulotka DL<small>99 × 210</small></button>
+              </div>
+              <div class="act-row">
+                <button class="act-btn" id="btnSwapOrientation">⟲ Obróć kartkę (pion / poziom)</button>
+              </div>
+
+              <details class="more">
+                <summary><span>Wpisz własny rozmiar <small>szerokość i wysokość w mm</small></span></summary>
+                <div class="more-body">
+                  <div>
+                    <div class="ctrl-label"><span>Szerokość (mm)</span><span class="ctrl-val" id="matrixWPxLabel">1146 px</span></div>
+                    <div class="step-row">
+                      <button type="button" class="act-btn matrix-step-btn" data-dim="w" data-step="-1">−1</button>
+                      <button type="button" class="act-btn matrix-step-btn" data-dim="w" data-step="-0.1">−0,1</button>
+                      <input id="inputMatrixW" class="num-input" type="number" inputmode="decimal" step="0.1" min="1" value="97.0" aria-label="Szerokość w milimetrach" />
+                      <button type="button" class="act-btn matrix-step-btn" data-dim="w" data-step="0.1">+0,1</button>
+                      <button type="button" class="act-btn matrix-step-btn" data-dim="w" data-step="1">+1</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="ctrl-label"><span>Wysokość (mm)</span><span class="ctrl-val" id="matrixHPxLabel">472 px</span></div>
+                    <div class="step-row">
+                      <button type="button" class="act-btn matrix-step-btn" data-dim="h" data-step="-1">−1</button>
+                      <button type="button" class="act-btn matrix-step-btn" data-dim="h" data-step="-0.1">−0,1</button>
+                      <input id="inputMatrixH" class="num-input" type="number" inputmode="decimal" step="0.1" min="1" value="40.0" aria-label="Wysokość w milimetrach" />
+                      <button type="button" class="act-btn matrix-step-btn" data-dim="h" data-step="0.1">+0,1</button>
+                      <button type="button" class="act-btn matrix-step-btn" data-dim="h" data-step="1">+1</button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="more">
+                <summary><span>Dokładność i margines <small>ostrość druku, czerwona linia</small></span></summary>
+                <div class="more-body">
+                  <p class="field-label"><b>Dokładność druku</b> (DPI — ile punktów przypada na cal). Do zwykłego druku wybierz <b>300</b>. Teraz: <span id="pxPerMmText">11.81</span> punktu na milimetr.</p>
+                  <div class="pill-row">
+                    <button type="button" class="pill-btn dpi-btn" data-dpi="72">72<small>ekran</small></button>
+                    <button type="button" class="pill-btn dpi-btn" data-dpi="150">150<small>szkic</small></button>
+                    <button type="button" class="pill-btn dpi-btn" data-dpi="300">300<small>druk</small></button>
+                    <button type="button" class="pill-btn dpi-btn" data-dpi="600">600<small>bardzo dokładnie</small></button>
+                  </div>
+                  <div class="ctrl-label"><span>Inna wartość:</span><input id="customDpiInput" class="num-input small" type="number" inputmode="numeric" min="10" max="2400" value="300" aria-label="Własna dokładność DPI" /></div>
+
+                  <p class="field-label"><b>Margines bezpieczeństwa</b> — czerwona przerywana linia na podglądzie. Przy cięciu brzeg może się przesunąć o milimetr–dwa, więc ważne rzeczy (napisy, twarze) trzymaj wewnątrz linii. Linia nie pojawia się w pliku.</p>
+                  <div class="pill-row">
+                    <button type="button" class="pill-btn bleed-preset" data-bleed="0">brak</button>
+                    <button type="button" class="pill-btn bleed-preset" data-bleed="2">2 mm</button>
+                    <button type="button" class="pill-btn bleed-preset" data-bleed="3">3 mm</button>
+                  </div>
+                  <div>
+                    <div class="ctrl-label"><span>Szerokość marginesu</span><span class="ctrl-val"><span id="bleedGuideValue">2.0</span> mm</span></div>
+                    <input id="bleedGuideSlider" type="range" min="0" max="15" step="0.5" value="2.0" aria-label="Szerokość marginesu bezpieczeństwa" />
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- KROK 3: UŁÓŻ OBRAZEK -->
+          <div class="acc" id="sec-fit">
+            <button class="acc-head" onclick="toggleSection('fit')" aria-expanded="false" aria-controls="body-fit">
+              <span class="acc-num">3</span>
+              <span class="acc-text">
+                <span class="acc-title">Ułóż obrazek na kartce</span>
+                <span class="acc-sub" id="subFit">przesuń palcem, powiększ dwoma</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-fit">
+              <p class="field-label">Na podglądzie <b>przesuń obrazek palcem</b>, a <b>dwoma palcami</b> go powiększ lub zmniejsz (na komputerze: myszką i kółkiem). Kropki w rogach też zmieniają rozmiar. Albo użyj przycisków:</p>
+              <div class="opt-list">
+                <button class="opt-item" id="btnFitCover"><span class="opt-txt"><strong>⛶ Wypełnij całą kartkę</strong><small>bez pustych brzegów; część obrazka może się uciąć</small></span></button>
+                <button class="opt-item" id="btnFitContain"><span class="opt-txt"><strong>▣ Zmieść cały obrazek</strong><small>nic się nie utnie; puste brzegi wypełnisz w kroku 4</small></span></button>
+              </div>
+              <div class="act-row">
+                <button class="act-btn" id="btnFitCenter">✛ Na środek</button>
+                <button class="act-btn" id="btnFitStretch" title="Obrazek dokładnie na kartkę — może się zniekształcić">↔ Rozciągnij na kartkę</button>
+              </div>
+
+              <div>
+                <div class="ctrl-label"><span>Wielkość obrazka</span><span class="ctrl-val" id="fitScaleReadout">100.0%</span></div>
+                <div class="slider-row" id="proportionalScaleRow">
+                  <button class="act-btn" id="btnScaleMinus" aria-label="Zmniejsz">−</button>
+                  <input id="sliderScaleUniform" type="range" min="10" max="400" step="0.5" value="100" aria-label="Wielkość obrazka" />
+                  <button class="act-btn" id="btnScalePlus" aria-label="Powiększ">+</button>
+                </div>
+                <div class="hidden" id="independentScaleRows">
+                  <div class="ctrl-label"><span>Szerokość</span><span class="ctrl-val" id="labelScaleX">100%</span></div>
+                  <input id="sliderScaleX" type="range" min="10" max="400" step="0.5" value="100" aria-label="Szerokość obrazka" />
+                  <div class="ctrl-label"><span>Wysokość</span><span class="ctrl-val" id="labelScaleY">100%</span></div>
+                  <input id="sliderScaleY" type="range" min="10" max="400" step="0.5" value="100" aria-label="Wysokość obrazka" />
+                </div>
+              </div>
+
+              <div class="act-row">
+                <button class="act-btn toggle on" id="btnLockAspect" title="Wyłącz, jeśli chcesz osobno zmieniać szerokość i wysokość">Bez zniekształceń</button>
+                <button class="act-btn toggle on" id="btnMagneticSnap" title="Obrazek sam przyskakuje do środka i brzegów kartki">Przyciąganie</button>
+              </div>
+
+              <details class="more">
+                <summary><span>Przesuń o milimetr <small>dokładne strzałki</small></span></summary>
+                <div class="more-body">
+                  <div class="nudge-wrap">
+                    <div class="nudge-info">
+                      <span class="field-label">Jeden krok strzałki:</span>
+                      <div class="pill-row">
+                        <button type="button" class="pill-btn nudge-step-btn active" data-nudge-step="0.1">0,1 mm</button>
+                        <button type="button" class="pill-btn nudge-step-btn" data-nudge-step="0.5">0,5 mm</button>
+                      </div>
+                      <span class="num-read" id="imgOffsetMmLabel">X: 0.0 mm • Y: 0.0 mm</span>
+                    </div>
+                    <div class="nudge-pad">
+                      <span></span>
+                      <button type="button" class="act-btn nudge-arrow-btn" data-dir="up" aria-label="W górę">▲</button>
+                      <span></span>
+                      <button type="button" class="act-btn nudge-arrow-btn" data-dir="left" aria-label="W lewo">◀</button>
+                      <button type="button" class="act-btn" id="btnNudgeCenterMini" title="Na środek" aria-label="Na środek">✛</button>
+                      <button type="button" class="act-btn nudge-arrow-btn" data-dir="right" aria-label="W prawo">▶</button>
+                      <span></span>
+                      <button type="button" class="act-btn nudge-arrow-btn" data-dir="down" aria-label="W dół">▼</button>
+                      <span></span>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- KROK 4: PUSTE BRZEGI -->
+          <div class="acc" id="sec-bleed">
+            <button class="acc-head" onclick="toggleSection('bleed')" aria-expanded="false" aria-controls="body-bleed">
+              <span class="acc-num">4</span>
+              <span class="acc-text">
+                <span class="acc-title">Wypełnij puste brzegi</span>
+                <span class="acc-sub" id="subBleed">kolorem z brzegów obrazka</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-bleed">
+              <p class="field-label">Gdy obrazek nie zakrywa całej kartki, zostają puste paski. Wybierz, czym je wypełnić:</p>
+              <div class="opt-list" id="fillModeList">
+                <button class="opt-item" data-fill="auto-edge"><span class="opt-dot"></span><span class="opt-txt"><strong>Kolor z brzegów obrazka</strong><small>średni kolor krawędzi — zwykle wygląda najnaturalniej</small></span></button>
+                <button class="opt-item" data-fill="auto-4-edges"><span class="opt-dot"></span><span class="opt-txt"><strong>Cztery kolory z czterech brzegów</strong><small>góra, dół, lewo i prawo — każdy osobno</small></span></button>
+                <button class="opt-item" data-fill="mirror"><span class="opt-dot"></span><span class="opt-txt"><strong>Lustrzane odbicie</strong><small>obrazek odbity jak w lustrze przedłuża się na boki</small></span></button>
+                <button class="opt-item" data-fill="smudge"><span class="opt-dot"></span><span class="opt-txt"><strong>Rozciągnięte krawędzie</strong><small>ostatni rząd punktów obrazka rozciągnięty do brzegu</small></span></button>
+                <button class="opt-item" data-fill="solid"><span class="opt-dot"></span><span class="opt-txt"><strong>Wybrany kolor</strong><small>z palety poniżej, pipetą albo własny</small></span></button>
+                <button class="opt-item" data-fill="transparent"><span class="opt-dot"></span><span class="opt-txt"><strong>Przezroczyste</strong><small>działa tylko w pliku PNG</small></span></button>
+              </div>
+
+              <p class="field-label">Kolory z Twojego obrazka (pierwszy to średni kolor brzegów):</p>
+              <div class="choice-row" id="paletteSwatches"></div>
+
+              <div class="color-row">
+                <label class="color-pick" title="Własny kolor — otwiera paletę">
+                  <span class="color-now" id="activeColorPreview" style="background-color:#ffffff"></span>
+                  <input id="nativeColorInput" type="color" value="#ffffff" aria-label="Własny kolor" />
+                </label>
+                <div class="hex-box"><span>#</span><input id="hexColorInput" type="text" maxlength="6" value="FFFFFF" aria-label="Kod koloru" /></div>
+              </div>
+              <div class="act-row">
+                <button class="act-btn" id="btnEyedropper" title="Dotknij obrazka na podglądzie, żeby pobrać z niego kolor">💧 Pipeta</button>
+                <button class="act-btn" id="btnRecalcEdgeColor">✨ Policz kolor brzegów</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KROK 5: POBIERZ -->
+          <div class="acc" id="sec-export">
+            <button class="acc-head" onclick="toggleSection('export')" aria-expanded="false" aria-controls="body-export">
+              <span class="acc-num">5</span>
+              <span class="acc-text">
+                <span class="acc-title">Pobierz plik</span>
+                <span class="acc-sub">PNG, JPG albo PDF do drukarni</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-export">
+              <div class="spec-box">
+                <div><span>Rozmiar wydruku</span><span id="exportSpecMm">97.0 × 40.0 mm</span></div>
+                <div><span>Wielkość pliku</span><span id="exportSpecPx">1146 × 472 px</span></div>
+                <div><span>Ostrość obrazka</span><span id="exportSpecEffDpi" class="q-ok-txt">dobra</span></div>
+              </div>
+
+              <p class="field-label">Rodzaj pliku:</p>
+              <div class="pill-row">
+                <button type="button" class="pill-btn export-format-btn active" data-format="png">PNG<small>obrazek</small></button>
+                <button type="button" class="pill-btn export-format-btn" data-format="jpg">JPG<small>mniejszy plik</small></button>
+                <button type="button" class="pill-btn export-format-btn" data-format="pdf">PDF<small>do drukarni</small></button>
+              </div>
+
+              <div class="hidden" id="jpgQualityBox">
+                <div class="ctrl-label"><span>Jakość JPG (mniej = mniejszy plik)</span><span class="ctrl-val" id="jpgQualityLabel">95%</span></div>
+                <input id="jpgQualitySlider" type="range" min="10" max="100" value="95" aria-label="Jakość JPG" />
+              </div>
+
+              <button class="act-btn accent big" id="btnGenerateExport">⬇ Pobierz plik</button>
+
+              <!-- Gotowy plik: działa też tam, gdzie zwykłe pobieranie jest blokowane -->
+              <div class="result-card hidden" id="exportResultCard">
+                <div class="result-head">
+                  <span class="result-name" id="exportReadyFileName">plik.png</span>
+                  <span class="result-size" id="exportReadyFileSize">0 KB</span>
+                </div>
+                <div class="result-preview hidden" id="exportImagePreviewWrap">
+                  <img id="exportImagePreview" alt="Gotowy plik" />
+                  <span>Jeśli pobieranie nie ruszyło: przytrzymaj obrazek palcem i wybierz „Zapisz”, albo użyj przycisku niżej.</span>
+                </div>
+                <div class="act-row">
+                  <a class="act-btn accent" id="directDownloadLink" href="#" download="projekt.png">💾 Zapisz plik</a>
+                  <button type="button" class="act-btn hidden" id="btnWebShare">↗ Udostępnij</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- KARTA STARTOWA -->
+    <div class="modal-backdrop" id="startModal" onclick="if(event.target===this) closeStart()">
+      <div class="modal-box start-box" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+        <div class="modal-head">
+          <h2 id="startTitle">Witaj w Studiu Druku</h2>
+          <button class="modal-close" onclick="closeStart()" aria-label="Zamknij">✕</button>
+        </div>
+        <p class="start-lead">Przygotuj obrazek do druku w dokładnym rozmiarze, w 5 krokach:</p>
+        <ol class="start-steps">
+          <li><span class="acc-num">1</span><strong>Wczytaj obrazek</strong></li>
+          <li><span class="acc-num">2</span><strong>Ustaw rozmiar wydruku</strong></li>
+          <li><span class="acc-num">3</span><strong>Ułóż obrazek na kartce</strong></li>
+          <li><span class="acc-num">4</span><strong>Wypełnij puste brzegi</strong></li>
+          <li><span class="acc-num">5</span><strong>Pobierz plik</strong></li>
+        </ol>
+        <p class="start-tip">Na podglądzie pomarańczowa ramka to brzeg kartki. Jeden palec przesuwa obrazek, dwa palce go powiększają.</p>
+        <button class="start-go" onclick="closeStart(true)">Zaczynam</button>
+      </div>
+    </div>
+
+    <!-- Lupa pipety -->
+    <div class="loupe hidden" id="eyedropperLoupe">
+      <canvas id="loupeCanvas" width="112" height="112"></canvas>
+      <div class="loupe-hex" id="loupeHexBadge">#FFFFFF</div>
+    </div>
+
+    <!-- KOMUNIKAT -->
+    <div class="toast" id="toastContainer" role="status" aria-live="polite"></div>
+
+  </div>
+
+  <input id="hiddenFileInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden" />
+
+  <script>
+    // Konfiguracja PDF.js Worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    /**
+     * STAŁE I MATEMATYKA DTP (Milimetry <-> Piksele)
+     */
+    const MM_PER_INCH = 25.4;
+    const RULER_SIZE = 22;
+
+    function mmToPx(mm, dpi) {
+      return (mm * dpi) / MM_PER_INCH;
+    }
+
+    function pxToMm(px, dpi) {
+      return (px * MM_PER_INCH) / dpi;
+    }
+
+    function roundMm(val) {
+      return Math.round(val * 10) / 10;
+    }
+
+    /**
+     * STAN APLIKACJI (MODEL SZTYWNEJ MATRYCY + MANIPULACJA GRAFIKĄ)
+     */
+    const state = {
+      fileName: '',
+      fileType: '', // 'image' | 'pdf'
+      sourceCanvas: null,
+      origWidthPx: 0,
+      origHeightPx: 0,
+
+      // PDF
+      pdfDoc: null,
+      pdfPageNum: 1,
+      pdfTotalPages: 1,
+
+      // 1. Sztywna matryca docelowa (domyślnie naklejka 97 x 40 mm @ 300 DPI)
+      matrixW_mm: 97.0,
+      matrixH_mm: 40.0,
+      dpi: 300,
+      bleedGuide_mm: 2.0,
+
+      // 2. Transformacja grafiki względem lewego-górnego rogu matrycy (0,0) w mm
+      imgX_mm: 0.0,
+      imgY_mm: 0.0,
+      imgW_mm: 97.0,
+      imgH_mm: 40.0,
+      lockAspect: true,
+      magneticSnap: true,
+      nudgeStep_mm: 0.1,
+
+      // 3. Wypełnienie brzegów (Bleed / Padding)
+      fillMode: 'auto-edge', // 'auto-edge' | 'auto-4-edges' | 'mirror' | 'smudge' | 'solid' | 'transparent'
+      fillColor: '#ffffff',
+      edgeColors: {
+        avg: '#ffffff',
+        top: '#ffffff',
+        bottom: '#ffffff',
+        left: '#ffffff',
+        right: '#ffffff'
+      },
+      palette: [],
+
+      // 4. Widok płótna (Viewport wycentrowany na sztywnej matrycy)
+      viewZoom: 1.0,
+      viewPanX: 40,
+      viewPanY: 60,
+      previewPrintOnly: false, // false = "Poza kadrem" (półprzezroczysta maska), true = "Wydruk 1:1"
+      showGuides: true,
+      snapLines: { v: null, h: null }, // Aktywne linie przyciągania magnetycznego
+
+      // UI Mobile & Gesty
+      openSection: '', // otwarty krok: 'plik' | 'format' | 'fit' | 'bleed' | 'export' | ''
+      isEyedropperActive: false,
+      gestureMode: null, // 'drag-img' | 'pinch-img' | 'resize-handle'
+      activeEdgeHandle: null,
+      dragStartClient: { x: 0, y: 0 },
+      dragStartImg: { x_mm: 0, y_mm: 0, w_mm: 0, h_mm: 0 },
+      pinchStartDist: 0,
+      pinchStartImg: { x_mm: 0, y_mm: 0, w_mm: 0, h_mm: 0 },
+      pinchStartMid_mm: { x: 0, y: 0 },
+
+      // Eksport
+      exportFormat: 'png',
+      jpgQuality: 0.95,
+
+      // Historia cofania
+      history: []
+    };
+
+    /**
+     * REFERENCJE DOM
+     */
+    const dom = {
+      editorCanvas: document.getElementById('editorCanvas'),
+      canvasWrapper: document.getElementById('canvasWrapper'),
+      dropzoneOverlay: document.getElementById('dropzoneOverlay'),
+      hiddenFileInput: document.getElementById('hiddenFileInput'),
+      topStatusPill: document.getElementById('topStatusPill'),
+      pdfTopNav: document.getElementById('pdfTopNav'),
+      pdfPageBadge: document.getElementById('pdfPageBadge'),
+      btnToggleCleanEye: document.getElementById('btnToggleCleanEye'),
+      cleanEyeLabel: document.getElementById('cleanEyeLabel'),
+      btnEyedropper: document.getElementById('btnEyedropper'),
+      subPlik: document.getElementById('subPlik'),
+      subFormat: document.getElementById('subFormat'),
+      subFit: document.getElementById('subFit'),
+      subBleed: document.getElementById('subBleed'),
+      eyedropperLoupe: document.getElementById('eyedropperLoupe'),
+      loupeCanvas: document.getElementById('loupeCanvas'),
+      loupeHexBadge: document.getElementById('loupeHexBadge'),
+      inputMatrixW: document.getElementById('inputMatrixW'),
+      inputMatrixH: document.getElementById('inputMatrixH'),
+      matrixWPxLabel: document.getElementById('matrixWPxLabel'),
+      matrixHPxLabel: document.getElementById('matrixHPxLabel'),
+      pxPerMmText: document.getElementById('pxPerMmText'),
+      customDpiInput: document.getElementById('customDpiInput'),
+      bleedGuideValue: document.getElementById('bleedGuideValue'),
+      bleedGuideSlider: document.getElementById('bleedGuideSlider'),
+      btnLockAspect: document.getElementById('btnLockAspect'),
+      btnMagneticSnap: document.getElementById('btnMagneticSnap'),
+      fitScaleReadout: document.getElementById('fitScaleReadout'),
+      proportionalScaleRow: document.getElementById('proportionalScaleRow'),
+      independentScaleRows: document.getElementById('independentScaleRows'),
+      sliderScaleUniform: document.getElementById('sliderScaleUniform'),
+      sliderScaleX: document.getElementById('sliderScaleX'),
+      sliderScaleY: document.getElementById('sliderScaleY'),
+      labelScaleX: document.getElementById('labelScaleX'),
+      labelScaleY: document.getElementById('labelScaleY'),
+      imgOffsetMmLabel: document.getElementById('imgOffsetMmLabel'),
+      fillModeList: document.getElementById('fillModeList'),
+      paletteSwatches: document.getElementById('paletteSwatches'),
+      nativeColorInput: document.getElementById('nativeColorInput'),
+      activeColorPreview: document.getElementById('activeColorPreview'),
+      hexColorInput: document.getElementById('hexColorInput'),
+      exportSpecMm: document.getElementById('exportSpecMm'),
+      exportSpecPx: document.getElementById('exportSpecPx'),
+      exportSpecEffDpi: document.getElementById('exportSpecEffDpi'),
+      jpgQualityBox: document.getElementById('jpgQualityBox'),
+      jpgQualitySlider: document.getElementById('jpgQualitySlider'),
+      jpgQualityLabel: document.getElementById('jpgQualityLabel'),
+      exportResultCard: document.getElementById('exportResultCard'),
+      exportReadyFileName: document.getElementById('exportReadyFileName'),
+      exportReadyFileSize: document.getElementById('exportReadyFileSize'),
+      exportImagePreviewWrap: document.getElementById('exportImagePreviewWrap'),
+      exportImagePreview: document.getElementById('exportImagePreview'),
+      directDownloadLink: document.getElementById('directDownloadLink'),
+      btnQuickSaveTab: document.getElementById('btnQuickSaveTab'),
+      btnWebShare: document.getElementById('btnWebShare'),
+      btnUndo: document.getElementById('btnUndo'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    const ctx = dom.editorCanvas.getContext('2d');
+    const loupeCtx = dom.loupeCanvas.getContext('2d');
+    let lastGeneratedObjectUrl = null;
+    let lastGeneratedFileObj = null;
+
+    /**
+     * POWIADOMIENIA TOAST
+     */
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = dom.toastContainer;
+      el.textContent = msg;
+      el.className = 'toast show ' + (type === 'info' ? '' : type);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    /**
+     * HISTORIA ZMIAN (UNDO)
+     */
+    function pushHistory() {
+      if (!state.sourceCanvas) return;
+      state.history.push({
+        matrixW_mm: state.matrixW_mm,
+        matrixH_mm: state.matrixH_mm,
+        dpi: state.dpi,
+        imgX_mm: state.imgX_mm,
+        imgY_mm: state.imgY_mm,
+        imgW_mm: state.imgW_mm,
+        imgH_mm: state.imgH_mm,
+        fillMode: state.fillMode,
+        fillColor: state.fillColor
+      });
+      if (state.history.length > 30) state.history.shift();
+      dom.btnUndo.disabled = false;
+    }
+
+    function undo() {
+      if (!state.history.length) return;
+      Object.assign(state, state.history.pop());
+      dom.btnUndo.disabled = state.history.length === 0;
+      syncUIWithState();
+      fitMatrixInViewport();
+      showToast('Cofnięto ostatnią zmianę', 'info');
+    }
+
+    /**
+     * KROKI (ROZWIJANE PANELE) — jak w Logo Studio 451°
+     */
+    const SECTIONS = ['plik', 'format', 'fit', 'bleed', 'export'];
+
+    function syncSections() {
+      SECTIONS.forEach(id => {
+        const sec = document.getElementById('sec-' + id);
+        const open = state.openSection === id;
+        sec.classList.toggle('open', open);
+        sec.querySelector('.acc-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    // Kroki 2–5 mają sens dopiero z wczytanym obrazkiem
+    function needsImage(id) {
+      if (id === 'plik' || state.sourceCanvas) return false;
+      showToast('Najpierw wczytaj obrazek (krok 1)', 'info');
+      openSection('plik', true);
+      return true;
+    }
+
+    function toggleSection(id) {
+      if (state.openSection !== id && needsImage(id)) return;
+      state.openSection = state.openSection === id ? '' : id;
+      syncSections();
+      if (state.openSection) scrollToSection(id);
+      if (state.openSection === 'export') prepareExportArtifact(false);
+    }
+
+    function openSection(id, highlight = false) {
+      if (needsImage(id)) return;
+      state.openSection = id;
+      syncSections();
+      scrollToSection(id);
+      if (id === 'export') prepareExportArtifact(false);
+      if (highlight) {
+        const sec = document.getElementById('sec-' + id);
+        sec.classList.remove('pulse');
+        void sec.offsetWidth; // restart animacji
+        sec.classList.add('pulse');
+      }
+    }
+
+    function scrollToSection(id) {
+      const sec = document.getElementById('sec-' + id);
+      requestAnimationFrame(() => sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    }
+
+    const START_SEEN_KEY = 'dtp_studio_start_seen_v1';
+    function openStart() {
+      document.getElementById('startModal').classList.add('open');
+    }
+    function closeStart(goFirst = false) {
+      document.getElementById('startModal').classList.remove('open');
+      try { localStorage.setItem(START_SEEN_KEY, '1'); } catch (_) {}
+      if (goFirst) openSection(state.sourceCanvas ? 'format' : 'plik', true);
+    }
+
+    // Nazwy sposobów wypełnienia brzegów (do podpisu kroku 4)
+    const FILL_NAMES = {
+      'auto-edge': 'kolorem z brzegów obrazka',
+      'auto-4-edges': 'czterema kolorami z brzegów',
+      'mirror': 'lustrzanym odbiciem',
+      'smudge': 'rozciągniętymi krawędziami',
+      'solid': 'wybranym kolorem',
+      'transparent': 'przezroczyste (PNG)'
+    };
+
+    function setFillMode(mode) {
+      state.fillMode = mode;
+      syncUIWithState();
+      renderEditor();
+    }
+
+    /**
+     * ANALIZA KOLORÓW KRAWĘDZI I PALETY Z GRAFIKI
+     */
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(x => {
+        const h = Math.max(0, Math.min(255, Math.round(x))).toString(16);
+        return h.length === 1 ? '0' + h : h;
+      }).join('');
+    }
+
+    function analyzeImageColors(canvas) {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+
+      const tempCtx = canvas.getContext('2d');
+      const band = Math.max(1, Math.min(4, Math.floor(Math.min(w, h) * 0.02)));
+
+      function getAvg(x, y, rw, rh) {
+        const data = tempCtx.getImageData(x, y, rw, rh).data;
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] > 20) {
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+          }
+        }
+        return count === 0 ? { r: 255, g: 255, b: 255 } : { r: r / count, g: g / count, b: b / count };
+      }
+
+      const t = getAvg(0, 0, w, band);
+      const b = getAvg(0, Math.max(0, h - band), w, band);
+      const l = getAvg(0, 0, band, h);
+      const r = getAvg(Math.max(0, w - band), 0, band, h);
+
+      state.edgeColors = {
+        avg: rgbToHex((t.r + b.r + l.r + r.r) / 4, (t.g + b.g + l.g + r.g) / 4, (t.b + b.b + l.b + r.b) / 4),
+        top: rgbToHex(t.r, t.g, t.b),
+        bottom: rgbToHex(b.r, b.g, b.b),
+        left: rgbToHex(l.r, l.g, l.b),
+        right: rgbToHex(r.r, r.g, r.b)
+      };
+
+      const sCanvas = document.createElement('canvas');
+      sCanvas.width = 72; sCanvas.height = 72;
+      sCanvas.getContext('2d').drawImage(canvas, 0, 0, 72, 72);
+      const px = sCanvas.getContext('2d').getImageData(0, 0, 72, 72).data;
+
+      const buckets = new Map();
+      for (let i = 0; i < px.length; i += 4) {
+        if (px[i + 3] < 128) continue;
+        const key = `${Math.round(px[i] / 24) * 24},${Math.round(px[i + 1] / 24) * 24},${Math.round(px[i + 2] / 24) * 24}`;
+        const e = buckets.get(key) || { r: 0, g: 0, b: 0, count: 0 };
+        e.r += px[i]; e.g += px[i + 1]; e.b += px[i + 2]; e.count++;
+        buckets.set(key, e);
+      }
+
+      const sorted = Array.from(buckets.values())
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 8)
+        .map(c => rgbToHex(c.r / c.count, c.g / c.count, c.b / c.count));
+
+      state.palette = [state.edgeColors.avg, ...sorted.filter(c => c !== state.edgeColors.avg)].slice(0, 8);
+      if (state.fillMode === 'auto-edge') setFillColor(state.edgeColors.avg, false);
+      renderPaletteSwatches();
+    }
+
+    function renderPaletteSwatches() {
+      dom.paletteSwatches.innerHTML = '';
+      state.palette.forEach((hex, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pal-sw';
+        btn.dataset.hex = hex.toLowerCase();
+        btn.style.backgroundColor = hex;
+        btn.title = idx === 0 ? `Średni kolor brzegów: ${hex.toUpperCase()}` : hex.toUpperCase();
+        btn.setAttribute('aria-label', btn.title);
+        btn.addEventListener('click', () => {
+          pushHistory();
+          setFillColor(hex, true);
+          setFillMode('solid');
+          showToast(`Kolor brzegów: ${hex.toUpperCase()}`, 'info');
+        });
+        dom.paletteSwatches.appendChild(btn);
+      });
+    }
+
+    function setFillColor(hex, updateUI = true) {
+      const norm = hex.startsWith('#') ? hex.toLowerCase() : '#' + hex.toLowerCase();
+      state.fillColor = norm;
+      if (updateUI) {
+        dom.nativeColorInput.value = norm;
+        dom.activeColorPreview.style.backgroundColor = norm;
+        dom.hexColorInput.value = norm.replace('#', '').toUpperCase();
+      }
+    }
+
+    /**
+     * WCZYTYWANIE PLIKÓW (JPG, PNG, WebP, PDF) + PRZYKŁADOWA GRAFIKA TESTOWA
+     */
+    async function handleFileUpload(file) {
+      if (!file) return;
+      state.fileName = file.name;
+
+      try {
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          state.fileType = 'pdf';
+          const buffer = await file.arrayBuffer();
+          state.pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+          state.pdfTotalPages = state.pdfDoc.numPages;
+          state.pdfPageNum = 1;
+
+          dom.pdfTopNav.classList.remove('hidden');
+          dom.pdfTopNav.classList.add('flex');
+          await renderPdfPage(1, true);
+          showToast(`Wczytano PDF (${state.pdfTotalPages} str.)`, 'success');
+        } else if (file.type.startsWith('image/')) {
+          state.fileType = 'image';
+          state.pdfDoc = null;
+          dom.pdfTopNav.classList.add('hidden');
+          dom.pdfTopNav.classList.remove('flex');
+
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            const off = document.createElement('canvas');
+            off.width = img.naturalWidth;
+            off.height = img.naturalHeight;
+            off.getContext('2d').drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            initWorkspaceWithImage(off, true);
+            showToast(`Wczytano obrazek (${img.naturalWidth} × ${img.naturalHeight} px)`, 'success');
+          };
+          img.onerror = () => showToast('Nie udało się odczytać pliku graficznego', 'error');
+          img.src = url;
+        } else {
+          showToast('Obsługiwane formaty: JPG, PNG, WebP, PDF', 'error');
+        }
+      } catch (err) {
+        showToast('Błąd wczytywania: ' + err.message, 'error');
+      }
+    }
+
+    async function renderPdfPage(pageNum, resetPlacement = false) {
+      if (!state.pdfDoc) return;
+      const clamped = Math.max(1, Math.min(state.pdfTotalPages, pageNum));
+      state.pdfPageNum = clamped;
+      dom.pdfPageBadge.textContent = `${clamped}/${state.pdfTotalPages}`;
+
+      const page = await state.pdfDoc.getPage(clamped);
+      const scale = Math.max(300, state.dpi) / 72;
+      const viewport = page.getViewport({ scale });
+
+      const off = document.createElement('canvas');
+      off.width = Math.round(viewport.width);
+      off.height = Math.round(viewport.height);
+      await page.render({ canvasContext: off.getContext('2d'), viewport }).promise;
+
+      initWorkspaceWithImage(off, resetPlacement);
+    }
+
+    function initWorkspaceWithImage(offCanvas, resetPlacement = true) {
+      state.sourceCanvas = offCanvas;
+      state.origWidthPx = offCanvas.width;
+      state.origHeightPx = offCanvas.height;
+
+      if (resetPlacement) {
+        applyFitContain(false);
+        state.history = [];
+        dom.btnUndo.disabled = true;
+      }
+
+      analyzeImageColors(offCanvas);
+      setFillColor(state.fillColor, true);
+
+      dom.dropzoneOverlay.classList.add('hidden');
+      dom.btnQuickSaveTab.disabled = false;
+      dom.subPlik.textContent = state.fileName || 'obrazek wczytany';
+
+      syncUIWithState();
+      requestAnimationFrame(fitMatrixInViewport);
+      // Po pierwszym wczytaniu prowadzimy do kolejnego kroku
+      if (resetPlacement && (state.openSection === 'plik' || !state.openSection)) {
+        openSection('format', true);
+      }
+    }
+
+    function loadDemoGraphic() {
+      // Tworzymy kwadratową grafikę (np. 800x800 px), aby użytkownik mógł od razu przetestować
+      // jej dopasowanie do prostokątnej matrycy naklejki 97x40 mm z automatycznym dorobieniem brzegów!
+      const size = 900;
+      const demo = document.createElement('canvas');
+      demo.width = size;
+      demo.height = size;
+      const dCtx = demo.getContext('2d');
+
+      // Jednolite tło krawędzi (ciemny granat DTP), które płynnie połączy się z brzegami
+      dCtx.fillStyle = '#1a1714';
+      dCtx.fillRect(0, 0, size, size);
+
+      // Dekoracyjna ramka wewnętrzna
+      dCtx.strokeStyle = '#ff5500';
+      dCtx.lineWidth = 14;
+      dCtx.strokeRect(48, 48, size - 96, size - 96);
+
+      // Akcent geometryczny
+      const grad = dCtx.createLinearGradient(120, 120, size - 120, size - 120);
+      grad.addColorStop(0, '#ff5500');
+      grad.addColorStop(1, '#ffb000');
+      dCtx.fillStyle = grad;
+      dCtx.beginPath();
+      dCtx.arc(size / 2, size * 0.42, 165, 0, Math.PI * 2);
+      dCtx.fill();
+
+      // Ikona / Symbol DTP
+      dCtx.fillStyle = '#ffffff';
+      dCtx.font = 'bold 92px Inter, sans-serif';
+      dCtx.textAlign = 'center';
+      dCtx.fillText('NAKLEJKA', size / 2, size * 0.45);
+
+      dCtx.fillStyle = '#ffb27a';
+      dCtx.font = 'bold 44px Inter, sans-serif';
+      dCtx.fillText('PRZESUŃ I SKALUJ PALCAMI', size / 2, size * 0.72);
+
+      dCtx.fillStyle = '#94a3b8';
+      dCtx.font = '32px Inter, sans-serif';
+      dCtx.fillText('Brzegi uzupełnią się automatycznie', size / 2, size * 0.80);
+
+      state.fileName = 'grafika_testowa_naklejka.png';
+      state.fileType = 'image';
+      dom.pdfTopNav.classList.add('hidden');
+      initWorkspaceWithImage(demo, true);
+      showToast('Wczytano przykładowy obrazek', 'success');
+    }
+
+    /**
+     * SZYBKIE FUNKCJE DOPASOWANIA GRAFIKI DO SZTYWNEJ MATRYCY
+     */
+    function applyFitCover(recordHistory = true) {
+      if (!state.sourceCanvas) return;
+      if (recordHistory) pushHistory();
+      const srcRatio = state.origWidthPx / state.origHeightPx;
+      const matRatio = state.matrixW_mm / state.matrixH_mm;
+
+      if (srcRatio > matRatio) {
+        state.imgH_mm = state.matrixH_mm;
+        state.imgW_mm = roundMm(state.matrixH_mm * srcRatio);
+      } else {
+        state.imgW_mm = state.matrixW_mm;
+        state.imgH_mm = roundMm(state.matrixW_mm / srcRatio);
+      }
+      state.imgX_mm = roundMm((state.matrixW_mm - state.imgW_mm) / 2);
+      state.imgY_mm = roundMm((state.matrixH_mm - state.imgH_mm) / 2);
+      syncUIWithState();
+      renderEditor();
+    }
+
+    function applyFitContain(recordHistory = true) {
+      if (!state.sourceCanvas) return;
+      if (recordHistory) pushHistory();
+      const srcRatio = state.origWidthPx / state.origHeightPx;
+      const matRatio = state.matrixW_mm / state.matrixH_mm;
+
+      if (srcRatio > matRatio) {
+        state.imgW_mm = state.matrixW_mm;
+        state.imgH_mm = roundMm(state.matrixW_mm / srcRatio);
+      } else {
+        state.imgH_mm = state.matrixH_mm;
+        state.imgW_mm = roundMm(state.matrixH_mm * srcRatio);
+      }
+      state.imgX_mm = roundMm((state.matrixW_mm - state.imgW_mm) / 2);
+      state.imgY_mm = roundMm((state.matrixH_mm - state.imgH_mm) / 2);
+      syncUIWithState();
+      renderEditor();
+    }
+
+    function applyFitCenter(recordHistory = true) {
+      if (!state.sourceCanvas) return;
+      if (recordHistory) pushHistory();
+      state.imgX_mm = roundMm((state.matrixW_mm - state.imgW_mm) / 2);
+      state.imgY_mm = roundMm((state.matrixH_mm - state.imgH_mm) / 2);
+      syncUIWithState();
+      renderEditor();
+    }
+
+    function applyFitStretch(recordHistory = true) {
+      if (!state.sourceCanvas) return;
+      if (recordHistory) pushHistory();
+      state.lockAspect = false;
+      state.imgX_mm = 0;
+      state.imgY_mm = 0;
+      state.imgW_mm = state.matrixW_mm;
+      state.imgH_mm = state.matrixH_mm;
+      syncUIWithState();
+      renderEditor();
+    }
+
+    /**
+     * OBLICZANIE EFEKTYWNEGO DPI GRAFIKI NA WYDRUKU
+     */
+    function calculateEffectiveDpi() {
+      if (!state.sourceCanvas || state.imgW_mm <= 0 || state.imgH_mm <= 0) return state.dpi;
+      const effDpiX = state.origWidthPx / (state.imgW_mm / MM_PER_INCH);
+      const effDpiY = state.origHeightPx / (state.imgH_mm / MM_PER_INCH);
+      return Math.round(Math.min(effDpiX, effDpiY));
+    }
+
+    /**
+     * SYNCHRONIZACJA UI ZE STANEM
+     */
+    function syncUIWithState() {
+      const outWPx = Math.max(1, Math.round(mmToPx(state.matrixW_mm, state.dpi)));
+      const outHPx = Math.max(1, Math.round(mmToPx(state.matrixH_mm, state.dpi)));
+      const effDpi = calculateEffectiveDpi();
+
+      const isGood = effDpi >= 250;
+      const isWarn = effDpi >= 150 && effDpi < 250;
+      const statusTag = isGood ? 'ostrość dobra' : (isWarn ? 'ostrość średnia' : 'ostrość słaba — może wyjść rozmyte');
+      const qClass = isGood ? 'q-ok' : (isWarn ? 'q-warn' : 'q-bad');
+      const dimTxt = `${state.matrixW_mm.toFixed(1).replace('.0', '')} × ${state.matrixH_mm.toFixed(1).replace('.0', '')} mm`;
+
+      // Plakietka w rogu podglądu: wymiar + czy obrazek będzie ostry
+      dom.topStatusPill.textContent = state.sourceCanvas ? `${dimTxt} · ${statusTag}` : dimTxt;
+      dom.topStatusPill.className = 'stage-tag ' + (state.sourceCanvas ? qClass : '');
+
+      // Podpisy kroków
+      const preset = Array.from(document.querySelectorAll('.preset-chip')).find(c =>
+        Math.abs(parseFloat(c.dataset.w) - state.matrixW_mm) < 0.05 && Math.abs(parseFloat(c.dataset.h) - state.matrixH_mm) < 0.05);
+      dom.subFormat.textContent = 'teraz: ' + dimTxt + (preset ? ' · ' + preset.firstChild.textContent : '');
+      dom.subBleed.textContent = FILL_NAMES[state.fillMode] || '';
+
+      // Zakładka 1: Format mm
+      dom.inputMatrixW.value = state.matrixW_mm.toFixed(1);
+      dom.inputMatrixH.value = state.matrixH_mm.toFixed(1);
+      dom.matrixWPxLabel.textContent = `${outWPx} px`;
+      dom.matrixHPxLabel.textContent = `${outHPx} px`;
+      dom.pxPerMmText.textContent = (state.dpi / MM_PER_INCH).toFixed(2);
+      dom.customDpiInput.value = state.dpi;
+
+      document.querySelectorAll('.dpi-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.dpi, 10) === state.dpi);
+      });
+
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.classList.toggle('active', chip === preset);
+      });
+
+      dom.bleedGuideValue.textContent = state.bleedGuide_mm.toFixed(1);
+      dom.bleedGuideSlider.value = state.bleedGuide_mm;
+      document.querySelectorAll('.bleed-preset').forEach(btn => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.bleed) === state.bleedGuide_mm);
+      });
+
+      // Krok 3: Ułóż obrazek
+      dom.btnLockAspect.classList.toggle('on', state.lockAspect);
+      dom.btnMagneticSnap.classList.toggle('on', state.magneticSnap);
+      dom.proportionalScaleRow.classList.toggle('hidden', !state.lockAspect);
+      dom.independentScaleRows.classList.toggle('hidden', state.lockAspect);
+
+      if (state.sourceCanvas) {
+        const natW_mm = pxToMm(state.origWidthPx, state.dpi);
+        const natH_mm = pxToMm(state.origHeightPx, state.dpi);
+        const scaleXPct = natW_mm > 0 ? (state.imgW_mm / natW_mm) * 100 : 100;
+        const scaleYPct = natH_mm > 0 ? (state.imgH_mm / natH_mm) * 100 : 100;
+
+        dom.fitScaleReadout.textContent = state.lockAspect
+          ? `${scaleXPct.toFixed(1)}%`
+          : `X:${Math.round(scaleXPct)}% Y:${Math.round(scaleYPct)}%`;
+        dom.sliderScaleUniform.value = Math.max(10, Math.min(400, scaleXPct));
+        dom.sliderScaleX.value = Math.max(10, Math.min(400, scaleXPct));
+        dom.sliderScaleY.value = Math.max(10, Math.min(400, scaleYPct));
+        dom.labelScaleX.textContent = `${Math.round(scaleXPct)}%`;
+        dom.labelScaleY.textContent = `${Math.round(scaleYPct)}%`;
+        dom.subFit.textContent = state.lockAspect
+          ? `wielkość ${Math.round(scaleXPct)}%`
+          : `szerokość ${Math.round(scaleXPct)}%, wysokość ${Math.round(scaleYPct)}%`;
+      }
+      dom.imgOffsetMmLabel.textContent = `X: ${state.imgX_mm.toFixed(1)} mm • Y: ${state.imgY_mm.toFixed(1)} mm`;
+
+      // Krok 4: Puste brzegi
+      dom.fillModeList.querySelectorAll('.opt-item').forEach(b => {
+        b.classList.toggle('on', b.dataset.fill === state.fillMode);
+      });
+      if (state.fillMode === 'auto-edge') setFillColor(state.edgeColors.avg, true);
+      dom.paletteSwatches.querySelectorAll('.pal-sw').forEach(b => {
+        b.classList.toggle('active', state.fillMode === 'solid' && b.dataset.hex === state.fillColor);
+      });
+
+      // Krok 5: Pobierz
+      dom.exportSpecMm.textContent = `${state.matrixW_mm.toFixed(1)} × ${state.matrixH_mm.toFixed(1)} mm`;
+      dom.exportSpecPx.textContent = `${outWPx} × ${outHPx} px`;
+      dom.exportSpecEffDpi.textContent = `${statusTag.replace('ostrość ', '')} (${effDpi} DPI)`;
+      dom.exportSpecEffDpi.className = qClass + '-txt';
+    }
+
+    /**
+     * CENTROWANIE SZTYWNEJ MATRYCY Z WYRAŹNYM MARGINESEM OD KRAWĘDZI EKRANU
+     */
+    function fitMatrixInViewport() {
+      const rect = dom.canvasWrapper.getBoundingClientRect();
+      const bottomTag = 30; // miejsce na plakietkę z wymiarem na dole podglądu
+
+      // Wyraźny margines wokół kartki, żeby było widać też obrazek wystający poza nią
+      const availW = Math.max(60, rect.width - RULER_SIZE - 40);
+      const availH = Math.max(60, rect.height - RULER_SIZE - bottomTag - 24);
+
+      const matrixPxW = Math.max(1, mmToPx(state.matrixW_mm, state.dpi));
+      const matrixPxH = Math.max(1, mmToPx(state.matrixH_mm, state.dpi));
+
+      const scaleX = availW / matrixPxW;
+      const scaleY = availH / matrixPxH;
+      state.viewZoom = Math.max(0.05, Math.min(12, Math.min(scaleX, scaleY)));
+
+      const drawnW = matrixPxW * state.viewZoom;
+      const drawnH = matrixPxH * state.viewZoom;
+
+      state.viewPanX = RULER_SIZE + (rect.width - RULER_SIZE - drawnW) / 2;
+      state.viewPanY = RULER_SIZE + (rect.height - RULER_SIZE - bottomTag - drawnH) / 2;
+
+      renderEditor();
+    }
+
+    /**
+     * RENDEROWANIE WYNIKU DO PLIKU (DOKŁADNY ROZMIAR W PIKSELACH WYNIKAJĄCY Z MM I DPI)
+     */
+    function renderFinalComposition(targetCanvas) {
+      const outW = Math.max(1, Math.round(mmToPx(state.matrixW_mm, state.dpi)));
+      const outH = Math.max(1, Math.round(mmToPx(state.matrixH_mm, state.dpi)));
+
+      targetCanvas.width = outW;
+      targetCanvas.height = outH;
+      const tCtx = targetCanvas.getContext('2d');
+      tCtx.imageSmoothingEnabled = true;
+      tCtx.imageSmoothingQuality = 'high';
+
+      if (!state.sourceCanvas) return;
+
+      const ix = Math.round(mmToPx(state.imgX_mm, state.dpi));
+      const iy = Math.round(mmToPx(state.imgY_mm, state.dpi));
+      const iw = Math.max(1, Math.round(mmToPx(state.imgW_mm, state.dpi)));
+      const ih = Math.max(1, Math.round(mmToPx(state.imgH_mm, state.dpi)));
+
+      // 1. Wypełnienie brakujących brzegów matrycy (Bleed / Padding)
+      drawBleedBackground(tCtx, 0, 0, outW, outH, ix, iy, iw, ih);
+
+      // 2. Rysowanie samej grafiki w jej dokładnej pozycji i skali
+      tCtx.drawImage(state.sourceCanvas, ix, iy, iw, ih);
+    }
+
+    function drawBleedBackground(tCtx, fx, fy, fw, fh, ix, iy, iw, ih) {
+      if (state.fillMode === 'transparent') {
+        tCtx.clearRect(fx, fy, fw, fh);
+        return;
+      }
+
+      if (state.fillMode === 'auto-edge') {
+        tCtx.fillStyle = state.edgeColors.avg;
+        tCtx.fillRect(fx, fy, fw, fh);
+      } else if (state.fillMode === 'solid') {
+        tCtx.fillStyle = state.fillColor;
+        tCtx.fillRect(fx, fy, fw, fh);
+      } else if (state.fillMode === 'auto-4-edges') {
+        const cx = ix + iw / 2;
+        const cy = iy + ih / 2;
+        tCtx.fillStyle = state.edgeColors.top;
+        tCtx.beginPath(); tCtx.moveTo(fx, fy); tCtx.lineTo(fx + fw, fy); tCtx.lineTo(cx, cy); tCtx.closePath(); tCtx.fill();
+        tCtx.fillStyle = state.edgeColors.bottom;
+        tCtx.beginPath(); tCtx.moveTo(fx, fy + fh); tCtx.lineTo(fx + fw, fy + fh); tCtx.lineTo(cx, cy); tCtx.closePath(); tCtx.fill();
+        tCtx.fillStyle = state.edgeColors.left;
+        tCtx.beginPath(); tCtx.moveTo(fx, fy); tCtx.lineTo(fx, fy + fh); tCtx.lineTo(cx, cy); tCtx.closePath(); tCtx.fill();
+        tCtx.fillStyle = state.edgeColors.right;
+        tCtx.beginPath(); tCtx.moveTo(fx + fw, fy); tCtx.lineTo(fx + fw, fy + fh); tCtx.lineTo(cx, cy); tCtx.closePath(); tCtx.fill();
+      } else if (state.fillMode === 'mirror') {
+        tCtx.fillStyle = state.edgeColors.avg;
+        tCtx.fillRect(fx, fy, fw, fh);
+        drawMirroredTiles(tCtx, state.sourceCanvas, ix, iy, iw, ih, fx, fy, fw, fh);
+      } else if (state.fillMode === 'smudge') {
+        tCtx.fillStyle = state.edgeColors.avg;
+        tCtx.fillRect(fx, fy, fw, fh);
+        drawSmudgedEdges(tCtx, state.sourceCanvas, ix, iy, iw, ih, fx, fy, fw, fh);
+      }
+    }
+
+    function drawMirroredTiles(tCtx, src, ix, iy, iw, ih, fx, fy, fw, fh) {
+      if (iw < 2 || ih < 2) return;
+      tCtx.save();
+      const startCol = Math.floor((fx - ix) / iw) - 1;
+      const endCol = Math.ceil((fx + fw - ix) / iw) + 1;
+      const startRow = Math.floor((fy - iy) / ih) - 1;
+      const endRow = Math.ceil((fy + fh - iy) / ih) + 1;
+
+      for (let r = startRow; r <= endRow; r++) {
+        for (let c = startCol; c <= endCol; c++) {
+          if (r === 0 && c === 0) continue;
+          const flipX = Math.abs(c) % 2 === 1;
+          const flipY = Math.abs(r) % 2 === 1;
+          const tx = ix + c * iw;
+          const ty = iy + r * ih;
+
+          tCtx.save();
+          tCtx.translate(tx + (flipX ? iw : 0), ty + (flipY ? ih : 0));
+          tCtx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+          tCtx.drawImage(src, 0, 0, iw, ih);
+          tCtx.restore();
+        }
+      }
+      tCtx.restore();
+    }
+
+    function drawSmudgedEdges(tCtx, src, ix, iy, iw, ih, fx, fy, fw, fh) {
+      const sw = src.width, sh = src.height;
+      // Góra i dół
+      if (iy > fy) tCtx.drawImage(src, 0, 0, sw, 1, ix, fy, iw, iy - fy);
+      if (iy + ih < fy + fh) tCtx.drawImage(src, 0, sh - 1, sw, 1, ix, iy + ih, iw, (fy + fh) - (iy + ih));
+      // Lewo i prawo
+      if (ix > fx) tCtx.drawImage(src, 0, 0, 1, sh, fx, iy, ix - fx, ih);
+      if (ix + iw < fx + fw) tCtx.drawImage(src, sw - 1, 0, 1, sh, ix + iw, iy, (fx + fw) - (ix + iw), ih);
+      // 4 narożniki
+      if (ix > fx && iy > fy) tCtx.drawImage(src, 0, 0, 1, 1, fx, fy, ix - fx, iy - fy);
+      if (ix + iw < fx + fw && iy > fy) tCtx.drawImage(src, sw - 1, 0, 1, 1, ix + iw, fy, (fx + fw) - (ix + iw), iy - fy);
+      if (ix > fx && iy + ih < fy + fh) tCtx.drawImage(src, 0, sh - 1, 1, 1, fx, iy + ih, ix - fx, (fy + fh) - (iy + ih));
+      if (ix + iw < fx + fw && iy + ih < fy + fh) tCtx.drawImage(src, sw - 1, sh - 1, 1, 1, ix + iw, iy + ih, (fx + fw) - (ix + iw), (fy + fh) - (iy + ih));
+    }
+
+    /**
+     * GŁÓWNE RYSOWANIE OBSZARU ROBOCZEGO (SZTYWNA MATRYCA + LINIJKI MM + GRAFIKA)
+     */
+    function renderEditor() {
+      const rect = dom.canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const cw = Math.floor(rect.width);
+      const ch = Math.floor(rect.height);
+
+      if (dom.editorCanvas.width !== cw * dpr || dom.editorCanvas.height !== ch * dpr) {
+        dom.editorCanvas.width = cw * dpr;
+        dom.editorCanvas.height = ch * dpr;
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Tło stołu roboczego
+      ctx.fillStyle = '#0f1115';
+      ctx.fillRect(0, 0, cw, ch);
+
+      const pxPerMmScreen = (state.dpi / MM_PER_INCH) * state.viewZoom;
+
+      // Współrzędne ekranowe sztywnej matrycy docelowej
+      const fx = state.viewPanX;
+      const fy = state.viewPanY;
+      const fw = state.matrixW_mm * pxPerMmScreen;
+      const fh = state.matrixH_mm * pxPerMmScreen;
+
+      if (state.sourceCanvas) {
+        const ix = fx + state.imgX_mm * pxPerMmScreen;
+        const iy = fy + state.imgY_mm * pxPerMmScreen;
+        const iw = state.imgW_mm * pxPerMmScreen;
+        const ih = state.imgH_mm * pxPerMmScreen;
+
+        // 1. Obszar grafiki wystający poza matrycę (widoczny jako półprzezroczysty duch w trybie "Poza kadrem")
+        if (!state.previewPrintOnly) {
+          ctx.save();
+          ctx.globalAlpha = 0.26;
+          ctx.drawImage(state.sourceCanvas, ix, iy, iw, ih);
+          ctx.restore();
+
+          // Obrys samej grafiki (przerywany fioletowy), aby użytkownik zawsze widział jej granice i uchwyty
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([4, 4]);
+          ctx.strokeRect(ix, iy, iw, ih);
+          ctx.setLineDash([]);
+        }
+
+        // 2. Wnętrze sztywnej matrycy druku (przycięte do wymiaru docelowego mm)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(fx, fy, fw, fh);
+        ctx.clip();
+
+        // Szachownica (widoczna dla przezroczystości)
+        drawCheckerboard(ctx, fx, fy, fw, fh);
+
+        // Wypełnienie brakujących brzegów (Bleed / Padding) + sama grafika
+        drawBleedBackground(ctx, fx, fy, fw, fh, ix, iy, iw, ih);
+        ctx.drawImage(state.sourceCanvas, ix, iy, iw, ih);
+
+        // Pomocnicza siatka trójpodziału i linia spadu (ukrywane w trybie "Podgląd gotowego wydruku 1:1")
+        if (!state.previewPrintOnly && state.showGuides) {
+          // Siatka trójpodziału
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(fx + fw / 3, fy); ctx.lineTo(fx + fw / 3, fy + fh);
+          ctx.moveTo(fx + (fw * 2) / 3, fy); ctx.lineTo(fx + (fw * 2) / 3, fy + fh);
+          ctx.moveTo(fx, fy + fh / 3); ctx.lineTo(fx + fw, fy + fh / 3);
+          ctx.moveTo(fx, fy + (fh * 2) / 3); ctx.lineTo(fx + fw, fy + (fh * 2) / 3);
+          ctx.stroke();
+
+          // Wewnętrzna linia bezpiecznego marginesu / spadu (czerwona przerywana)
+          if (state.bleedGuide_mm > 0) {
+            const bleedPx = state.bleedGuide_mm * pxPerMmScreen;
+            if (fw > bleedPx * 2.2 && fh > bleedPx * 2.2) {
+              ctx.strokeStyle = '#f43f5e';
+              ctx.lineWidth = 1.25;
+              ctx.setLineDash([5, 3]);
+              ctx.strokeRect(fx + bleedPx, fy + bleedPx, fw - bleedPx * 2, fh - bleedPx * 2);
+              ctx.setLineDash([]);
+            }
+          }
+        }
+
+        // Magnetyczne linie przyciągania (osie symetrii matrycy) podczas przesuwania palcem
+        if (state.snapLines.v !== null) {
+          const sx = fx + state.snapLines.v * pxPerMmScreen;
+          ctx.strokeStyle = '#ffd23f';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(sx, fy); ctx.lineTo(sx, fy + fh); ctx.stroke();
+        }
+        if (state.snapLines.h !== null) {
+          const sy = fy + state.snapLines.h * pxPerMmScreen;
+          ctx.strokeStyle = '#ffd23f';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(fx, sy); ctx.lineTo(fx + fw, sy); ctx.stroke();
+        }
+
+        ctx.restore();
+
+        // 3. Obramowanie sztywnej matrycy docelowej
+        ctx.strokeStyle = state.previewPrintOnly ? 'rgba(255,255,255,0.4)' : '#ff5500';
+        ctx.lineWidth = state.previewPrintOnly ? 1 : 2;
+        ctx.strokeRect(fx, fy, fw, fh);
+
+        // 4. Uchwyty skalowania na narożnikach/krawędziach GRAFIKI (w trybie edycji)
+        if (!state.previewPrintOnly) {
+          const handles = getGraphicHandles(ix, iy, iw, ih);
+          handles.forEach(h => {
+            ctx.fillStyle = 'rgba(255, 85, 0, 0.25)';
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#ff5500';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        }
+      }
+
+      // 5. Linijki milimetrowe (zawsze zakotwiczone w 0.0 mm lewego-górnego rogu matrycy!)
+      drawMillimeterRulers(ctx, cw, ch, fx, fy, pxPerMmScreen);
+
+      ctx.restore();
+    }
+
+    function drawCheckerboard(ctx, x, y, w, h) {
+      const s = 10;
+      ctx.fillStyle = '#1c1f26';
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#2a2f3a';
+      const cols = Math.ceil(w / s);
+      const rows = Math.ceil(h / s);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if ((r + c) % 2 === 0) ctx.fillRect(x + c * s, y + r * s, s, s);
+        }
+      }
+    }
+
+    function drawMillimeterRulers(ctx, cw, ch, originX, originY, pxPerMmScreen) {
+      let majorStepMm = 10;
+      if (pxPerMmScreen > 22) majorStepMm = 5;
+      if (pxPerMmScreen > 55) majorStepMm = 1;
+      if (pxPerMmScreen < 6) majorStepMm = 20;
+      if (pxPerMmScreen < 2.5) majorStepMm = 50;
+
+      const minorDivs = majorStepMm === 1 ? 1 : (majorStepMm === 5 ? 5 : 10);
+      const minorStepMm = majorStepMm / minorDivs;
+
+      ctx.fillStyle = '#161920';
+      ctx.fillRect(0, 0, cw, RULER_SIZE);
+      ctx.fillRect(0, 0, RULER_SIZE, ch);
+
+      ctx.strokeStyle = '#2a2f3b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, RULER_SIZE); ctx.lineTo(cw, RULER_SIZE);
+      ctx.moveTo(RULER_SIZE, 0); ctx.lineTo(RULER_SIZE, ch);
+      ctx.stroke();
+
+      ctx.fillStyle = '#a3abbb';
+      ctx.font = '9px ui-monospace, Menlo, monospace';
+
+      // Oś X (0 mm = lewa krawędź matrycy)
+      const startMmX = Math.floor(((RULER_SIZE - originX) / pxPerMmScreen) / minorStepMm) * minorStepMm;
+      const endMmX = Math.ceil(((cw - originX) / pxPerMmScreen) / minorStepMm) * minorStepMm;
+      for (let mm = startMmX; mm <= endMmX; mm = Math.round((mm + minorStepMm) * 100) / 100) {
+        const sx = originX + mm * pxPerMmScreen;
+        if (sx < RULER_SIZE || sx > cw) continue;
+        const isMajor = Math.abs(mm % majorStepMm) < 0.001 || Math.abs((mm % majorStepMm) - majorStepMm) < 0.001;
+        const isMid = !isMajor && Math.abs(mm % 5) < 0.001;
+        ctx.strokeStyle = isMajor ? '#94a3b8' : (isMid ? '#475569' : '#2b3240');
+        ctx.beginPath();
+        ctx.moveTo(sx, RULER_SIZE);
+        ctx.lineTo(sx, RULER_SIZE - (isMajor ? 9 : (isMid ? 6 : 3.5)));
+        ctx.stroke();
+        if (isMajor) ctx.fillText(Math.round(mm).toString(), sx + 2, 10);
+      }
+
+      // Oś Y (0 mm = górna krawędź matrycy)
+      const startMmY = Math.floor(((RULER_SIZE - originY) / pxPerMmScreen) / minorStepMm) * minorStepMm;
+      const endMmY = Math.ceil(((ch - originY) / pxPerMmScreen) / minorStepMm) * minorStepMm;
+      for (let mm = startMmY; mm <= endMmY; mm = Math.round((mm + minorStepMm) * 100) / 100) {
+        const sy = originY + mm * pxPerMmScreen;
+        if (sy < RULER_SIZE || sy > ch) continue;
+        const isMajor = Math.abs(mm % majorStepMm) < 0.001 || Math.abs((mm % majorStepMm) - majorStepMm) < 0.001;
+        const isMid = !isMajor && Math.abs(mm % 5) < 0.001;
+        ctx.strokeStyle = isMajor ? '#94a3b8' : (isMid ? '#475569' : '#2b3240');
+        ctx.beginPath();
+        ctx.moveTo(RULER_SIZE, sy);
+        ctx.lineTo(RULER_SIZE - (isMajor ? 9 : (isMid ? 6 : 3.5)), sy);
+        ctx.stroke();
+        if (isMajor) {
+          ctx.save();
+          ctx.translate(9, sy + 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText(Math.round(mm).toString(), 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // Narożnik MM
+      ctx.fillStyle = '#0f1115';
+      ctx.fillRect(0, 0, RULER_SIZE, RULER_SIZE);
+      ctx.strokeStyle = '#2a2f3b';
+      ctx.strokeRect(0, 0, RULER_SIZE, RULER_SIZE);
+      ctx.fillStyle = '#ff5500';
+      ctx.font = 'bold 8px ui-monospace, Menlo, monospace';
+      ctx.fillText('MM', 4, 14);
+    }
+
+    /**
+     * BEZPOŚREDNIA MANIPULACJA GRAFIKĄ PALCAMI (1 PALEC: PRZESUWANIE + MAGNES, 2 PALCE: PINCH-TO-ZOOM GRAFIKI)
+     */
+    function getGraphicHandles(ix, iy, iw, ih) {
+      const base = [
+        { id: 'nw', x: ix, y: iy, cursor: 'nwse-resize' },
+        { id: 'ne', x: ix + iw, y: iy, cursor: 'nesw-resize' },
+        { id: 'se', x: ix + iw, y: iy + ih, cursor: 'nwse-resize' },
+        { id: 'sw', x: ix, y: iy + ih, cursor: 'nesw-resize' }
+      ];
+      // Gdy odblokowane proporcje, dodajemy uchwyty krawędziowe do rozciągania X / Y
+      if (!state.lockAspect) {
+        base.push(
+          { id: 'n', x: ix + iw / 2, y: iy, cursor: 'ns-resize' },
+          { id: 'e', x: ix + iw, y: iy + ih / 2, cursor: 'ew-resize' },
+          { id: 's', x: ix + iw / 2, y: iy + ih, cursor: 'ns-resize' },
+          { id: 'w', x: ix, y: iy + ih / 2, cursor: 'ew-resize' }
+        );
+      }
+      return base;
+    }
+
+    function hitTestGraphicHandle(mx, my, isTouch) {
+      if (!state.sourceCanvas || state.previewPrintOnly) return null;
+      const pxPerMmScreen = (state.dpi / MM_PER_INCH) * state.viewZoom;
+      const ix = state.viewPanX + state.imgX_mm * pxPerMmScreen;
+      const iy = state.viewPanY + state.imgY_mm * pxPerMmScreen;
+      const iw = state.imgW_mm * pxPerMmScreen;
+      const ih = state.imgH_mm * pxPerMmScreen;
+
+      const hitR = isTouch ? 18 : 10;
+      const handles = getGraphicHandles(ix, iy, iw, ih);
+      for (const h of handles) {
+        if (Math.abs(mx - h.x) <= hitR && Math.abs(my - h.y) <= hitR) {
+          return h;
+        }
+      }
+      return null;
+    }
+
+    function applyMagneticSnapping(x_mm, y_mm, w_mm, h_mm) {
+      state.snapLines = { v: null, h: null };
+      if (!state.magneticSnap) return { x_mm, y_mm };
+
+      const snapThresh = 0.6; // Próg przyciągania 0.6 mm
+      const matCenterX = state.matrixW_mm / 2;
+      const matCenterY = state.matrixH_mm / 2;
+      const imgCenterX = x_mm + w_mm / 2;
+      const imgCenterY = y_mm + h_mm / 2;
+
+      // Przyciąganie poziome (lewa krawędź, środek, prawa krawędź)
+      if (Math.abs(imgCenterX - matCenterX) < snapThresh) {
+        x_mm = matCenterX - w_mm / 2;
+        state.snapLines.v = matCenterX;
+      } else if (Math.abs(x_mm) < snapThresh) {
+        x_mm = 0;
+        state.snapLines.v = 0;
+      } else if (Math.abs((x_mm + w_mm) - state.matrixW_mm) < snapThresh) {
+        x_mm = state.matrixW_mm - w_mm;
+        state.snapLines.v = state.matrixW_mm;
+      }
+
+      // Przyciąganie pionowe (górna krawędź, środek, dolna krawędź)
+      if (Math.abs(imgCenterY - matCenterY) < snapThresh) {
+        y_mm = matCenterY - h_mm / 2;
+        state.snapLines.h = matCenterY;
+      } else if (Math.abs(y_mm) < snapThresh) {
+        y_mm = 0;
+        state.snapLines.h = 0;
+      } else if (Math.abs((y_mm + h_mm) - state.matrixH_mm) < snapThresh) {
+        y_mm = state.matrixH_mm - h_mm;
+        state.snapLines.h = state.matrixH_mm;
+      }
+
+      return { x_mm, y_mm };
+    }
+
+    function getTouchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    function getTouchMidMm(t1, t2, rect) {
+      const pxPerMmScreen = (state.dpi / MM_PER_INCH) * state.viewZoom;
+      const midScreenX = ((t1.clientX + t2.clientX) / 2) - rect.left;
+      const midScreenY = ((t1.clientY + t2.clientY) / 2) - rect.top;
+      return {
+        x: (midScreenX - state.viewPanX) / pxPerMmScreen,
+        y: (midScreenY - state.viewPanY) / pxPerMmScreen
+      };
+    }
+
+    // ZDARZENIA DOTYKOWE (TOUCH)
+    dom.editorCanvas.addEventListener('touchstart', (e) => {
+      if (!state.sourceCanvas) return;
+      const rect = dom.editorCanvas.getBoundingClientRect();
+
+      if (e.touches.length === 2) {
+        // 2 palce (Pinch-to-Zoom): skalowanie samej grafiki względem sztywnej matrycy!
+        pushHistory();
+        state.gestureMode = 'pinch-img';
+        state.snapLines = { v: null, h: null };
+        state.pinchStartDist = Math.max(10, getTouchDist(e.touches[0], e.touches[1]));
+        state.pinchStartImg = {
+          x_mm: state.imgX_mm,
+          y_mm: state.imgY_mm,
+          w_mm: state.imgW_mm,
+          h_mm: state.imgH_mm
+        };
+        state.pinchStartMid_mm = getTouchMidMm(e.touches[0], e.touches[1], rect);
+        return;
+      }
+
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        const sx = t.clientX - rect.left;
+        const sy = t.clientY - rect.top;
+
+        if (state.isEyedropperActive) {
+          updateTouchMagnifier(sx, sy, t.clientX, t.clientY);
+          return;
+        }
+
+        const handle = hitTestGraphicHandle(sx, sy, true);
+        pushHistory();
+        state.dragStartClient = { x: sx, y: sy };
+        state.dragStartImg = {
+          x_mm: state.imgX_mm,
+          y_mm: state.imgY_mm,
+          w_mm: state.imgW_mm,
+          h_mm: state.imgH_mm
+        };
+
+        if (handle) {
+          state.gestureMode = 'resize-handle';
+          state.activeEdgeHandle = handle.id;
+        } else {
+          // Przeciąganie 1 palcem w dowolnym miejscu płótna przesuwa grafikę wewnątrz matrycy
+          state.gestureMode = 'drag-img';
+        }
+      }
+    }, { passive: true });
+
+    dom.editorCanvas.addEventListener('touchmove', (e) => {
+      if (!state.sourceCanvas) return;
+      const rect = dom.editorCanvas.getBoundingClientRect();
+
+      if (e.touches.length === 2 && state.gestureMode === 'pinch-img') {
+        const newDist = Math.max(10, getTouchDist(e.touches[0], e.touches[1]));
+        const scaleFactor = newDist / state.pinchStartDist;
+        const curMid_mm = getTouchMidMm(e.touches[0], e.touches[1], rect);
+
+        const newW = Math.max(2, roundMm(state.pinchStartImg.w_mm * scaleFactor));
+        const newH = Math.max(2, roundMm(state.pinchStartImg.h_mm * scaleFactor));
+
+        // Skalowanie wokół punktu pomiędzy palcami + jednoczesne przesunięcie
+        const relX = (state.pinchStartMid_mm.x - state.pinchStartImg.x_mm) / Math.max(0.1, state.pinchStartImg.w_mm);
+        const relY = (state.pinchStartMid_mm.y - state.pinchStartImg.y_mm) / Math.max(0.1, state.pinchStartImg.h_mm);
+
+        state.imgW_mm = newW;
+        state.imgH_mm = newH;
+        state.imgX_mm = roundMm(curMid_mm.x - relX * newW);
+        state.imgY_mm = roundMm(curMid_mm.y - relY * newH);
+
+        syncUIWithState();
+        renderEditor();
+        return;
+      }
+
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        const sx = t.clientX - rect.left;
+        const sy = t.clientY - rect.top;
+
+        if (state.isEyedropperActive) {
+          updateTouchMagnifier(sx, sy, t.clientX, t.clientY);
+          return;
+        }
+
+        applyGraphicPointerDelta(sx, sy);
+      }
+    }, { passive: true });
+
+    dom.editorCanvas.addEventListener('touchend', (e) => {
+      if (state.isEyedropperActive && e.changedTouches.length > 0) {
+        const rect = dom.editorCanvas.getBoundingClientRect();
+        const t = e.changedTouches[0];
+        pickColorAtScreenPos(t.clientX - rect.left, t.clientY - rect.top);
+        toggleEyedropper(false);
+      }
+      state.gestureMode = null;
+      state.activeEdgeHandle = null;
+      state.snapLines = { v: null, h: null };
+      renderEditor();
+    });
+
+    // ZDARZENIA MYSZY (DESKTOP / EMULACJA)
+    dom.editorCanvas.addEventListener('mousedown', (e) => {
+      if (!state.sourceCanvas) return;
+      const rect = dom.editorCanvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+
+      if (state.isEyedropperActive) {
+        pickColorAtScreenPos(sx, sy);
+        toggleEyedropper(false);
+        return;
+      }
+
+      const handle = hitTestGraphicHandle(sx, sy, false);
+      pushHistory();
+      state.dragStartClient = { x: sx, y: sy };
+      state.dragStartImg = {
+        x_mm: state.imgX_mm,
+        y_mm: state.imgY_mm,
+        w_mm: state.imgW_mm,
+        h_mm: state.imgH_mm
+      };
+
+      if (handle) {
+        state.gestureMode = 'resize-handle';
+        state.activeEdgeHandle = handle.id;
+      } else {
+        state.gestureMode = 'drag-img';
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!state.sourceCanvas) return;
+      const rect = dom.editorCanvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+
+      if (state.isEyedropperActive) {
+        updateTouchMagnifier(sx, sy, e.clientX, e.clientY);
+        return;
+      }
+
+      if (!state.gestureMode) {
+        const h = hitTestGraphicHandle(sx, sy, false);
+        dom.editorCanvas.style.cursor = h ? h.cursor : 'move';
+        return;
+      }
+
+      applyGraphicPointerDelta(sx, sy);
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (state.gestureMode) {
+        state.gestureMode = null;
+        state.activeEdgeHandle = null;
+        state.snapLines = { v: null, h: null };
+        renderEditor();
+      }
+    });
+
+    // Kółko myszy skaluje grafikę wewnątrz matrycy
+    dom.editorCanvas.addEventListener('wheel', (e) => {
+      if (!state.sourceCanvas) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.04 : 1 / 1.04;
+      const oldW = state.imgW_mm;
+      const oldH = state.imgH_mm;
+      const newW = Math.max(2, roundMm(oldW * factor));
+      const newH = Math.max(2, roundMm(oldH * factor));
+      state.imgX_mm = roundMm(state.imgX_mm - (newW - oldW) / 2);
+      state.imgY_mm = roundMm(state.imgY_mm - (newH - oldH) / 2);
+      state.imgW_mm = newW;
+      state.imgH_mm = newH;
+      syncUIWithState();
+      renderEditor();
+    }, { passive: false });
+
+    function applyGraphicPointerDelta(sx, sy) {
+      const pxPerMmScreen = (state.dpi / MM_PER_INCH) * state.viewZoom;
+      const dxMm = (sx - state.dragStartClient.x) / pxPerMmScreen;
+      const dyMm = (sy - state.dragStartClient.y) / pxPerMmScreen;
+
+      if (state.gestureMode === 'drag-img') {
+        const rawX = state.dragStartImg.x_mm + dxMm;
+        const rawY = state.dragStartImg.y_mm + dyMm;
+        const snapped = applyMagneticSnapping(rawX, rawY, state.imgW_mm, state.imgH_mm);
+        state.imgX_mm = roundMm(snapped.x_mm);
+        state.imgY_mm = roundMm(snapped.y_mm);
+      } else if (state.gestureMode === 'resize-handle') {
+        const id = state.activeEdgeHandle;
+        let { x_mm, y_mm, w_mm, h_mm } = state.dragStartImg;
+        const aspect = state.origWidthPx / state.origHeightPx;
+
+        if (state.lockAspect) {
+          // Skalowanie narożne z zachowaniem proporcji
+          const signX = id.includes('w') ? -1 : 1;
+          const newW = Math.max(2, roundMm(w_mm + dxMm * signX));
+          const newH = Math.max(2, roundMm(newW / aspect));
+          if (id.includes('w')) x_mm = roundMm(x_mm + (w_mm - newW));
+          if (id.includes('n')) y_mm = roundMm(y_mm + (h_mm - newH));
+          w_mm = newW;
+          h_mm = newH;
+        } else {
+          // Niezależne rozciąganie X / Y
+          if (id.includes('e')) w_mm = Math.max(2, roundMm(w_mm + dxMm));
+          if (id.includes('s')) h_mm = Math.max(2, roundMm(h_mm + dyMm));
+          if (id.includes('w')) {
+            const nw = Math.max(2, roundMm(w_mm - dxMm));
+            x_mm = roundMm(x_mm + (w_mm - nw));
+            w_mm = nw;
+          }
+          if (id.includes('n')) {
+            const nh = Math.max(2, roundMm(h_mm - dyMm));
+            y_mm = roundMm(y_mm + (h_mm - nh));
+            h_mm = nh;
+          }
+        }
+
+        state.imgX_mm = x_mm;
+        state.imgY_mm = y_mm;
+        state.imgW_mm = w_mm;
+        state.imgH_mm = h_mm;
+      }
+
+      syncUIWithState();
+      renderEditor();
+    }
+
+    /**
+     * DOTYKOWA PIPETA Z LUPĄ PONAD PALCEM (EYEDROPPER + MAGNIFIER)
+     */
+    function toggleEyedropper(force) {
+      state.isEyedropperActive = typeof force === 'boolean' ? force : !state.isEyedropperActive;
+      dom.btnEyedropper.classList.toggle('on', state.isEyedropperActive);
+      if (!state.isEyedropperActive) {
+        dom.eyedropperLoupe.classList.add('hidden');
+      } else {
+        showToast('Dotknij obrazka na podglądzie, żeby pobrać kolor', 'info');
+      }
+    }
+
+    function screenToSourcePixel(sx, sy) {
+      const pxPerMmScreen = (state.dpi / MM_PER_INCH) * state.viewZoom;
+      const ix = state.viewPanX + state.imgX_mm * pxPerMmScreen;
+      const iy = state.viewPanY + state.imgY_mm * pxPerMmScreen;
+      const iw = state.imgW_mm * pxPerMmScreen;
+      const ih = state.imgH_mm * pxPerMmScreen;
+
+      const u = (sx - ix) / Math.max(1, iw);
+      const v = (sy - iy) / Math.max(1, ih);
+      return {
+        x: Math.floor(u * state.origWidthPx),
+        y: Math.floor(v * state.origHeightPx)
+      };
+    }
+
+    function updateTouchMagnifier(sx, sy, clientX, clientY) {
+      if (!state.sourceCanvas) return;
+      const pt = screenToSourcePixel(sx, sy);
+
+      if (pt.x < 0 || pt.y < 0 || pt.x >= state.origWidthPx || pt.y >= state.origHeightPx) {
+        dom.eyedropperLoupe.classList.add('hidden');
+        return;
+      }
+
+      // Lupa odsunięta o 135px ponad punkt dotyku palca
+      dom.eyedropperLoupe.classList.remove('hidden');
+      dom.eyedropperLoupe.style.left = `${Math.max(64, Math.min(window.innerWidth - 64, clientX))}px`;
+      dom.eyedropperLoupe.style.top = `${Math.max(54, clientY - 135)}px`;
+
+      loupeCtx.imageSmoothingEnabled = false;
+      loupeCtx.clearRect(0, 0, 112, 112);
+      loupeCtx.drawImage(state.sourceCanvas, pt.x - 3, pt.y - 3, 7, 7, 0, 0, 112, 112);
+
+      loupeCtx.strokeStyle = '#ff5500';
+      loupeCtx.lineWidth = 2;
+      loupeCtx.strokeRect(48, 48, 16, 16);
+
+      const px = state.sourceCanvas.getContext('2d').getImageData(pt.x, pt.y, 1, 1).data;
+      const hex = rgbToHex(px[0], px[1], px[2]);
+      dom.loupeHexBadge.textContent = hex.toUpperCase();
+    }
+
+    function pickColorAtScreenPos(sx, sy) {
+      if (!state.sourceCanvas) return;
+      const pt = screenToSourcePixel(sx, sy);
+      if (pt.x >= 0 && pt.y >= 0 && pt.x < state.origWidthPx && pt.y < state.origHeightPx) {
+        pushHistory();
+        const px = state.sourceCanvas.getContext('2d').getImageData(pt.x, pt.y, 1, 1).data;
+        const hex = rgbToHex(px[0], px[1], px[2]);
+        setFillColor(hex, true);
+        setFillMode('solid');
+        showToast(`Pobrano kolor brzegów: ${hex.toUpperCase()}`, 'success');
+      }
+    }
+
+    /**
+     * NIEZAWODNE GENEROWANIE I POBIERANIE PLIKÓW (PNG, JPG, PDF MM + PODGLĄD IMG + WEB SHARE)
+     */
+    function buildOutputPayload() {
+      const outCanvas = document.createElement('canvas');
+      renderFinalComposition(outCanvas);
+      const baseName = state.fileName.replace(/\.[^/.]+$/, '') || 'projekt_druk';
+      const dimTag = `${state.matrixW_mm.toFixed(0)}x${state.matrixH_mm.toFixed(0)}mm_${state.dpi}dpi`;
+
+      return new Promise((resolve) => {
+        if (state.exportFormat === 'png') {
+          const filename = `${baseName}_${dimTag}.png`;
+          outCanvas.toBlob((blob) => {
+            resolve({ blob, filename, mimeType: 'image/png', isImage: true });
+          }, 'image/png');
+        } else if (state.exportFormat === 'jpg') {
+          const filename = `${baseName}_${dimTag}.jpg`;
+          const target = state.fillMode === 'transparent' ? (() => {
+            const c = document.createElement('canvas');
+            c.width = outCanvas.width; c.height = outCanvas.height;
+            const x = c.getContext('2d');
+            x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+            x.drawImage(outCanvas, 0, 0);
+            return c;
+          })() : outCanvas;
+
+          target.toBlob((blob) => {
+            resolve({ blob, filename, mimeType: 'image/jpeg', isImage: true });
+          }, 'image/jpeg', state.jpgQuality);
+        } else {
+          const filename = `${baseName}_${dimTag}.pdf`;
+          const { jsPDF } = window.jspdf;
+          const wMm = state.matrixW_mm;
+          const hMm = state.matrixH_mm;
+          const pdf = new jsPDF({
+            orientation: wMm >= hMm ? 'l' : 'p',
+            unit: 'mm',
+            format: [wMm, hMm],
+            compress: true
+          });
+          const imgData = outCanvas.toDataURL('image/jpeg', 0.96);
+          pdf.addImage(imgData, 'JPEG', 0, 0, wMm, hMm, undefined, 'FAST');
+          const blob = pdf.output('blob');
+          resolve({ blob, filename, mimeType: 'application/pdf', isImage: false });
+        }
+      });
+    }
+
+    async function prepareExportArtifact(triggerDownload = true) {
+      if (!state.sourceCanvas) return;
+
+      const { blob, filename, mimeType, isImage } = await buildOutputPayload();
+      if (!blob) {
+        showToast('Błąd generowania pliku wyjściowego', 'error');
+        return;
+      }
+
+      if (lastGeneratedObjectUrl) {
+        URL.revokeObjectURL(lastGeneratedObjectUrl);
+      }
+      lastGeneratedObjectUrl = URL.createObjectURL(blob);
+      lastGeneratedFileObj = new File([blob], filename, { type: mimeType });
+
+      // Aktualizacja widocznego linku <a download="..."> oraz karty wyniku
+      dom.exportResultCard.classList.remove('hidden');
+      dom.exportReadyFileName.textContent = filename;
+      dom.exportReadyFileSize.textContent = `${Math.max(1, Math.round(blob.size / 1024))} KB`;
+
+      dom.directDownloadLink.href = lastGeneratedObjectUrl;
+      dom.directDownloadLink.download = filename;
+
+      // Podgląd <img> dla PNG/JPG umożliwia długie przytrzymanie palcem na iOS/Android
+      if (isImage) {
+        dom.exportImagePreview.src = lastGeneratedObjectUrl;
+        dom.exportImagePreviewWrap.classList.remove('hidden');
+      } else {
+        dom.exportImagePreviewWrap.classList.add('hidden');
+      }
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [lastGeneratedFileObj] })) {
+        dom.btnWebShare.classList.remove('hidden');
+      }
+
+      if (triggerDownload) {
+        dom.directDownloadLink.click();
+        showToast(`Pobieranie: ${filename}`, 'success');
+      }
+    }
+
+    async function shareFinalFile() {
+      if (!lastGeneratedFileObj) {
+        await prepareExportArtifact(false);
+      }
+      if (!lastGeneratedFileObj || !navigator.share) return;
+      try {
+        await navigator.share({
+          files: [lastGeneratedFileObj],
+          title: 'Studio Druku',
+          text: `Plik do druku ${state.matrixW_mm.toFixed(1)}×${state.matrixH_mm.toFixed(1)} mm @ ${state.dpi} DPI`
+        });
+      } catch (err) {
+        if (err.name !== 'AbortError') showToast('Anulowano udostępnianie', 'info');
+      }
+    }
+
+    /**
+     * PODPIĘCIE WSZYSTKICH ZDARZEŃ UI
+     */
+    function bindEvents() {
+      // Wczytywanie pliku
+      document.getElementById('btnOpenFileTop').addEventListener('click', () => dom.hiddenFileInput.click());
+      document.getElementById('btnSelectFileHero').addEventListener('click', () => dom.hiddenFileInput.click());
+      document.getElementById('btnLoadDemo').addEventListener('click', loadDemoGraphic);
+      document.getElementById('btnLoadDemoStep').addEventListener('click', loadDemoGraphic);
+
+      dom.hiddenFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFileUpload(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // Nawigacja PDF
+      document.getElementById('btnPdfPrev').addEventListener('click', () => renderPdfPage(state.pdfPageNum - 1, false));
+      document.getElementById('btnPdfNext').addEventListener('click', () => renderPdfPage(state.pdfPageNum + 1, false));
+
+      // Cofnij & Szybki Zapis
+      dom.btnUndo.addEventListener('click', undo);
+      dom.btnQuickSaveTab.addEventListener('click', () => openSection('export', true));
+
+      // Czysty podgląd: tylko to, co wyjdzie na wydruku (bez linii i kropek)
+      dom.btnToggleCleanEye.addEventListener('click', () => {
+        state.previewPrintOnly = !state.previewPrintOnly;
+        dom.btnToggleCleanEye.classList.toggle('on', state.previewPrintOnly);
+        dom.cleanEyeLabel.textContent = state.previewPrintOnly ? 'Wróć do edycji' : 'Czysty podgląd';
+        if (state.previewPrintOnly) showToast('Tak będzie wyglądał wydruk', 'info');
+        renderEditor();
+      });
+
+      // ZAKŁADKA 1: Format matrycy
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          pushHistory();
+          state.matrixW_mm = parseFloat(chip.dataset.w);
+          state.matrixH_mm = parseFloat(chip.dataset.h);
+          applyFitContain(false);
+          fitMatrixInViewport();
+          showToast(`Rozmiar wydruku: ${state.matrixW_mm.toFixed(1)} × ${state.matrixH_mm.toFixed(1)} mm`, 'info');
+        });
+      });
+
+      document.getElementById('btnSwapOrientation').addEventListener('click', () => {
+        pushHistory();
+        const tmp = state.matrixW_mm;
+        state.matrixW_mm = state.matrixH_mm;
+        state.matrixH_mm = tmp;
+        applyFitCenter(false);
+        fitMatrixInViewport();
+      });
+
+      document.querySelectorAll('.matrix-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pushHistory();
+          const dim = btn.dataset.dim;
+          const step = parseFloat(btn.dataset.step);
+          if (dim === 'w') state.matrixW_mm = Math.max(1, roundMm(state.matrixW_mm + step));
+          else state.matrixH_mm = Math.max(1, roundMm(state.matrixH_mm + step));
+          syncUIWithState();
+          fitMatrixInViewport();
+        });
+      });
+
+      dom.inputMatrixW.addEventListener('change', (e) => {
+        pushHistory();
+        state.matrixW_mm = Math.max(1, roundMm(parseFloat(e.target.value) || 10));
+        syncUIWithState();
+        fitMatrixInViewport();
+      });
+
+      dom.inputMatrixH.addEventListener('change', (e) => {
+        pushHistory();
+        state.matrixH_mm = Math.max(1, roundMm(parseFloat(e.target.value) || 10));
+        syncUIWithState();
+        fitMatrixInViewport();
+      });
+
+      async function changeDpi(newDpi) {
+        const clamped = Math.max(10, Math.min(2400, parseInt(newDpi, 10) || 300));
+        if (clamped === state.dpi) return;
+        pushHistory();
+        state.dpi = clamped;
+        if (state.fileType === 'pdf' && state.pdfDoc) {
+          await renderPdfPage(state.pdfPageNum, false);
+        } else {
+          syncUIWithState();
+          renderEditor();
+        }
+      }
+      document.querySelectorAll('.dpi-btn').forEach(btn => btn.addEventListener('click', () => changeDpi(btn.dataset.dpi)));
+      dom.customDpiInput.addEventListener('change', (e) => changeDpi(e.target.value));
+
+      dom.bleedGuideSlider.addEventListener('input', (e) => {
+        state.bleedGuide_mm = parseFloat(e.target.value);
+        syncUIWithState();
+        renderEditor();
+      });
+      document.querySelectorAll('.bleed-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bleedGuide_mm = parseFloat(btn.dataset.bleed);
+          syncUIWithState();
+          renderEditor();
+        });
+      });
+
+      // ZAKŁADKA 2: Dopasuj / Skala grafiki
+      document.getElementById('btnFitCover').addEventListener('click', () => applyFitCover(true));
+      document.getElementById('btnFitContain').addEventListener('click', () => applyFitContain(true));
+      document.getElementById('btnFitCenter').addEventListener('click', () => applyFitCenter(true));
+      document.getElementById('btnFitStretch').addEventListener('click', () => applyFitStretch(true));
+
+      dom.btnLockAspect.addEventListener('click', () => {
+        state.lockAspect = !state.lockAspect;
+        if (state.lockAspect && state.sourceCanvas) {
+          const aspect = state.origWidthPx / state.origHeightPx;
+          state.imgH_mm = roundMm(state.imgW_mm / aspect);
+        }
+        syncUIWithState();
+        renderEditor();
+      });
+
+      dom.btnMagneticSnap.addEventListener('click', () => {
+        state.magneticSnap = !state.magneticSnap;
+        syncUIWithState();
+        showToast(state.magneticSnap ? 'Przyciąganie włączone' : 'Przyciąganie wyłączone', 'info');
+      });
+
+      function setUniformScalePct(pct) {
+        if (!state.sourceCanvas) return;
+        const clamped = Math.max(5, Math.min(500, pct)) / 100;
+        const natW_mm = pxToMm(state.origWidthPx, state.dpi);
+        const natH_mm = pxToMm(state.origHeightPx, state.dpi);
+        const oldW = state.imgW_mm;
+        const oldH = state.imgH_mm;
+        const newW = roundMm(natW_mm * clamped);
+        const newH = roundMm(natH_mm * clamped);
+
+        state.imgX_mm = roundMm(state.imgX_mm - (newW - oldW) / 2);
+        state.imgY_mm = roundMm(state.imgY_mm - (newH - oldH) / 2);
+        state.imgW_mm = newW;
+        state.imgH_mm = newH;
+        syncUIWithState();
+        renderEditor();
+      }
+
+      dom.sliderScaleUniform.addEventListener('input', (e) => setUniformScalePct(parseFloat(e.target.value)));
+      document.getElementById('btnScaleMinus').addEventListener('click', () => {
+        pushHistory();
+        const cur = (state.imgW_mm / pxToMm(state.origWidthPx, state.dpi)) * 100;
+        setUniformScalePct(cur - 2);
+      });
+      document.getElementById('btnScalePlus').addEventListener('click', () => {
+        pushHistory();
+        const cur = (state.imgW_mm / pxToMm(state.origWidthPx, state.dpi)) * 100;
+        setUniformScalePct(cur + 2);
+      });
+
+      dom.sliderScaleX.addEventListener('input', (e) => {
+        if (!state.sourceCanvas) return;
+        const pct = parseFloat(e.target.value) / 100;
+        const oldW = state.imgW_mm;
+        const newW = roundMm(pxToMm(state.origWidthPx, state.dpi) * pct);
+        state.imgX_mm = roundMm(state.imgX_mm - (newW - oldW) / 2);
+        state.imgW_mm = newW;
+        syncUIWithState();
+        renderEditor();
+      });
+
+      dom.sliderScaleY.addEventListener('input', (e) => {
+        if (!state.sourceCanvas) return;
+        const pct = parseFloat(e.target.value) / 100;
+        const oldH = state.imgH_mm;
+        const newH = roundMm(pxToMm(state.origHeightPx, state.dpi) * pct);
+        state.imgY_mm = roundMm(state.imgY_mm - (newH - oldH) / 2);
+        state.imgH_mm = newH;
+        syncUIWithState();
+        renderEditor();
+      });
+
+      // Mikro-korekta pozycji strzałkami
+      document.querySelectorAll('.nudge-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.nudgeStep_mm = parseFloat(btn.dataset.nudgeStep);
+          document.querySelectorAll('.nudge-step-btn').forEach(b => {
+            b.classList.toggle('active', parseFloat(b.dataset.nudgeStep) === state.nudgeStep_mm);
+          });
+        });
+      });
+
+      document.querySelectorAll('.nudge-arrow-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.sourceCanvas) return;
+          pushHistory();
+          const d = btn.dataset.dir;
+          const s = state.nudgeStep_mm;
+          if (d === 'left') state.imgX_mm = roundMm(state.imgX_mm - s);
+          if (d === 'right') state.imgX_mm = roundMm(state.imgX_mm + s);
+          if (d === 'up') state.imgY_mm = roundMm(state.imgY_mm - s);
+          if (d === 'down') state.imgY_mm = roundMm(state.imgY_mm + s);
+          syncUIWithState();
+          renderEditor();
+        });
+      });
+      document.getElementById('btnNudgeCenterMini').addEventListener('click', () => applyFitCenter(true));
+
+      // ZAKŁADKA 3: Brzegi / Kolor
+      dom.fillModeList.querySelectorAll('.opt-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.fill === state.fillMode) return;
+          pushHistory();
+          setFillMode(btn.dataset.fill);
+        });
+      });
+
+      dom.nativeColorInput.addEventListener('input', (e) => {
+        setFillColor(e.target.value, true);
+        setFillMode('solid');
+      });
+
+      dom.hexColorInput.addEventListener('change', (e) => {
+        const clean = e.target.value.replace(/[^0-9A-Fa-f]/g, '');
+        if (clean.length === 6) {
+          pushHistory();
+          setFillColor('#' + clean, true);
+          setFillMode('solid');
+        }
+      });
+
+      document.getElementById('btnRecalcEdgeColor').addEventListener('click', () => {
+        if (!state.sourceCanvas) return;
+        pushHistory();
+        analyzeImageColors(state.sourceCanvas);
+        setFillMode('auto-edge');
+        showToast(`Średni kolor brzegów: ${state.edgeColors.avg.toUpperCase()}`, 'success');
+      });
+
+      dom.btnEyedropper.addEventListener('click', () => toggleEyedropper());
+
+      // ZAKŁADKA 4: Eksport / Zapisz
+      document.querySelectorAll('.export-format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.exportFormat = btn.dataset.format;
+          document.querySelectorAll('.export-format-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.format === state.exportFormat);
+          });
+          dom.jpgQualityBox.classList.toggle('hidden', state.exportFormat !== 'jpg');
+          prepareExportArtifact(false);
+        });
+      });
+
+      dom.jpgQualitySlider.addEventListener('input', (e) => {
+        const q = parseInt(e.target.value, 10);
+        state.jpgQuality = q / 100;
+        dom.jpgQualityLabel.textContent = `${q}%`;
+        prepareExportArtifact(false);
+      });
+
+      document.getElementById('btnGenerateExport').addEventListener('click', () => prepareExportArtifact(true));
+      dom.btnWebShare.addEventListener('click', shareFinalFile);
+
+      window.addEventListener('resize', () => {
+        if (state.sourceCanvas) fitMatrixInViewport();
+        else renderEditor();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeStart(); toggleEyedropper(false); }
+      });
+
+      // Opisy przycisków dla czytników ekranu
+      document.querySelectorAll('button[title]:not([aria-label])').forEach(b => {
+        b.setAttribute('aria-label', b.title);
+      });
+    }
+
+    // Start aplikacji
+    bindEvents();
+    syncUIWithState();
+    renderEditor();
+    try {
+      if (!localStorage.getItem(START_SEEN_KEY)) openStart();
+      else openSection('plik');
+    } catch (_) { openSection('plik'); }
+  </script>
+</body>
+</html>
