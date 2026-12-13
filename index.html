@@ -12,7 +12,7 @@
 
   <style>
     /* =====================================================================
-       1. DESIGN TOKENS I RESET MOBILE-FIRST (100dvh, ZERO PRZEWIJANIA)
+       1. DESIGN TOKENS I RESET MOBILE-FIRST
        ===================================================================== */
     :root {
       --bg-outer: #08090c;
@@ -23,7 +23,7 @@
       --border: #2a2f3b;
       --border-light: #383f4f;
       --text-main: #f4f6fa;
-      --text-muted: #9aa2b2;
+      --text-muted: #a3abbb;
       --accent: #ff5500;
       --accent-hover: #ff6e26;
       --accent-soft: rgba(255, 85, 0, 0.16);
@@ -59,7 +59,6 @@
       justify-content: center;
     }
 
-    /* Główna powłoka aplikacji */
     .app-shell {
       width: 100%;
       height: 100dvh;
@@ -71,7 +70,7 @@
       position: relative;
     }
 
-    /* Desktop: elegancki układ 2-kolumnowy na szerokich ekranach */
+    /* Desktop: układ 2-kolumnowy (podgląd po lewej, kroki po prawej) */
     @media (min-width: 900px) {
       .app-shell {
         max-width: 1120px;
@@ -81,9 +80,7 @@
         border-radius: 24px;
         box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
       }
-      .app-body {
-        flex-direction: row !important;
-      }
+      .app-body { flex-direction: row !important; }
       .stage-column {
         flex: 1 1 58% !important;
         max-height: none !important;
@@ -99,12 +96,12 @@
     }
 
     /* =====================================================================
-       2. GÓRNY PASEK (~48px)
+       2. GÓRNY PASEK
        ===================================================================== */
     .top-bar {
-      height: 48px;
+      height: 52px;
       flex-shrink: 0;
-      padding: 0 12px;
+      padding: 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -122,8 +119,8 @@
     }
 
     .brand-badge {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       background: linear-gradient(135deg, var(--accent), #ff8800);
       display: flex;
@@ -139,14 +136,12 @@
     .brand-title {
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: -0.01em;
       white-space: nowrap;
       display: none;
     }
-    @media (min-width: 430px) {
-      .brand-title { display: block; }
-    }
+    @media (min-width: 560px) { .brand-title { display: block; } }
 
+    /* Przełącznik podglądu: Logo / Na bluzie */
     .segmented {
       display: flex;
       background: var(--bg-app);
@@ -154,50 +149,44 @@
       border-radius: 10px;
       padding: 2px;
     }
-
     .segmented button {
       border: none;
       background: transparent;
       color: var(--text-muted);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 5px 10px;
+      height: 34px;
+      padding: 0 10px;
       border-radius: 8px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      white-space: nowrap;
     }
-
     .segmented button.active {
       background: var(--bg-elevated);
       color: #fff;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
 
     .btn-top {
-      height: 36px;
-      padding: 0 10px;
-      border-radius: 9px;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
       color: var(--text-main);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
     }
     .btn-top:active { transform: scale(0.95); }
-
     .btn-top.primary {
       background: var(--accent);
       border-color: var(--accent);
@@ -205,9 +194,11 @@
       box-shadow: 0 2px 10px rgba(255, 85, 0, 0.3);
     }
     .btn-top.primary:hover { background: var(--accent-hover); }
+    .btn-top .long { display: none; }
+    @media (min-width: 400px) { .btn-top .long { display: inline; } }
 
     /* =====================================================================
-       3. GŁÓWNY OBSZAR: WIZUALIZACJA + KONTROLKI
+       3. GŁÓWNY OBSZAR: PODGLĄD + KROKI
        ===================================================================== */
     .app-body {
       flex: 1;
@@ -217,15 +208,13 @@
       overflow: hidden;
     }
 
-    /* Kolumna Wizualizacji (~45% wysokości na mobile) */
     .stage-column {
-      flex: 0 0 47%;
-      min-height: 220px;
-      max-height: 50%;
+      flex: 0 0 42%;
+      min-height: 200px;
+      max-height: 46%;
       display: flex;
       flex-direction: column;
-      padding: 10px 12px 6px;
-      gap: 8px;
+      padding: 10px 12px 8px;
     }
 
     .canvas-wrapper {
@@ -239,7 +228,6 @@
       background: #f4f5f7;
       touch-action: none;
     }
-
     .canvas-wrapper.checkerboard {
       background-color: #1c1f26;
       background-image:
@@ -250,97 +238,37 @@
       background-size: 18px 18px;
       background-position: 0 0, 0 9px, 9px -9px, -9px 0px;
     }
+    #stageCanvas { display: block; width: 100%; height: 100%; }
 
-    #stageCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Pasek szybkich akcji pod wizualizacją (~40px) */
-    .quick-bar {
-      height: 38px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .swatch-strip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 5px 8px;
-      border-radius: 12px;
-    }
-
-    .dot-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-      padding: 0;
-      flex-shrink: 0;
-      position: relative;
-    }
-    /* Niewidoczne powiększenie pola dotyku do ~38px bez zmiany wyglądu */
-    .dot-btn::after {
-      content: '';
+    /* Podpis na podglądzie: co tu widać */
+    .stage-tag {
       position: absolute;
-      inset: -8px;
-      border-radius: 50%;
-    }
-    .dot-btn:active { transform: scale(0.88); }
-    .dot-btn.active { border-color: var(--accent); transform: scale(1.12); }
-    .dot-btn.checker {
-      background-color: #242832;
-      background-image:
-        linear-gradient(45deg, #4b5263 25%, transparent 25%),
-        linear-gradient(-45deg, #4b5263 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #4b5263 75%),
-        linear-gradient(-45deg, transparent 75%, #4b5263 75%);
-      background-size: 8px 8px;
-      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
-    }
-
-    .quick-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-quick {
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: transform 0.1s ease;
-    }
-    .btn-quick:active { transform: scale(0.95); }
-    .btn-quick.accent {
-      background: linear-gradient(135deg, var(--accent), #ff7700);
-      border-color: transparent;
+      left: 8px;
+      top: 8px;
+      background: rgba(15, 17, 21, 0.72);
       color: #fff;
-      box-shadow: 0 3px 10px rgba(255, 85, 0, 0.28);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .drag-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      background: rgba(15, 17, 21, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      display: none;
     }
 
-    /* =====================================================================
-       4. DOLNY PANEL STEROWANIA (KARTY W ZASIĘGU KCIUKA)
-       ===================================================================== */
     .controls-column {
       flex: 1;
       min-height: 0;
@@ -352,91 +280,247 @@
       overflow: hidden;
     }
 
-    .tab-content-area {
+    .controls-scroll {
       flex: 1;
       min-height: 0;
-      padding: 10px 12px 6px;
-      display: flex;
-      flex-direction: column;
-      /* Na niskich telefonach panel przewija się zamiast ucinać kontrolki */
       overflow-y: auto;
       overscroll-behavior: contain;
-    }
-
-    .tab-panel {
-      display: none;
-      min-height: 100%;
-      flex-shrink: 0;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 7px;
-      min-height: 0;
-    }
-    .tab-panel.active { display: flex; }
-    /* Lista haseł ma własne przewijanie — pole dodawania zostaje zawsze widoczne */
-    #panel-losuj { height: 100%; }
-
-    /* Zakładki nawigacyjne na samym dole (strefa kciuka) */
-    .bottom-tabs {
-      height: 54px;
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
-      background: var(--bg-app);
-      border-top: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      border: 1px solid transparent;
-      border-radius: 12px;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
+      padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      gap: 8px;
     }
-    .tab-btn svg { width: 16px; height: 16px; }
-    .tab-btn.active {
-      background: var(--accent-soft);
-      border-color: rgba(255, 85, 0, 0.45);
-      color: #fff;
+
+    .guide-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      padding: 0 2px 2px;
     }
-    .tab-btn.active svg { color: var(--accent); }
+    .guide-line b { color: var(--text-main); }
 
     /* =====================================================================
-       5. KOMPONENTY KONTROLEK (KARTY, SUWAKI, PIGUŁKI, INPUTY)
+       4. KROKI (ROZWIJANE PANELE)
        ===================================================================== */
-    .ctrl-card {
+    .acc {
       background: var(--bg-app);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      flex-shrink: 0;
+    }
+    .acc.open { border-color: rgba(255, 85, 0, 0.55); }
+    .acc.pulse { animation: pulse 1s ease 2; }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 85, 0, 0); }
+      50% { box-shadow: 0 0 0 4px rgba(255, 85, 0, 0.45); }
     }
 
-    .ctrl-row {
+    .acc-head {
+      width: 100%;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .acc-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .acc.open .acc-num { background: var(--accent); color: #fff; }
+    .acc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .acc-title { font-size: 15px; font-weight: 700; }
+    .acc-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .acc-chev {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .acc.open .acc-chev { transform: rotate(180deg); }
+
+    .acc-body {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 2px 12px 12px;
+    }
+    .acc.open .acc-body { display: flex; }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Wybór koloru: kółko z nazwą pod spodem */
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 4px;
+    }
+    .choice {
+      width: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+      position: relative;
+    }
+    .choice .sw {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      display: block;
+    }
+    .choice.active { color: #fff; }
+    .choice.active .sw {
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(255, 85, 0, 0.35);
+    }
+    .choice:active .sw { transform: scale(0.92); }
+    .sw.checker {
+      background-color: #242832;
+      background-image:
+        linear-gradient(45deg, #4b5263 25%, transparent 25%),
+        linear-gradient(-45deg, #4b5263 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #4b5263 75%),
+        linear-gradient(-45deg, transparent 75%, #4b5263 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    }
+    .sw.rainbow {
+      background: conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444);
+    }
+    .sw.same {
+      background: linear-gradient(135deg, var(--bg-elevated) 50%, var(--accent) 50%);
+    }
+    .choice input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Przyciski akcji w krokach */
+    .act-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .act-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .act-btn:active { transform: scale(0.97); }
+    .act-btn.accent {
+      background: linear-gradient(135deg, var(--accent), #ff7700);
+      border-color: transparent;
+      color: #fff;
+    }
+    .act-btn.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Duże przyciski pobierania */
+    .dl-btn {
+      width: 100%;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .dl-btn:active { transform: scale(0.98); }
+    .dl-btn.primary { background: var(--accent); border-color: var(--accent); }
+    .dl-ico { font-size: 24px; flex-shrink: 0; width: 30px; text-align: center; }
+    .dl-txt { display: flex; flex-direction: column; gap: 2px; }
+    .dl-txt strong { font-size: 15px; }
+    .dl-txt span { font-size: 12px; opacity: 0.85; line-height: 1.35; }
+    .note {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Dodatkowe panele rozwijane wewnątrz kroku */
+    details.more {
+      border-top: 1px solid var(--border);
+      padding-top: 4px;
+    }
+    details.more > summary {
+      list-style: none;
+      min-height: 42px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
-
-    .ctrl-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary small { font-weight: 500; color: var(--text-muted); font-size: 12px; }
+    details.more > summary::after {
+      content: '▾';
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
     }
+    details.more[open] > summary::after { transform: rotate(180deg); }
+    .more-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 2px; }
 
     .ctrl-label {
       font-size: 12px;
@@ -445,9 +529,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 100%;
     }
-
     .ctrl-val {
       font-family: ui-monospace, SFMono-Regular, monospace;
       font-size: 11px;
@@ -455,7 +537,6 @@
       color: var(--text-main);
     }
 
-    /* Suwak pod kciuk */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -481,78 +562,28 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
 
-    /* Color picker */
-    input[type="color"] {
-      -webkit-appearance: none;
-      border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-      flex-shrink: 0;
-    }
-    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-    input[type="color"]::-webkit-color-swatch {
-      border: 2px solid var(--border-light);
-      border-radius: 50%;
-    }
-
-    /* Przyciski-pigułki */
-    .pill-row {
-      display: flex;
-      gap: 5px;
-      flex-wrap: nowrap;
-    }
-
+    .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
     .pill-btn {
-      flex: 1;
-      height: 36px;
+      flex: 1 1 auto;
+      height: 38px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
       color: var(--text-muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.12s ease;
-      white-space: nowrap;
-      padding: 0 6px;
-    }
-    .pill-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .pill-btn:active { transform: scale(0.96); }
-
-    .mini-btn {
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      padding: 0 8px;
     }
-    .mini-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     .text-input {
       width: 100%;
-      height: 40px;
-      padding: 0 10px;
+      height: 46px;
+      padding: 0 12px;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-light);
       background: var(--bg-input);
       color: #fff;
       font-family: inherit;
@@ -563,10 +594,9 @@
     }
     .text-input:focus { border-color: var(--accent); }
 
-    /* Lista haseł w karcie Losuj (jedyny obszar z wewnętrznym przewijaniem) */
+    /* Lista haseł do losowania */
     .phrases-list {
-      flex: 1;
-      min-height: 0;
+      max-height: 210px;
       overflow-y: auto;
       display: flex;
       flex-wrap: wrap;
@@ -574,30 +604,20 @@
       gap: 6px;
       padding-right: 2px;
     }
-    .phrases-list::-webkit-scrollbar { width: 4px; }
-    .phrases-list::-webkit-scrollbar-thumb {
-      background: var(--border-light);
-      border-radius: 999px;
-    }
-
     .phrase-chip {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       max-width: 100%;
-      background: var(--bg-app);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 5px 8px;
+      padding: 6px 8px;
       font-size: 11px;
       font-weight: 600;
       color: var(--text-main);
     }
-    .phrase-chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .phrase-chip.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
     .phrase-chip .chip-text {
       background: none;
       border: none;
@@ -615,42 +635,58 @@
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1;
       cursor: pointer;
-      padding: 0 2px;
+      padding: 0 3px;
     }
     .phrase-chip .chip-del:hover { color: #ef4444; }
 
-    /* Modal wklejania wielu linii */
+    /* =====================================================================
+       5. OKNA: KARTA STARTOWA I LISTA HASEŁ
+       ===================================================================== */
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(8, 9, 12, 0.82);
+      background: rgba(8, 9, 12, 0.85);
       backdrop-filter: blur(4px);
       z-index: 60;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
       width: 100%;
-      max-width: 360px;
+      max-width: 400px;
+      max-height: 92dvh;
+      overflow-y: auto;
       background: var(--bg-card);
       border: 1px solid var(--border-light);
       border-radius: 18px;
-      padding: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     .modal-box textarea {
       width: 100%;
-      height: 120px;
+      height: 130px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg-input);
@@ -663,91 +699,49 @@
     }
     .modal-box textarea:focus { border-color: var(--accent); }
 
-    /* Arkusz eksportu: na telefonie wysuwa się od dołu (w zasięgu kciuka) */
-    .modal-backdrop.sheet { align-items: flex-end; padding: 0; }
-    .modal-backdrop.sheet .modal-box {
-      max-width: 480px;
-      border-radius: 20px 20px 0 0;
-      padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-    }
-    @media (min-width: 900px) {
-      .modal-backdrop.sheet { align-items: center; padding: 16px; }
-      .modal-backdrop.sheet .modal-box { border-radius: 18px; }
-    }
-    .export-options { display: flex; flex-direction: column; gap: 8px; }
-    .export-opt {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 52px;
-      padding: 0 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-light);
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .export-opt span { font-size: 12px; color: var(--text-muted); }
-    .export-opt:active { transform: scale(0.98); }
-    .export-opt:disabled { opacity: 0.4; }
-
-    /* Okno pomocy */
-    .help-box {
-      max-height: 88dvh;
-      overflow-y: auto;
-      gap: 6px !important;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-    .help-lead { font-size: 13px; color: var(--text-main); line-height: 1.45; }
-    .help-box h3 {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-top: 8px;
-    }
-    .help-box dl {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 5px 10px;
+    .start-box { user-select: text; -webkit-user-select: text; gap: 12px; }
+    .start-box h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    .start-lead { font-size: 14px; line-height: 1.5; color: var(--text-main); }
+    .start-where {
       font-size: 13px;
-      line-height: 1.4;
+      line-height: 1.5;
+      color: var(--text-muted);
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
     }
-    .help-box dt { font-weight: 700; color: var(--text-main); }
-    .help-box dd { color: var(--text-muted); }
-
-    /* Drag & Drop overlay */
-    .drop-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 17, 21, 0.9);
-      border: 3px dashed var(--accent);
-      z-index: 70;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      pointer-events: none;
+    .start-where b { color: var(--text-main); }
+    .start-steps { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .start-steps li { display: flex; gap: 11px; align-items: flex-start; }
+    .start-steps .acc-num { margin-top: 1px; }
+    .start-steps strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .start-steps span { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+    .start-go {
+      height: 50px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .drop-overlay.visible { display: flex; }
 
-    /* Toast powiadomień (zamiast alert()) */
+    /* Komunikat (zamiast alert()) */
     .toast {
       position: absolute;
-      top: 56px;
+      top: 60px;
       left: 50%;
       transform: translateX(-50%) translateY(-8px);
       background: rgba(22, 25, 32, 0.96);
       border: 1px solid var(--border-light);
       color: #fff;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       opacity: 0;
@@ -756,337 +750,220 @@
       z-index: 80;
       white-space: nowrap;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
 
   <div class="app-shell" id="appShell">
 
-    <!-- 1. GÓRNY PASEK (~48px) -->
+    <!-- GÓRNY PASEK -->
     <header class="top-bar">
       <div class="brand-group">
         <div class="brand-badge">451°</div>
         <span class="brand-title">Logo Studio</span>
-        <div class="segmented" role="tablist">
-          <button id="btnModeLogo" class="active" onclick="setViewMode('logo')">Logo</button>
-          <button id="btnModeHoodie" onclick="setViewMode('hoodie')">Bluza</button>
+        <div class="segmented" role="group" aria-label="Co pokazuje podgląd">
+          <button id="btnModeLogo" class="active" onclick="setViewMode('logo')" title="Podgląd samego logo">Logo</button>
+          <button id="btnModeHoodie" onclick="setViewMode('hoodie')" title="Podgląd logo nadrukowanego na bluzie">Na bluzie</button>
         </div>
       </div>
-
       <div class="top-actions">
-        <button class="btn-top" onclick="openHelp()" title="Jak to działa" aria-label="Pomoc: co robi każdy przycisk" style="padding:0 12px">?</button>
-        <button class="btn-top" onclick="triggerFileUpload()" title="Wgraj plik PNG/JPG">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Wgraj</span>
-        </button>
-        <button class="btn-top primary" onclick="openExportSheet()" title="Eksport PNG 300 dpi">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>PNG</span>
+        <button class="btn-top" onclick="openStart()" title="Jak to działa — instrukcja">?<span class="long">&nbsp;Pomoc</span></button>
+        <button class="btn-top primary" onclick="goToDownload()" title="Pobierz plik: na telefon albo do druku">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Pobierz</span>
         </button>
       </div>
     </header>
 
-    <!-- Ukryty input do wczytywania plików -->
-    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="handleFileSelect(event)" />
-
-    <!-- 2. GŁÓWNY OBSZAR -->
     <main class="app-body">
 
-      <!-- STREFA WIZUALIZACJI (ZAWSZE W OBRĘBIE WZROKU) -->
+      <!-- PODGLĄD -->
       <section class="stage-column">
         <div class="canvas-wrapper" id="canvasWrapper">
           <canvas id="stageCanvas"></canvas>
-        </div>
-
-        <!-- Pasek szybkich akcji pod wizualizacją -->
-        <div class="quick-bar">
-          <!-- Kropki tła (tryb Logo) -->
-          <div class="swatch-strip" id="bgSwatches">
-            <button class="dot-btn active" data-bg="#f4f5f7" style="background:#f4f5f7" title="Białe" onclick="setCanvasBg('#f4f5f7')"></button>
-            <button class="dot-btn" data-bg="#0f1115" style="background:#0f1115" title="Czarne" onclick="setCanvasBg('#0f1115')"></button>
-            <button class="dot-btn" data-bg="#2a2e38" style="background:#2a2e38" title="Grafitowe" onclick="setCanvasBg('#2a2e38')"></button>
-            <button class="dot-btn" data-bg="#ff5500" style="background:#ff5500" title="Pomarańczowe" onclick="setCanvasBg('#ff5500')"></button>
-            <button class="dot-btn checker" data-bg="transparent" title="Przezroczyste" onclick="setCanvasBg('transparent')"></button>
-          </div>
-
-          <!-- Kropki koloru bluzy (tryb Bluza) -->
-          <div class="swatch-strip" id="hoodieSwatches" style="display:none">
-            <button class="dot-btn active" data-hoodie="#14161a" style="background:#14161a" title="Czarna" onclick="setHoodieColor('#14161a')"></button>
-            <button class="dot-btn" data-hoodie="#2e323c" style="background:#2e323c" title="Grafitowa" onclick="setHoodieColor('#2e323c')"></button>
-            <button class="dot-btn" data-hoodie="#f0f2f5" style="background:#f0f2f5" title="Biała" onclick="setHoodieColor('#f0f2f5')"></button>
-            <button class="dot-btn" data-hoodie="#838996" style="background:#838996" title="Melanż" onclick="setHoodieColor('#838996')"></button>
-            <button class="dot-btn" data-hoodie="#ea580c" style="background:#ea580c" title="Pomarańczowa" onclick="setHoodieColor('#ea580c')"></button>
-          </div>
-
-          <!-- Negatyw + Losuj -->
-          <div class="quick-btns">
-            <button class="btn-quick" onclick="invertContrast()" title="Odwróć kontrast">⇄ Negatyw</button>
-            <button class="btn-quick accent" onclick="randomizeSubtitle()" title="Losuj podpis">🎲 Losuj</button>
-          </div>
+          <div class="stage-tag" id="stageTag">Podgląd</div>
+          <div class="drag-hint" id="dragHint">Przeciągnij nadruk palcem, aby go przesunąć</div>
         </div>
       </section>
 
-      <!-- DOLNY PANEL STEROWANIA (4 KARTY-ZAKŁADKI) -->
+      <!-- KROKI -->
       <section class="controls-column">
-        <div class="tab-content-area">
+        <div class="controls-scroll" id="controlsScroll">
+          <p class="guide-line">Dotknij kroku, żeby go rozwinąć. Każdą zmianę widać od razu na <b>podglądzie</b>.</p>
 
-          <!-- KARTA 1: LOGO -->
-          <div class="tab-panel active" id="panel-znak">
-            <!-- Wielkość -->
-            <div class="ctrl-card">
-              <div class="ctrl-label">
-                <span>Wielkość logo <span class="ctrl-val" id="valLogoScale">100%</span></span>
-                <button class="mini-btn" onclick="restoreOriginal()" title="Wróć do oryginalnego logo: kolory z pliku, wielkość 100%">↺ Oryginał</button>
-              </div>
-              <input type="range" id="inLogoScale" min="35" max="150" value="100" oninput="setParam('logoScale', Number(this.value))" />
-            </div>
-
-            <!-- Kolor znaku -->
-            <div class="ctrl-card">
-              <div class="ctrl-row">
-                <span style="font-size:11px;font-weight:600;color:var(--text-muted)">Kolor</span>
-                <div style="display:flex;align-items:center;gap:6px">
-                  <button class="mini-btn" id="btnKeepOrigColor" onclick="toggleOriginalColor()" title="Zachowaj kolory z wgranego pliku">Kolory pliku</button>
-                  <button class="dot-btn" style="background:#0f1115" title="Czarny — kolor logo" onclick="setLogoColor('#0f1115')"></button>
-                  <button class="dot-btn" style="background:#ffffff" title="Biały — kolor logo" onclick="setLogoColor('#ffffff')"></button>
-                  <button class="dot-btn" style="background:#ff5500" title="Pomarańczowy — kolor logo" onclick="setLogoColor('#ff5500')"></button>
-                  <button class="dot-btn" style="background:#ef4444" title="Czerwony — kolor logo" onclick="setLogoColor('#ef4444')"></button>
-                  <button class="dot-btn" style="background:#facc15" title="Żółty — kolor logo" onclick="setLogoColor('#facc15')"></button>
-                  <input type="color" id="inLogoColor" aria-label="Własny kolor logo" value="#0f1115" oninput="setLogoColor(this.value)" />
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- KARTA 2: PODPIS -->
-          <div class="tab-panel" id="panel-podpis">
-            <!-- Pole tekstowe -->
-            <div class="ctrl-card" style="gap:5px">
-              <div class="ctrl-row">
-                <span style="font-size:11px;font-weight:600;color:var(--text-muted)">Tekst podpisu</span>
-                <div style="display:flex;gap:5px">
-                  <button class="mini-btn" onclick="insertDot()">Wstaw •</button>
-                  <button class="mini-btn active" id="btnSubVisible" onclick="toggleSubVisible()">Widoczny</button>
-                </div>
-              </div>
-              <input type="text" class="text-input" id="inSubText" value="HEAT RESISTANT • THERMO ACTIVE" placeholder="Wpisz własny podpis..." oninput="setParam('subText', this.value)" />
-            </div>
-
-            <!-- Wielkość + Odstęp + Tracking -->
-            <div class="ctrl-grid-2">
-              <div class="ctrl-card">
-                <div class="ctrl-label"><span>Wielkość</span><span class="ctrl-val" id="valSubSize">22</span></div>
-                <input type="range" id="inSubSize" min="10" max="48" value="22" oninput="setParam('subSize', Number(this.value))" />
-              </div>
-              <div class="ctrl-card">
-                <div class="ctrl-label"><span>Odstęp</span><span class="ctrl-val" id="valSubGap">28</span></div>
-                <input type="range" id="inSubGap" min="4" max="80" value="28" oninput="setParam('subGap', Number(this.value))" />
-              </div>
-            </div>
-
-            <!-- Tracking + Kolor + Czcionka -->
-            <div class="ctrl-card" style="gap:6px">
-              <div class="ctrl-label">
-                <span>Rozstrzelenie liter (tracking)</span>
-                <span class="ctrl-val" id="valSubTrack">0.24</span>
-              </div>
-              <input type="range" id="inSubTrack" min="0" max="0.6" step="0.02" value="0.24" oninput="setParam('subTrack', Number(this.value))" />
-
-              <div class="ctrl-row">
-                <button class="mini-btn active" id="btnSyncSubColor" onclick="toggleSyncSubColor()">Jak logo</button>
-                <div style="display:flex;align-items:center;gap:5px">
-                  <button class="dot-btn" style="background:#0f1115" title="Czarny — kolor podpisu" onclick="setSubColor('#0f1115')"></button>
-                  <button class="dot-btn" style="background:#ffffff" title="Biały — kolor podpisu" onclick="setSubColor('#ffffff')"></button>
-                  <button class="dot-btn" style="background:#ff5500" title="Pomarańczowy — kolor podpisu" onclick="setSubColor('#ff5500')"></button>
-                  <input type="color" id="inSubColor" aria-label="Własny kolor podpisu" value="#0f1115" oninput="setSubColor(this.value)" />
-                </div>
-              </div>
-
-              <div class="pill-row">
-                <button class="pill-btn active" data-font="Montserrat" onclick="setSubFont('Montserrat')">Montserrat</button>
-                <button class="pill-btn" data-font="Space Grotesk" onclick="setSubFont('Space Grotesk')">Space G.</button>
-                <button class="pill-btn" data-font="Inter" onclick="setSubFont('Inter')">Inter</button>
-                <button class="pill-btn" data-font="Chakra Petch" onclick="setSubFont('Chakra Petch')">Chakra</button>
+          <!-- KROK 1: TŁO -->
+          <div class="acc" id="sec-tlo">
+            <button class="acc-head" onclick="toggleSection('tlo')" aria-expanded="false" aria-controls="body-tlo">
+              <span class="acc-num">1</span>
+              <span class="acc-text">
+                <span class="acc-title" id="titleTlo">Zmień tło</span>
+                <span class="acc-sub" id="subTlo">teraz: białe</span>
+              </span>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body" id="body-tlo">
+              <p class="field-label" id="tloHelp">Kolor za logo. <b>Bez tła</b> (szachownica) jest najlepsze do nadruku na materiale.</p>
+              <div class="choice-row" id="bgChoices"></div>
+              <div class="choice-row" id="hoodieChoices" style="display:none"></div>
+              <div class="act-row" id="hoodieActions" style="display:none">
+                <button class="act-btn" onclick="centerHoodiePrint()">⌖ Wyśrodkuj nadruk na bluzie</button>
               </div>
             </div>
           </div>
 
-          <!-- KARTA 3: LOSUJ -->
-          <div class="tab-panel" id="panel-losuj">
-            <form onsubmit="addSinglePhrase(event)" style="display:flex;gap:6px;flex-shrink:0">
-              <input type="text" class="text-input" id="inNewPhrase" placeholder="Dodaj nowe hasło do puli..." style="flex:1" />
-              <button type="submit" class="btn-top primary" style="height:40px;padding:0 14px">+</button>
-              <button type="button" class="btn-top" style="height:40px;padding:0 10px" onclick="openBulkModal()" title="Wklej wiele linii">Lista</button>
-            </form>
-
-            <!-- Jedyny obszar z wewnętrznym przewijaniem -->
-            <div class="phrases-list" id="phrasesList"></div>
+          <!-- KROK 2: KOLOR LOGO -->
+          <div class="acc" id="sec-kolor">
+            <button class="acc-head" onclick="toggleSection('kolor')" aria-expanded="false" aria-controls="body-kolor">
+              <span class="acc-num">2</span>
+              <span class="acc-text">
+                <span class="acc-title">Zmień kolor logo</span>
+                <span class="acc-sub" id="subKolor">teraz: czarny</span>
+              </span>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body" id="body-kolor">
+              <p class="field-label">Wybierz kolor znaku 451°. <b>Własny</b> otwiera paletę wszystkich kolorów.</p>
+              <div class="choice-row" id="logoChoices"></div>
+              <div class="act-row">
+                <button class="act-btn" id="btnKeepOrigColor" onclick="toggleOriginalColor()" title="Logo w kolorach z pliku źródłowego">Kolory oryginalne</button>
+                <button class="act-btn" onclick="invertContrast()" title="Jasne logo na ciemnym tle albo odwrotnie">⇄ Zamień jasne i ciemne</button>
+              </div>
+            </div>
           </div>
 
-          <!-- KARTA 4: PLIK (OBRÓBKA PNG/JPG) -->
-          <div class="tab-panel" id="panel-plik">
-            <!-- Wgrywanie i źródło -->
-            <div class="ctrl-card" style="gap:6px">
-              <div class="ctrl-row">
-                <span style="font-size:11px;font-weight:600;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="sourceStatusText">Źródło: domyślny 451°F</span>
-                <div style="display:flex;gap:5px;flex-shrink:0">
-                  <button class="mini-btn" onclick="triggerFileUpload()">Wgraj PNG/JPG</button>
-                  <button class="mini-btn" onclick="resetToRepoLogo()">Logo z repo</button>
+          <!-- KROK 3: TEKST -->
+          <div class="acc" id="sec-tekst">
+            <button class="acc-head" onclick="toggleSection('tekst')" aria-expanded="false" aria-controls="body-tekst">
+              <span class="acc-num">3</span>
+              <span class="acc-text">
+                <span class="acc-title">Wpisz swój tekst</span>
+                <span class="acc-sub" id="subTekst">napis pod logo</span>
+              </span>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body" id="body-tekst">
+              <label class="field-label" for="inSubText">Twój napis pod logo (litery zmienią się na wielkie):</label>
+              <input type="text" class="text-input" id="inSubText" value="HEAT RESISTANT • THERMO ACTIVE" placeholder="Wpisz swój tekst…" oninput="setParam('subText', this.value)" />
+              <div class="act-row">
+                <button class="act-btn accent" onclick="randomizeSubtitle()" title="Wstaw losowe hasło z listy">🎲 Wylosuj hasło</button>
+                <button class="act-btn" onclick="insertDot()" title="Dopisz kropkę rozdzielającą •">Wstaw •</button>
+                <button class="act-btn" id="btnSubVisible" onclick="toggleSubVisible()">Ukryj napis</button>
+              </div>
+
+              <details class="more" id="moreLook">
+                <summary><span>Zmień wygląd napisu <small>wielkość, czcionka, kolor</small></span></summary>
+                <div class="more-body">
+                  <div>
+                    <div class="ctrl-label"><span>Wielkość liter</span><span class="ctrl-val" id="valSubSize">22</span></div>
+                    <input type="range" id="inSubSize" min="10" max="48" value="22" aria-label="Wielkość liter" oninput="setParam('subSize', Number(this.value))" />
+                  </div>
+                  <div>
+                    <div class="ctrl-label"><span>Odstęp od logo</span><span class="ctrl-val" id="valSubGap">28</span></div>
+                    <input type="range" id="inSubGap" min="4" max="80" value="28" aria-label="Odstęp od logo" oninput="setParam('subGap', Number(this.value))" />
+                  </div>
+                  <div>
+                    <div class="ctrl-label"><span>Rozstrzelenie liter</span><span class="ctrl-val" id="valSubTrack">0.24</span></div>
+                    <input type="range" id="inSubTrack" min="0" max="0.6" step="0.02" value="0.24" aria-label="Rozstrzelenie liter" oninput="setParam('subTrack', Number(this.value))" />
+                  </div>
+                  <div class="field-label">Czcionka:</div>
+                  <div class="pill-row">
+                    <button class="pill-btn active" data-font="Montserrat" onclick="setSubFont('Montserrat')" style="font-family:'Montserrat'">Montserrat</button>
+                    <button class="pill-btn" data-font="Space Grotesk" onclick="setSubFont('Space Grotesk')" style="font-family:'Space Grotesk'">Space G.</button>
+                    <button class="pill-btn" data-font="Inter" onclick="setSubFont('Inter')" style="font-family:'Inter'">Inter</button>
+                    <button class="pill-btn" data-font="Chakra Petch" onclick="setSubFont('Chakra Petch')" style="font-family:'Chakra Petch'">Chakra</button>
+                  </div>
+                  <div class="field-label">Kolor napisu:</div>
+                  <div class="choice-row" id="subChoices"></div>
                 </div>
-              </div>
-              <div class="pill-row">
-                <button class="pill-btn active" data-bgmode="remove-white" onclick="setBgCutMode('remove-white')">Usuń białe</button>
-                <button class="pill-btn" data-bgmode="remove-black" onclick="setBgCutMode('remove-black')">Usuń czarne</button>
-                <button class="pill-btn" data-bgmode="keep-alpha" onclick="setBgCutMode('keep-alpha')">Zachowaj alfę</button>
-              </div>
-            </div>
+              </details>
 
-            <!-- Suwaki: Przytnij dół + Próg wycinania -->
-            <div class="ctrl-grid-2">
-              <div class="ctrl-card">
-                <div class="ctrl-label"><span>Przytnij dół</span><span class="ctrl-val" id="valCropBottom">0%</span></div>
-                <input type="range" id="inCropBottom" min="0" max="45" value="0" oninput="setImageProcessParam('cropBottom', Number(this.value))" />
-              </div>
-              <div class="ctrl-card">
-                <div class="ctrl-label"><span>Próg tła</span><span class="ctrl-val" id="valThreshold">220</span></div>
-                <input type="range" id="inThreshold" min="80" max="250" value="220" oninput="setImageProcessParam('threshold', Number(this.value))" />
-              </div>
-            </div>
-
-            <!-- Akcja pomocnicza w trybie Bluzy -->
-            <div class="ctrl-card">
-              <div class="ctrl-row">
-                <span style="font-size:11px;color:var(--text-muted)">Pozycja nadruku na bluzie</span>
-                <button class="mini-btn" onclick="centerHoodiePrint()">⌖ Wyśrodkuj nadruk</button>
-              </div>
+              <details class="more" id="morePhrases">
+                <summary><span>Hasła do losowania <small>dodaj lub usuń</small></span></summary>
+                <div class="more-body">
+                  <form onsubmit="addSinglePhrase(event)" style="display:flex;gap:6px">
+                    <input type="text" class="text-input" id="inNewPhrase" placeholder="Nowe hasło…" aria-label="Nowe hasło do listy" style="flex:1;min-width:0" />
+                    <button type="submit" class="act-btn accent" style="flex:0 0 auto" title="Dodaj hasło do listy">Dodaj</button>
+                  </form>
+                  <button class="act-btn" onclick="openBulkModal()" title="Wklej wiele haseł naraz">Wklej całą listę haseł</button>
+                  <p class="field-label">Dotknij hasła, żeby go użyć. <b>×</b> usuwa je z listy.</p>
+                  <div class="phrases-list" id="phrasesList"></div>
+                </div>
+              </details>
             </div>
           </div>
 
+          <!-- KROK 4: POBIERZ -->
+          <div class="acc" id="sec-pobierz">
+            <button class="acc-head" onclick="toggleSection('pobierz')" aria-expanded="false" aria-controls="body-pobierz">
+              <span class="acc-num">4</span>
+              <span class="acc-text">
+                <span class="acc-title">Pobierz plik</span>
+                <span class="acc-sub">na telefon (PNG) albo do druku (PDF)</span>
+              </span>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body" id="body-pobierz">
+              <button class="dl-btn" onclick="downloadDesign('png')">
+                <span class="dl-ico">📱</span>
+                <span class="dl-txt">
+                  <strong>Na telefon — PNG</strong>
+                  <span>Obrazek do galerii, do wysłania znajomym lub w wiadomości.</span>
+                </span>
+              </button>
+              <button class="dl-btn primary" onclick="downloadDesign('pdf')">
+                <span class="dl-ico">🖨️</span>
+                <span class="dl-txt">
+                  <strong>Do druku — PDF</strong>
+                  <span>Dla drukarni: 30 cm szerokości, 300 dpi. Można drukować mniejszy.</span>
+                </span>
+              </button>
+              <p class="note" id="exportNote"></p>
+            </div>
+          </div>
         </div>
-
-        <!-- 4 ZAKŁADKI NA SAMYM DOLE (STREFA KCIUKA) -->
-        <nav class="bottom-tabs">
-          <button class="tab-btn active" id="tab-znak" onclick="switchTab('znak')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            <span>Logo</span>
-          </button>
-          <button class="tab-btn" id="tab-podpis" onclick="switchTab('podpis')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-            <span>Podpis</span>
-          </button>
-          <button class="tab-btn" id="tab-losuj" onclick="switchTab('losuj')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
-            <span>Losuj</span>
-          </button>
-          <button class="tab-btn" id="tab-plik" onclick="switchTab('plik')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>Plik</span>
-          </button>
-        </nav>
       </section>
     </main>
 
-    <!-- MODAL WKLEJANIA WIELU LINII -->
+    <!-- KARTA STARTOWA: CO TU ROBIĘ I JAK ZACZĄĆ -->
+    <div class="modal-backdrop" id="startModal" onclick="if(event.target===this) closeStart()">
+      <div class="modal-box start-box" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+        <div class="modal-head">
+          <h2 id="startTitle">Witaj w Logo Studio 451°</h2>
+          <button class="modal-close" onclick="closeStart()" aria-label="Zamknij">✕</button>
+        </div>
+        <p class="start-lead">Tu przygotujesz logo 451° do nadruku — np. na koszulkę albo bluzę. Logo jest gotowe; Ty wybierasz tylko <b>kolory</b> i <b>napis</b>, a potem pobierasz plik.</p>
+        <div class="start-where">
+          <b>Gdzie patrzeć:</b> u góry jest <b>podgląd</b> — pokazuje każdą zmianę od razu. Pod nim są <b>4 kroki</b>; dotknij nazwy kroku, żeby go rozwinąć.
+        </div>
+        <ol class="start-steps">
+          <li><span class="acc-num">1</span><div><strong>Zmień tło</strong><span>Kolor za logo. Do nadruku wybierz „Bez tła” (szachownica).</span></div></li>
+          <li><span class="acc-num">2</span><div><strong>Zmień kolor logo</strong><span>Dotknij kółka z kolorem. „Zamień jasne i ciemne” odwraca logo i tło.</span></div></li>
+          <li><span class="acc-num">3</span><div><strong>Wpisz swój tekst</strong><span>Napis pod logo. Brak pomysłu? Naciśnij „🎲 Wylosuj hasło”.</span></div></li>
+          <li><span class="acc-num">4</span><div><strong>Pobierz plik</strong><span>„Na telefon” — obrazek PNG. „Do druku” — PDF dla drukarni (30 cm, 300 dpi).</span></div></li>
+        </ol>
+        <p class="note">Przycisk <b>Na bluzie</b> u góry pokazuje, jak nadruk wygląda na bluzie. <b>?</b> otwiera tę instrukcję ponownie. Ustawienia zapisują się same na tym urządzeniu.</p>
+        <button class="start-go" onclick="closeStart(true)">Zaczynam — krok 1</button>
+      </div>
+    </div>
+
+    <!-- OKNO: WKLEJ LISTĘ HASEŁ -->
     <div class="modal-backdrop" id="bulkModal" onclick="if(event.target===this) closeBulkModal()">
       <div class="modal-box" role="dialog" aria-modal="true" aria-label="Lista haseł">
-        <div class="ctrl-row">
-          <strong style="font-size:13px">Wklej listę haseł (po jednym w linii)</strong>
-          <button class="mini-btn" onclick="closeBulkModal()">✕</button>
+        <div class="modal-head">
+          <strong style="font-size:14px">Wklej listę haseł (po jednym w linii)</strong>
+          <button class="modal-close" onclick="closeBulkModal()" aria-label="Zamknij">✕</button>
         </div>
         <textarea id="bulkTextarea" placeholder="HEAT RESISTANT • THERMO ACTIVE&#10;NO BOOKS • PURE HEAT&#10;IGNITION POINT • 233°C"></textarea>
-        <div class="ctrl-row" style="justify-content:flex-end">
-          <button class="btn-top" onclick="closeBulkModal()">Anuluj</button>
-          <button class="btn-top primary" onclick="applyBulkPhrases()">Dodaj do puli</button>
+        <div class="act-row">
+          <button class="act-btn" onclick="closeBulkModal()">Anuluj</button>
+          <button class="act-btn accent" onclick="applyBulkPhrases()">Dodaj do listy</button>
         </div>
       </div>
     </div>
 
-    <!-- EKSPORT PNG 300 DPI -->
-    <div class="modal-backdrop sheet" id="exportModal" onclick="if(event.target===this) closeExportSheet()">
-      <div class="modal-box" role="dialog" aria-modal="true" aria-label="Eksport PNG">
-        <div class="ctrl-row">
-          <strong style="font-size:14px">Eksport PNG · 300 dpi</strong>
-          <button class="mini-btn" onclick="closeExportSheet()" aria-label="Zamknij">✕</button>
-        </div>
-        <div style="font-size:12px;color:var(--text-muted)">Szerokość wydruku:</div>
-        <div class="export-options" id="exportOptions"></div>
-        <div style="font-size:11px;color:var(--text-muted);line-height:1.4" id="exportNote"></div>
-      </div>
-    </div>
-
-    <!-- POMOC: CO ROBI KAŻDY PRZYCISK -->
-    <div class="modal-backdrop sheet" id="helpModal" onclick="if(event.target===this) closeHelp()">
-      <div class="modal-box help-box" role="dialog" aria-modal="true" aria-label="Pomoc">
-        <div class="ctrl-row">
-          <strong style="font-size:15px">Jak to działa</strong>
-          <button class="mini-btn" onclick="closeHelp()" aria-label="Zamknij">✕</button>
-        </div>
-        <p class="help-lead">Wgraj logo, ustaw kolor i podpis, pobierz PNG. Wszystko zapisuje się samo na tym urządzeniu.</p>
-
-        <h3>Górny pasek</h3>
-        <dl>
-          <dt>Logo / Bluza</dt><dd>podgląd samego logo albo nadruku na bluzie</dd>
-          <dt>Wgraj</dt><dd>wczytaj własne logo (PNG, JPG); tło wycina się samo. Na komputerze możesz też przeciągnąć plik na okno.</dd>
-          <dt>PNG</dt><dd>pobierz plik do druku, 300 dpi, szerokość 10, 20 lub 30 cm</dd>
-          <dt>?</dt><dd>ta pomoc</dd>
-        </dl>
-
-        <h3>Pod podglądem</h3>
-        <dl>
-          <dt>Kółka</dt><dd>kolor tła (szachownica = tło przezroczyste); w trybie Bluza — kolor bluzy</dd>
-          <dt>⇄ Negatyw</dt><dd>zamienia jasne z ciemnym</dd>
-          <dt>🎲 Losuj</dt><dd>losowy podpis z listy haseł</dd>
-          <dt>Bluza</dt><dd>przeciągnij palcem nadruk, żeby go przesunąć</dd>
-        </dl>
-
-        <h3>Zakładka Logo</h3>
-        <dl>
-          <dt>Wielkość</dt><dd>rozmiar logo</dd>
-          <dt>↺ Oryginał</dt><dd>wraca do kolorów z pliku i wielkości 100% (na bluzie tylko do wielkości)</dd>
-          <dt>Kolor</dt><dd>kółka lub własny kolor (ostatnie kółko); <b>Kolory pliku</b> zostawia oryginalne barwy</dd>
-        </dl>
-
-        <h3>Zakładka Podpis</h3>
-        <dl>
-          <dt>Tekst</dt><dd>napis pod logo; <b>Wstaw •</b> dodaje kropkę, <b>Widoczny</b> chowa lub pokazuje podpis</dd>
-          <dt>Suwaki</dt><dd>wielkość liter, odstęp od logo, rozstrzelenie liter</dd>
-          <dt>Jak logo</dt><dd>podpis w kolorze logo; kółka obok ustawiają inny kolor</dd>
-          <dt>Czcionki</dt><dd>4 kroje do wyboru</dd>
-        </dl>
-
-        <h3>Zakładka Losuj</h3>
-        <dl>
-          <dt>+</dt><dd>dodaj hasło do listy</dd>
-          <dt>Lista</dt><dd>wklej wiele haseł naraz, po jednym w linii</dd>
-          <dt>Hasło</dt><dd>dotknij, by użyć; <b>×</b> usuwa je z listy</dd>
-        </dl>
-
-        <h3>Zakładka Plik</h3>
-        <dl>
-          <dt>Logo z repo</dt><dd>wraca do logo dołączonego do aplikacji</dd>
-          <dt>Usuń białe / czarne</dt><dd>które tło wyciąć; <b>Zachowaj alfę</b> — plik ma już przezroczyste tło</dd>
-          <dt>Próg tła</dt><dd>jak mocno wycinać tło (gdy zostają resztki lub znikają fragmenty logo)</dd>
-          <dt>Przytnij dół</dt><dd>odcina dół obrazka, np. stary napis</dd>
-          <dt>Wyśrodkuj nadruk</dt><dd>ustawia nadruk z powrotem na środku bluzy</dd>
-        </dl>
-        <button class="btn-top primary" style="height:44px;justify-content:center" onclick="closeHelp()">Zaczynam</button>
-      </div>
-    </div>
-
-    <!-- DRAG & DROP OVERLAY -->
-    <div class="drop-overlay" id="dropOverlay">
-      <div style="font-size:32px">🖼️</div>
-      <div style="font-size:15px;font-weight:700">Upuść plik PNG / JPG tutaj</div>
-      <div style="font-size:12px;color:var(--text-muted)">Tło zostanie automatycznie wycięte</div>
-    </div>
-
-    <!-- TOAST -->
-    <div class="toast" id="toast">Gotowe</div>
+    <!-- KOMUNIKAT -->
+    <div class="toast" id="toast" role="status" aria-live="polite">Gotowe</div>
 
   </div>
 
@@ -1125,23 +1002,37 @@
       "IN•GIRUM•IMUS•NOCTE•ET•CONSUMIMUR•IGNI"
     ];
 
+    // Kolory do wyboru (wartość, nazwa widoczna pod kółkiem)
+    const BG_CHOICES = [
+      ['#f4f5f7', 'Białe'], ['#0f1115', 'Czarne'], ['#2a2e38', 'Grafit'],
+      ['#ff5500', 'Pomarańcz'], ['transparent', 'Bez tła']
+    ];
+    const HOODIE_CHOICES = [
+      ['#14161a', 'Czarna'], ['#2e323c', 'Grafit'], ['#f0f2f5', 'Biała'],
+      ['#838996', 'Szara'], ['#ea580c', 'Pomarańcz']
+    ];
+    const LOGO_CHOICES = [
+      ['#0f1115', 'Czarny'], ['#ffffff', 'Biały'], ['#ff5500', 'Pomarańcz'],
+      ['#ef4444', 'Czerwony'], ['#facc15', 'Żółty']
+    ];
+    const SUB_CHOICES = [
+      ['#0f1115', 'Czarny'], ['#ffffff', 'Biały'], ['#ff5500', 'Pomarańcz']
+    ];
+
+    // Obróbka pliku źródłowego logo — stałe ustawienia (brak wgrywania własnych plików)
+    const SOURCE_THRESHOLD = 220;   // próg wycinania jasnego tła z logo.jpg
+
     const state = {
       viewMode: 'logo',            // 'logo' | 'hoodie'
-      activeTab: 'znak',           // 'znak' | 'podpis' | 'losuj' | 'plik'
-      sourceName: 'domyślny 451°F',
+      openSection: 'tlo',          // 'tlo' | 'kolor' | 'tekst' | 'pobierz' | ''
       isFallback: true,
+      bgCutMode: 'remove-white',   // wykrywane automatycznie z pliku źródłowego
 
-      // Obróbka obrazu wejściowego
-      bgCutMode: 'remove-white',   // 'remove-white' | 'remove-black' | 'keep-alpha'
-      cropBottom: 0,               // 0..45 (%)
-      threshold: 220,              // 80..250
-
-      // Znak (Logo)
-      logoScale: 100,              // 35..150 (%)
+      // Logo
       logoColor: '#0f1115',
       keepOriginalColor: false,
 
-      // Podpis
+      // Napis
       subVisible: true,
       subText: 'HEAT RESISTANT • THERMO ACTIVE',
       subSize: 22,                 // 10..48
@@ -1151,71 +1042,21 @@
       syncSubColor: true,
       subColor: '#0f1115',
 
-      // Tło i Bluza
+      // Tło i bluza
       canvasBg: '#f4f5f7',         // kolor lub 'transparent'
       hoodieColor: '#14161a',
-      hoodieOffsetX: 0,            // przesunięcie względne (-0.25..0.25)
+      hoodieOffsetX: 0,            // przesunięcie względne (-0.22..0.22)
       hoodieOffsetY: -0.04
     };
 
     let phrasePool = [...DEFAULT_PHRASES];
 
-    // Offscreen bufory obrazowe
-    let rawSourceCanvas = null;      // Oryginalny wgrany obrazek (niezmodyfikowany)
-    let trimmedMaskCanvas = null;    // Po wycięciu tła, przycięciu dołu i auto-trimie
+    // Bufory obrazu
+    let rawSourceCanvas = null;      // plik źródłowy logo (niezmieniony)
+    let trimmedMaskCanvas = null;    // po wycięciu tła i przycięciu pustych brzegów
 
     /* =======================================================================
-       2. INDEXEDDB — TRWAŁE PRZECHOWYWANIE WGRANEGO PLIKU LOGO
-       ======================================================================= */
-    const DB_NAME = 'LogoStudioDB';
-    const DB_STORE = 'assets';
-    const DB_KEY = 'user_logo_blob';
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(DB_STORE)) {
-            req.result.createObjectStore(DB_STORE);
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveLogoToIDB(blob, filename) {
-      try {
-        const db = await openDB();
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).put({ blob, filename }, DB_KEY);
-      } catch (_) {}
-    }
-
-    async function loadLogoFromIDB() {
-      try {
-        const db = await openDB();
-        return await new Promise((resolve) => {
-          const tx = db.transaction(DB_STORE, 'readonly');
-          const req = tx.objectStore(DB_STORE).get(DB_KEY);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => resolve(null);
-        });
-      } catch (_) {
-        return null;
-      }
-    }
-
-    async function clearLogoFromIDB() {
-      try {
-        const db = await openDB();
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).delete(DB_KEY);
-      } catch (_) {}
-    }
-
-    /* =======================================================================
-       3. WCZYTYWANIE OBRAZU WSADOWEGO (IDB -> ./logo.png -> ./logo.jpg -> FALLBACK)
+       2. WCZYTYWANIE PLIKU ŹRÓDŁOWEGO LOGO (./logo.png -> ./logo.jpg -> ZASTĘPCZY)
        ======================================================================= */
     function loadImageFromURL(url) {
       return new Promise((resolve, reject) => {
@@ -1227,9 +1068,8 @@
       });
     }
 
-    function setRawImage(img, name, isFallback = false) {
-      // Ograniczamy maks. wymiar roboczy (limit pamięci płótna na telefonach)
-      const maxDim = 4096; // pełna rozdzielczość źródła = lepsza jakość eksportu
+    function setRawImage(img) {
+      const maxDim = 4096; // limit pamięci płótna na telefonach
       let w = img.naturalWidth || img.width;
       let h = img.naturalHeight || img.height;
       if (w > maxDim || h > maxDim) {
@@ -1237,37 +1077,29 @@
         w = Math.round(w * ratio);
         h = Math.round(h * ratio);
       }
-
       const c = document.createElement('canvas');
       c.width = w;
       c.height = h;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0, w, h);
+      c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, w, h);
 
       rawSourceCanvas = c;
-      state.sourceName = name;
-      state.isFallback = isFallback;
-      document.getElementById('sourceStatusText').textContent = `Źródło: ${name}`;
-
+      state.isFallback = false;
       rebuildTrimmedMask();
       rebuildProcessedLogo();
       renderStage();
     }
 
-    // Generuje wysokiej rozdzielczości zastępczy raster "451°F" w stylu 4F
+    // Zastępczy znak "451°F" — tylko gdy przeglądarka nie wczyta logo.jpg (np. plik otwarty z dysku)
     function createFallbackRaster451() {
       const c = document.createElement('canvas');
       c.width = 1600;
       c.height = 560;
       const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
-
       ctx.save();
       ctx.translate(185, 80);
-      ctx.transform(1, 0, -0.18, 1, 0, 0); // pochylenie skewX(-10deg)
+      ctx.transform(1, 0, -0.18, 1, 0, 0);
       ctx.scale(1.85, 1.85);
       ctx.fillStyle = '#0f1115';
-
       const paths = [
         'M 110 0 L 122 0 L 66 118 L 106 118 L 106 156 L 26 156 C 4 156 0 132 14 112 L 88 12 C 94 4 102 0 110 0 Z',
         'M 134 0 L 160 0 C 172 0 178 6 178 18 L 178 200 L 130 200 L 130 14 C 130 6 131 0 134 0 Z',
@@ -1277,51 +1109,31 @@
         'M 606 76 L 692 76 C 690 108 672 122 642 122 L 606 122 Z'
       ];
       paths.forEach(d => ctx.fill(new Path2D(d)));
-
-      // Pierścień stopnia ° (evenodd)
       const deg = new Path2D('M 508 4 A 30 30 0 1 0 508 64 A 30 30 0 1 0 508 4 Z M 508 19 A 15 15 0 1 0 508 49 A 15 15 0 1 0 508 19 Z');
       ctx.fill(deg, 'evenodd');
       ctx.restore();
 
       rawSourceCanvas = c;
-      state.sourceName = 'domyślny 451°F (wgraj własny PNG/JPG)';
       state.isFallback = true;
       state.bgCutMode = 'keep-alpha';
-      syncUI();
       rebuildTrimmedMask();
       rebuildProcessedLogo();
       renderStage();
     }
 
     async function initSourceImage() {
-      // 1. Sprawdź IndexedDB
-      const saved = await loadLogoFromIDB();
-      if (saved && saved.blob) {
-        try {
-          const url = URL.createObjectURL(saved.blob);
-          const img = await loadImageFromURL(url);
-          URL.revokeObjectURL(url);
-          autoDetectCutMode(img);
-          setRawImage(img, saved.filename || 'wgrany plik', false);
-          return;
-        } catch (_) {}
-      }
-
-      // 2. Sprawdź ./logo.png oraz ./logo.jpg w repozytorium (GitHub Pages)
       for (const candidate of ['./logo.png', './logo.jpg']) {
         try {
           const img = await loadImageFromURL(candidate);
           autoDetectCutMode(img);
-          setRawImage(img, candidate, false);
+          setRawImage(img);
           return;
         } catch (_) {}
       }
-
-      // 3. Zastępczy raster wysokiej rozdzielczości
       createFallbackRaster451();
     }
 
-    // Automatycznie wykrywa, czy obrazek ma już przezroczystość, czy białe tło
+    // Sprawdza narożniki: czy plik ma już przezroczyste tło, jasne czy ciemne
     function autoDetectCutMode(img) {
       const testC = document.createElement('canvas');
       testC.width = 40;
@@ -1329,126 +1141,58 @@
       const ctx = testC.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0, 40, 40);
       const data = ctx.getImageData(0, 0, 40, 40).data;
-
-      // Sprawdzamy narożniki
-      const corners = [0, (39) * 4, (39 * 40) * 4, (39 * 40 + 39) * 4];
+      const corners = [0, 39 * 4, (39 * 40) * 4, (39 * 40 + 39) * 4];
       let transparentCorners = 0;
       let brightCorners = 0;
       corners.forEach(idx => {
         if (data[idx + 3] < 200) transparentCorners++;
         else if ((data[idx] + data[idx + 1] + data[idx + 2]) / 3 > 200) brightCorners++;
       });
-
-      if (transparentCorners >= 2) {
-        state.bgCutMode = 'keep-alpha';
-      } else if (brightCorners >= 2) {
-        state.bgCutMode = 'remove-white';
-      } else {
-        state.bgCutMode = 'remove-black';
-      }
-      syncUI();
-    }
-
-    function triggerFileUpload() {
-      document.getElementById('fileInput').click();
-    }
-
-    async function processUploadedFile(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        showToast('Wybierz plik PNG, JPG lub WebP');
-        return;
-      }
-      try {
-        const url = URL.createObjectURL(file);
-        const img = await loadImageFromURL(url);
-        URL.revokeObjectURL(url);
-        await saveLogoToIDB(file, file.name);
-        autoDetectCutMode(img);
-        setRawImage(img, file.name, false);
-        showToast('Wgrano i zapisano: ' + file.name);
-      } catch (e) {
-        showToast('Nie udało się wczytać pliku');
-      }
-    }
-
-    function handleFileSelect(e) {
-      const file = e.target.files && e.target.files[0];
-      if (file) processUploadedFile(file);
-      e.target.value = '';
-    }
-
-    async function resetToRepoLogo() {
-      await clearLogoFromIDB();
-      state.cropBottom = 0;
-      for (const candidate of ['./logo.png', './logo.jpg']) {
-        try {
-          const img = await loadImageFromURL(candidate);
-          autoDetectCutMode(img);
-          setRawImage(img, candidate, false);
-          showToast('Wczytano ' + candidate);
-          return;
-        } catch (_) {}
-      }
-      createFallbackRaster451();
-      showToast('Brak logo w repo — użyto domyślnego 451°F');
+      if (transparentCorners >= 2) state.bgCutMode = 'keep-alpha';
+      else if (brightCorners >= 2) state.bgCutMode = 'remove-white';
+      else state.bgCutMode = 'remove-black';
     }
 
     /* =======================================================================
-       4. OBRÓBKA NA OFFSCREEN CANVAS: WYCINANIE TŁA, PRZYCINANIE DOŁU, AUTO-TRIM
+       3. WYCINANIE TŁA Z PLIKU ŹRÓDŁOWEGO + PRZYCIĘCIE PUSTYCH BRZEGÓW
        ======================================================================= */
     function rebuildTrimmedMask() {
       if (!rawSourceCanvas) return;
-
       const srcW = rawSourceCanvas.width;
       const srcH = rawSourceCanvas.height;
-      // Przycięcie dołu (np. odcięcie starego podpisu z JPG)
-      const cropH = Math.max(10, Math.round(srcH * (1 - state.cropBottom / 100)));
 
       const work = document.createElement('canvas');
       work.width = srcW;
-      work.height = cropH;
+      work.height = srcH;
       const ctx = work.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(rawSourceCanvas, 0, 0, srcW, cropH, 0, 0, srcW, cropH);
+      ctx.drawImage(rawSourceCanvas, 0, 0);
 
-      const imgData = ctx.getImageData(0, 0, srcW, cropH);
+      const imgData = ctx.getImageData(0, 0, srcW, srcH);
       const d = imgData.data;
+      const feather = 38;
 
-      // Wycinanie tła z miękkim antyaliasingiem krawędzi
       if (state.bgCutMode === 'remove-white') {
-        const thresh = state.threshold; // np. 220
-        const feather = 38;
+        const thresh = SOURCE_THRESHOLD;
         for (let i = 0; i < d.length; i += 4) {
           const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          if (lum >= thresh) {
-            d[i + 3] = 0;
-          } else if (lum > thresh - feather) {
-            const factor = (thresh - lum) / feather;
-            d[i + 3] = Math.round(d[i + 3] * factor);
-          }
+          if (lum >= thresh) d[i + 3] = 0;
+          else if (lum > thresh - feather) d[i + 3] = Math.round(d[i + 3] * (thresh - lum) / feather);
         }
       } else if (state.bgCutMode === 'remove-black') {
-        const thresh = 255 - state.threshold; // im wyższy próg, tym ciaśniej
-        const cut = Math.max(15, 255 - state.threshold + 20);
-        const feather = 38;
+        const cut = Math.max(15, 255 - SOURCE_THRESHOLD + 20);
         for (let i = 0; i < d.length; i += 4) {
           const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          if (lum <= cut) {
-            d[i + 3] = 0;
-          } else if (lum < cut + feather) {
-            const factor = (lum - cut) / feather;
-            d[i + 3] = Math.round(d[i + 3] * factor);
-          }
+          if (lum <= cut) d[i + 3] = 0;
+          else if (lum < cut + feather) d[i + 3] = Math.round(d[i + 3] * (lum - cut) / feather);
         }
       }
       ctx.putImageData(imgData, 0, 0);
 
-      // Auto-trim (znalezienie bounding boxa nieprzezroczystych pikseli)
-      let minX = srcW, minY = cropH, maxX = 0, maxY = 0;
-      let found = false;
-      for (let y = 0; y < cropH; y++) {
+      // Przycięcie do obszaru, na którym coś jest
+      let minX = srcW, minY = srcH, maxX = 0, maxY = 0, found = false;
+      for (let y = 0; y < srcH; y++) {
         for (let x = 0; x < srcW; x++) {
-          const a = d[(y * srcW + x) * 4 + 3];
-          if (a > 12) {
+          if (d[(y * srcW + x) * 4 + 3] > 12) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
@@ -1457,18 +1201,13 @@
           }
         }
       }
-
-      if (!found) {
-        trimmedMaskCanvas = work;
-        return;
-      }
+      if (!found) { trimmedMaskCanvas = work; return; }
 
       const pad = 4;
       minX = Math.max(0, minX - pad);
       minY = Math.max(0, minY - pad);
       maxX = Math.min(srcW - 1, maxX + pad);
-      maxY = Math.min(cropH - 1, maxY + pad);
-
+      maxY = Math.min(srcH - 1, maxY + pad);
       const trimW = Math.max(1, maxX - minX + 1);
       const trimH = Math.max(1, maxY - minY + 1);
 
@@ -1480,7 +1219,7 @@
     }
 
     /* =======================================================================
-       5. LOGO W DOCELOWEJ ROZDZIELCZOŚCI (gładkie krawędzie w podglądzie i w druku)
+       4. LOGO W DOCELOWEJ ROZDZIELCZOŚCI (gładkie krawędzie w podglądzie i w druku)
        Logo jest przeliczane od razu w tylu pikselach, ile zajmie na ekranie albo
        na wydruku — nigdy przez powiększanie małego podglądu.
        ======================================================================= */
@@ -1491,12 +1230,11 @@
       return c;
     }
 
-    // Numer wersji parametrów logo: każda zmiana unieważnia zapamiętany podgląd
     let logoVersion = 0;
-    let previewCache = { key: '', result: null };
+    let previewCache = { key: '', canvas: null };
     function rebuildProcessedLogo() { logoVersion++; }
 
-    // Pomniejszanie w krokach co 2× — bez tego przeglądarki gubią szczegóły (aliasing)
+    // Pomniejszanie w krokach co 2× — bez tego przeglądarki gubią szczegóły
     function downscaleTo(src, w, h) {
       let cur = src;
       while (cur.width / 2 > w && cur.height / 2 > h) {
@@ -1513,11 +1251,9 @@
       return out;
     }
 
-    /* KROK 1 — logo w docelowym rozmiarze z gładką krawędzią.
-       Przy powiększaniu rastra: lekkie rozmycie (usuwa schodki pikseli i szum JPG),
-       potem wyostrzenie kanału alfa do przejścia ~1 px. To ta sama idea, na której
-       opiera się ostry tekst z pól odległości (SDF) — krawędź jest gładka w każdej skali. */
-    function getBaseAt(W, H) {
+    /* Logo w rozmiarze W×H z gładką krawędzią. Przy powiększaniu: lekkie rozmycie
+       (usuwa schodki i szum JPG), potem wyostrzenie krawędzi do ~1 px. */
+    function renderLogoAt(W, H) {
       const src = trimmedMaskCanvas;
       const c = makeCanvas(W, H);
       const ctx = c.getContext('2d', { willReadFrequently: true });
@@ -1541,7 +1277,7 @@
         for (let i = 3; i < d.length; i += 4) {
           const a = d[i];
           if (a === 0 || a === 255) continue;
-          d[i] = (a - 128) * k + 128; // Uint8ClampedArray sam przycina do 0..255
+          d[i] = (a - 128) * k + 128;
         }
         ctx.putImageData(img, 0, 0);
       }
@@ -1555,26 +1291,18 @@
       return c;
     }
 
-    // Gotowe logo w rozmiarze W×H
-    function renderLogoAt(W, H) {
-      return { canvas: getBaseAt(W, H), padX: 0, padY: 0 };
-    }
-
-    // Podgląd: wynik zapamiętany, dopóki nie zmieni się rozmiar ani żaden parametr
     function getPreviewLogo(W, H) {
       const key = `${W}x${H}:${logoVersion}`;
-      if (previewCache.key !== key) previewCache = { key, result: renderLogoAt(W, H) };
-      return previewCache.result;
+      if (previewCache.key !== key) previewCache = { key, canvas: renderLogoAt(W, H) };
+      return previewCache.canvas;
     }
 
     /* =======================================================================
-       6. RENDEROWANIE SCENY (LOGO I BLUZA) + EKSPORT PNG 300 DPI
+       5. RYSOWANIE PODGLĄDU (LOGO I BLUZA)
        ======================================================================= */
-    // Rysowanie tekstu z dokładnym trackingiem (letter-spacing) na każdym urządzeniu
-    // maxWidth: jeśli podpis nie mieści się w kadrze, czcionka jest proporcjonalnie zmniejszana
+    // Tekst z dokładnym rozstrzeleniem liter; za długi napis jest zmniejszany, by zmieścił się w kadrze
     function drawTrackedText(ctx, text, centerX, y, fontSize, trackingEm, fontFamily, color, maxWidth = Infinity) {
-      const upper = text.toUpperCase();
-      const chars = Array.from(upper);
+      const chars = Array.from(text.toUpperCase());
       ctx.save();
       ctx.fillStyle = color;
       ctx.textBaseline = 'top';
@@ -1597,7 +1325,6 @@
       if (totalW > maxWidth && totalW > 0) {
         ({ spacing, widths, total: totalW } = measure(fontSize * (maxWidth / totalW)));
       }
-
       let curX = centerX - totalW / 2;
       for (let i = 0; i < chars.length; i++) {
         ctx.fillText(chars[i], curX, y);
@@ -1606,16 +1333,14 @@
       ctx.restore();
     }
 
-    // Rysowanie estetycznej, cieniowanej sylwetki bluzy z kapturem (100% w kadrze)
+    // Sylwetka bluzy z kapturem
     function drawHoodieVector(ctx, canvasW, canvasH) {
-      // Tło studyjne pod bluzę
       const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
       bgGrad.addColorStop(0, '#dcdfe5');
       bgGrad.addColorStop(1, '#bfc4ce');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, canvasW, canvasH);
 
-      // Dopasowanie viewBoxu 800x840 z zachowaniem pełnego marginesu
       const pad = Math.min(canvasW, canvasH) * 0.04;
       const scale = Math.min((canvasW - pad * 2) / 800, (canvasH - pad * 2) / 840);
       const ox = (canvasW - 800 * scale) / 2;
@@ -1624,8 +1349,6 @@
       ctx.save();
       ctx.translate(ox, oy);
       ctx.scale(scale, scale);
-
-      // Cień pod bluzą
       ctx.shadowColor = 'rgba(0,0,0,0.34)';
       ctx.shadowBlur = 32;
       ctx.shadowOffsetY = 14;
@@ -1638,18 +1361,15 @@
         'M210,185 Q400,215 590,185 L608,350 L592,735 C592,755 578,768 558,768 L242,768 C222,768 208,755 208,735 L192,350 Z',
         'M268,195 C255,115 310,42 400,42 C490,42 545,115 532,195 C495,232 305,232 268,195 Z'
       ];
-
       ctx.fillStyle = state.hoodieColor;
       bodyParts.forEach(d => ctx.fill(new Path2D(d)));
 
-      // Ściągacz dolny
       ctx.shadowColor = 'transparent';
       ctx.fillStyle = state.hoodieColor;
       ctx.beginPath();
       ctx.roundRect(212, 722, 376, 54, 12);
       ctx.fill();
 
-      // Delikatne cieniowanie tkaniny
       const clothGrad = ctx.createRadialGradient(400, 320, 40, 400, 420, 420);
       clothGrad.addColorStop(0, 'rgba(255,255,255,0.12)');
       clothGrad.addColorStop(0.65, 'rgba(0,0,0,0.05)');
@@ -1657,14 +1377,12 @@
       ctx.fillStyle = clothGrad;
       bodyParts.forEach(d => ctx.fill(new Path2D(d)));
 
-      // Wnętrze kaptura
       const hoodGrad = ctx.createLinearGradient(0, 68, 0, 215);
       hoodGrad.addColorStop(0, 'rgba(0,0,0,0.68)');
       hoodGrad.addColorStop(1, 'rgba(0,0,0,0.32)');
       ctx.fillStyle = hoodGrad;
       ctx.fill(new Path2D('M302,188 C295,125 335,68 400,68 C465,68 505,125 498,188 C455,216 345,216 302,188 Z'));
 
-      // Kieszeń kangurka
       ctx.fillStyle = 'rgba(0,0,0,0.14)';
       ctx.strokeStyle = 'rgba(255,255,255,0.08)';
       ctx.lineWidth = 2;
@@ -1672,111 +1390,74 @@
       ctx.fill(pocket);
       ctx.stroke(pocket);
 
-      // Sznurki kaptura
       ctx.strokeStyle = 'rgba(0,0,0,0.42)';
       ctx.lineWidth = 6;
       ctx.lineCap = 'round';
       ctx.stroke(new Path2D('M362,208 Q354,275 360,322'));
       ctx.stroke(new Path2D('M438,208 Q446,275 440,322'));
-
       ctx.restore();
 
-      // Zwracamy obszar klatki piersiowej bluzy (dla pozycjonowania nadruku)
-      return {
-        chestX: ox + 400 * scale,
-        chestY: oy + 375 * scale,
-        chestW: 310 * scale,
-        scale
-      };
+      return { chestX: ox + 400 * scale, chestY: oy + 375 * scale, chestW: 310 * scale, scale };
     }
 
     // Rysuje logo przeliczone dokładnie w tylu pikselach, ile zajmie na docelowym płótnie
-    // (pr = ile pikseli płótna przypada na jednostkę rysowania: gęstość ekranu w podglądzie, 1 w eksporcie)
     function drawLogo(ctx, x, y, w, h, pr, forExport) {
       const W = Math.max(1, Math.round(w * pr));
       const H = Math.max(1, Math.round(h * pr));
-      const res = forExport ? renderLogoAt(W, H) : getPreviewLogo(W, H);
+      const canvas = forExport ? renderLogoAt(W, H) : getPreviewLogo(W, H);
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(res.canvas, x - res.padX / pr, y - res.padY / pr, res.canvas.width / pr, res.canvas.height / pr);
+      ctx.drawImage(canvas, x, y, canvas.width / pr, canvas.height / pr);
       ctx.restore();
     }
 
-    // Uniwersalna funkcja rysująca kompozycję na dowolnym płótnie (ekran lub eksport do druku)
-    function drawComposition(ctx, width, height, forExport = false, pr = 1) {
+    /* Rysuje kompozycję na dowolnym płótnie (ekran lub plik).
+       Wielkość logo jest stała: 78% szerokości kadru (lub 56% wysokości). */
+    function drawComposition(ctx, width, height, forExport = false, pr = 1, mode = state.viewMode, bg = state.canvasBg) {
       ctx.clearRect(0, 0, width, height);
+      const hasSub = state.subVisible && state.subText.trim() !== '';
+      const subColor = state.syncSubColor ? state.logoColor : state.subColor;
 
-      if (state.viewMode === 'logo') {
-        // Tło w trybie Logo
-        if (state.canvasBg !== 'transparent') {
-          ctx.fillStyle = state.canvasBg;
+      if (mode === 'logo') {
+        if (bg !== 'transparent') {
+          ctx.fillStyle = bg;
           ctx.fillRect(0, 0, width, height);
         }
-
         if (!trimmedMaskCanvas) return;
 
-        // Obliczenie proporcji znaku + podpisu
-        const scaleFactor = state.logoScale / 100;
-        const maxLogoW = width * 0.78 * scaleFactor;
-        const maxLogoH = height * 0.56 * scaleFactor;
-        const ratio = Math.min(maxLogoW / trimmedMaskCanvas.width, maxLogoH / trimmedMaskCanvas.height);
+        const ratio = Math.min(width * 0.78 / trimmedMaskCanvas.width, height * 0.56 / trimmedMaskCanvas.height);
         const drawW = trimmedMaskCanvas.width * ratio;
         const drawH = trimmedMaskCanvas.height * ratio;
-
         const refUnit = Math.min(width, height) / 400;
         const subFontSize = state.subSize * refUnit;
         const subGapPx = state.subGap * refUnit;
-        const hasSub = state.subVisible && state.subText.trim() !== '';
-
         const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
         const startY = (height - totalH) / 2;
         const startX = (width - drawW) / 2;
 
         drawLogo(ctx, startX, startY, drawW, drawH, pr, forExport);
-
         if (hasSub) {
-          const subColor = state.syncSubColor ? state.logoColor : state.subColor;
           drawTrackedText(ctx, state.subText, width / 2, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, subColor, width * 0.92);
         }
-
-        // Subtelna podpowiedź tylko na ekranie (nigdy przy eksporcie), gdy używany jest fallback
-        if (!forExport && state.isFallback) {
-          ctx.save();
-          ctx.fillStyle = state.canvasBg === '#0f1115' || state.canvasBg === '#2a2e38' ? 'rgba(255,255,255,0.35)' : 'rgba(15,17,21,0.35)';
-          ctx.font = `500 ${Math.max(10, Math.round(width * 0.025))}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.fillText('Podgląd domyślny — kliknij "Wgraj", aby użyć własnego PNG/JPG', width / 2, height - 10);
-          ctx.restore();
-        }
       } else {
-        // Tryb BLUZA
         const chest = drawHoodieVector(ctx, width, height);
         if (!trimmedMaskCanvas) return;
 
-        const scaleFactor = state.logoScale / 100;
-        const maxLogoW = chest.chestW * 0.85 * scaleFactor;
-        const maxLogoH = chest.chestW * 0.52 * scaleFactor;
-        const ratio = Math.min(maxLogoW / trimmedMaskCanvas.width, maxLogoH / trimmedMaskCanvas.height);
+        const ratio = Math.min(chest.chestW * 0.85 / trimmedMaskCanvas.width, chest.chestW * 0.52 / trimmedMaskCanvas.height);
         const drawW = trimmedMaskCanvas.width * ratio;
         const drawH = trimmedMaskCanvas.height * ratio;
-
         const centerX = chest.chestX + state.hoodieOffsetX * width;
         const centerY = chest.chestY + state.hoodieOffsetY * height;
-
         const refUnit = chest.scale * 0.42;
         const subFontSize = Math.max(6, state.subSize * refUnit);
         const subGapPx = state.subGap * refUnit;
-        const hasSub = state.subVisible && state.subText.trim() !== '';
-
         const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
         const startY = centerY - totalH / 2;
         const startX = centerX - drawW / 2;
 
         drawLogo(ctx, startX, startY, drawW, drawH, pr, forExport);
-
         if (hasSub) {
-          const subColor = state.syncSubColor ? state.logoColor : state.subColor;
           drawTrackedText(ctx, state.subText, centerX, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, subColor, chest.chestW * 0.95);
         }
       }
@@ -1791,70 +1472,43 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const targetW = Math.round(rect.width * dpr);
       const targetH = Math.round(rect.height * dpr);
-      // Zmiana rozmiaru płótna jest kosztowna — robimy ją tylko, gdy rozmiar faktycznie się zmienił
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
       }
-
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      // Szachownica przezroczystości w CSS wrappera
-      if (state.viewMode === 'logo' && state.canvasBg === 'transparent') {
-        wrapper.classList.add('checkerboard');
-      } else {
-        wrapper.classList.remove('checkerboard');
-      }
-
+      wrapper.classList.toggle('checkerboard', state.viewMode === 'logo' && state.canvasBg === 'transparent');
       drawComposition(ctx, rect.width, rect.height, false, dpr);
     }
 
-    // Czcionki podpisu nie występują w tekście strony, więc przeglądarka sama ich nie pobierze.
-    // Wymuszamy pobranie, zanim cokolwiek narysujemy na płótnie.
+    // Czcionki napisu nie występują w tekście strony — wymuszamy ich pobranie przed rysowaniem
     const SUB_FONTS = ['Montserrat', 'Space Grotesk', 'Inter', 'Chakra Petch'];
     function ensureFont(family) {
       if (!document.fonts || !document.fonts.load) return Promise.resolve();
       return document.fonts.load(`600 40px "${family}"`).catch(() => {});
     }
 
-    /* Eksport do druku: 300 dpi.
-       Szerokość wydruku w cm → piksele (cm / 2,54 × 300). Informacja o 300 dpi jest zapisywana
-       w samym pliku PNG (blok pHYs), więc programy do druku od razu znają fizyczny rozmiar. */
+    /* =======================================================================
+       6. POBIERANIE: PNG NA TELEFON I PDF DO DRUKU
+       Plik ma zawsze ten sam rozmiar: 30 cm szerokości w 300 dpi (3543 px),
+       więc nadaje się do druku w każdej wielkości do 30 cm.
+       ======================================================================= */
     const EXPORT_DPI = 300;
-    const EXPORT_SIZES_CM = [10, 20, 30];
-    const MAX_CANVAS_PIXELS = 16000000; // bezpieczny limit płótna na iPhone
+    const PRINT_WIDTH_CM = 30;
+    const PRINT_W = Math.round(PRINT_WIDTH_CM / 2.54 * EXPORT_DPI);   // 3543 px
+    const PRINT_H = Math.round(PRINT_W * 7 / 12);                       // 2067 px (17,5 cm)
 
-    function exportDims(cm) {
-      const w = Math.round(cm / 2.54 * EXPORT_DPI);
-      const h = state.viewMode === 'hoodie' ? w : Math.round(w * 7 / 12);
-      return { w, h };
+    // Na podglądzie bluzy pobieramy sam nadruk (bez bluzy, bez tła)
+    function exportBackground() {
+      return state.viewMode === 'logo' ? state.canvasBg : 'transparent';
     }
 
-    function openExportSheet() {
-      const box = document.getElementById('exportOptions');
-      box.innerHTML = '';
-      EXPORT_SIZES_CM.forEach(cm => {
-        const { w, h } = exportDims(cm);
-        const btn = document.createElement('button');
-        btn.className = 'export-opt';
-        const tooBig = w * h > MAX_CANVAS_PIXELS;
-        btn.disabled = tooBig;
-        btn.innerHTML = `<strong>${cm} cm</strong><span>${w} × ${h} px · 300 dpi</span>`;
-        btn.onclick = () => { closeExportSheet(); exportPNG(cm); };
-        box.appendChild(btn);
-      });
-      const bgNote = state.viewMode === 'hoodie'
-        ? 'Eksport makiety bluzy (kwadrat).'
-        : (state.canvasBg === 'transparent'
-            ? 'Tło przezroczyste — gotowe do nadruku.'
-            : 'Tło jak w podglądzie. Wybierz szachownicę pod podglądem, by mieć tło przezroczyste.');
-      document.getElementById('exportNote').textContent = bgNote;
-      document.getElementById('exportModal').classList.add('open');
-    }
-
-    function closeExportSheet() {
-      document.getElementById('exportModal').classList.remove('open');
+    function renderPrintCanvas() {
+      const out = makeCanvas(PRINT_W, PRINT_H);
+      const ctx = out.getContext('2d', { willReadFrequently: true });
+      drawComposition(ctx, PRINT_W, PRINT_H, true, 1, 'logo', exportBackground());
+      return out;
     }
 
     // CRC32 (wymagany w każdym bloku PNG)
@@ -1873,19 +1527,19 @@
       return (c ^ 0xFFFFFFFF) >>> 0;
     }
 
-    // Wstawia blok pHYs (rozdzielczość fizyczna) zaraz po nagłówku IHDR
+    // Zapisuje w PNG informację o 300 dpi (blok pHYs), żeby programy znały fizyczny rozmiar
     async function withDpi(blob, dpi) {
       const src = new Uint8Array(await blob.arrayBuffer());
-      const ppm = Math.round(dpi / 0.0254); // piksele na metr
+      const ppm = Math.round(dpi / 0.0254);
       const chunk = new Uint8Array(21);
       const dv = new DataView(chunk.buffer);
       dv.setUint32(0, 9);
       chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
       dv.setUint32(8, ppm);
       dv.setUint32(12, ppm);
-      chunk[16] = 1; // jednostka: metr
+      chunk[16] = 1;
       dv.setUint32(17, crc32(chunk.subarray(4, 17)));
-      const ihdrEnd = 8 + 25; // sygnatura PNG + blok IHDR
+      const ihdrEnd = 8 + 25;
       const out = new Uint8Array(src.length + chunk.length);
       out.set(src.subarray(0, ihdrEnd), 0);
       out.set(chunk, ihdrEnd);
@@ -1893,64 +1547,183 @@
       return new Blob([out], { type: 'image/png' });
     }
 
-    async function exportPNG(cm = 20) {
-      const { w, h } = exportDims(cm);
-      showToast(`Przygotowuję ${w} × ${h} px…`);
-      await ensureFont(state.subFont);
-      await new Promise(r => setTimeout(r, 40)); // pozwala wyświetlić komunikat przed ciężką pracą
+    // Kompresja zlib (taka, jakiej używa PDF); bez wsparcia przeglądarki — dane bez kompresji
+    async function deflate(bytes) {
+      if (typeof CompressionStream === 'undefined') return null;
       try {
-        const out = makeCanvas(w, h);
-        const ctx = out.getContext('2d');
-        drawComposition(ctx, w, h, true, 1);
-
-        const raw = await new Promise(res => out.toBlob(res, 'image/png'));
-        if (!raw) { showToast('Błąd generowania PNG'); return; }
-        const blob = await withDpi(raw, EXPORT_DPI);
-        const name = `logo-451-${state.viewMode === 'hoodie' ? 'bluza-' : ''}${cm}cm-300dpi.png`;
-
-        // Na telefonie: systemowe "Udostępnij" (zapis do Zdjęć, wysyłka). Na komputerze: pobranie pliku.
-        const file = new File([blob], name, { type: 'image/png' });
-        const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: name });
-            return;
-          } catch (e) {
-            if (e && e.name === 'AbortError') return; // użytkownik zamknął okno udostępniania
-          }
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showToast(`Pobrano PNG ${cm} cm · 300 dpi`);
-      } catch (e) {
-        showToast('Błąd eksportu PNG');
+        const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      } catch (_) {
+        return null;
       }
     }
 
+    /* Prosty PDF z jedną stroną: strona ma dokładnie 30 cm szerokości, obraz 300 dpi.
+       Przezroczystość zachowana (osobna maska alfa), więc „Bez tła” zostaje bez tła. */
+    async function buildPDF(canvas) {
+      const w = canvas.width, h = canvas.height;
+      const px = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+      const rgb = new Uint8Array(w * h * 3);
+      const alpha = new Uint8Array(w * h);
+      let hasAlpha = false;
+      for (let i = 0, j = 0, k = 0; i < px.length; i += 4, j += 3, k++) {
+        rgb[j] = px[i]; rgb[j + 1] = px[i + 1]; rgb[j + 2] = px[i + 2];
+        alpha[k] = px[i + 3];
+        if (px[i + 3] !== 255) hasAlpha = true;
+      }
+      const rgbZ = await deflate(rgb);
+      const alphaZ = hasAlpha ? await deflate(alpha) : null;
+      const rgbData = rgbZ || rgb;
+      const alphaData = alphaZ || alpha;
+      const rgbFilter = rgbZ ? '/Filter /FlateDecode ' : '';
+      const alphaFilter = alphaZ ? '/Filter /FlateDecode ' : '';
+
+      const pageW = (PRINT_WIDTH_CM / 2.54 * 72).toFixed(2);     // punkty PDF (1/72 cala)
+      const pageH = (PRINT_WIDTH_CM / 2.54 * 72 * h / w).toFixed(2);
+
+      const enc = new TextEncoder();
+      const parts = [];
+      const offsets = [];
+      let pos = 0;
+      const put = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); pos += b.length; };
+      const obj = (n, dict, stream) => {
+        offsets[n] = pos;
+        put(`${n} 0 obj\n${dict}\n`);
+        if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
+        put('endobj\n');
+      };
+
+      put(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A])); // %PDF-1.4
+      const infoN = hasAlpha ? 7 : 6;
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
+      const content = enc.encode(`q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q`);
+      obj(4, `<< /Length ${content.length} >>`, content);
+      obj(5, `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 ${rgbFilter}${hasAlpha ? '/SMask 6 0 R ' : ''}/Length ${rgbData.length} >>`, rgbData);
+      if (hasAlpha) {
+        obj(6, `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceGray /BitsPerComponent 8 ${alphaFilter}/Length ${alphaData.length} >>`, alphaData);
+      }
+      obj(infoN, `<< /Title (Logo 451 - do druku ${PRINT_WIDTH_CM} cm) /Producer (Logo Studio 451) >>`);
+
+      const xrefPos = pos;
+      const size = infoN + 1;
+      let xref = `xref\n0 ${size}\n0000000000 65535 f \n`;
+      for (let i = 1; i < size; i++) xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      put(xref);
+      put(`trailer\n<< /Size ${size} /Root 1 0 R /Info ${infoN} 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    // Na telefonie: systemowe "Udostępnij" (zapis do Zdjęć / Plików). Na komputerze: zwykłe pobranie.
+    async function deliverFile(blob, name, type) {
+      const file = new File([blob], name, { type });
+      const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: name });
+          return true;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return false;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return true;
+    }
+
+    let exporting = false;
+    async function downloadDesign(kind) {
+      if (exporting) return;
+      exporting = true;
+      showToast(kind === 'pdf' ? 'Przygotowuję PDF do druku…' : 'Przygotowuję PNG…');
+      try {
+        await ensureFont(state.subFont);
+        await new Promise(r => setTimeout(r, 40)); // pozwala wyświetlić komunikat przed ciężką pracą
+        const canvas = renderPrintCanvas();
+        let ok;
+        if (kind === 'pdf') {
+          const pdf = await buildPDF(canvas);
+          ok = await deliverFile(pdf, `logo-451-do-druku-${PRINT_WIDTH_CM}cm.pdf`, 'application/pdf');
+          if (ok) showToast(`Gotowe: PDF do druku, ${PRINT_WIDTH_CM} cm`);
+        } else {
+          const raw = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          if (!raw) throw new Error('png');
+          const png = await withDpi(raw, EXPORT_DPI);
+          ok = await deliverFile(png, 'logo-451-na-telefon.png', 'image/png');
+          if (ok) showToast('Gotowe: PNG na telefon');
+        }
+      } catch (e) {
+        showToast('Nie udało się przygotować pliku');
+      } finally {
+        exporting = false;
+      }
+    }
+
+    function goToDownload() {
+      openSection('pobierz', true);
+    }
+
     /* =======================================================================
-       7. STEROWANIE INTERFEJSEM I PARAMETRAMI
+       7. KROKI (ROZWIJANE PANELE) I KARTA STARTOWA
        ======================================================================= */
-    function switchTab(tab) {
-      state.activeTab = tab;
-      ['znak', 'podpis', 'losuj', 'plik'].forEach(t => {
-        document.getElementById('panel-' + t).classList.toggle('active', t === tab);
-        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    const SECTIONS = ['tlo', 'kolor', 'tekst', 'pobierz'];
+
+    function syncSections() {
+      SECTIONS.forEach(id => {
+        const sec = document.getElementById('sec-' + id);
+        const open = state.openSection === id;
+        sec.classList.toggle('open', open);
+        sec.querySelector('.acc-head').setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
 
+    function toggleSection(id) {
+      state.openSection = state.openSection === id ? '' : id;
+      syncSections();
+      saveSettings();
+      if (state.openSection) scrollToSection(id);
+    }
+
+    function openSection(id, highlight = false) {
+      state.openSection = id;
+      syncSections();
+      saveSettings();
+      scrollToSection(id);
+      if (highlight) {
+        const sec = document.getElementById('sec-' + id);
+        sec.classList.remove('pulse');
+        void sec.offsetWidth; // restart animacji
+        sec.classList.add('pulse');
+      }
+    }
+
+    function scrollToSection(id) {
+      const sec = document.getElementById('sec-' + id);
+      requestAnimationFrame(() => sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    }
+
+    const START_SEEN_KEY = 'logo_studio_start_seen_v2';
+    function openStart() {
+      document.getElementById('startModal').classList.add('open');
+    }
+    function closeStart(goFirst = false) {
+      document.getElementById('startModal').classList.remove('open');
+      try { localStorage.setItem(START_SEEN_KEY, '1'); } catch (_) {}
+      if (goFirst) openSection('tlo', true);
+    }
+
+    /* =======================================================================
+       8. STEROWANIE PARAMETRAMI
+       ======================================================================= */
     function setViewMode(mode) {
       state.viewMode = mode;
-      document.getElementById('btnModeLogo').classList.toggle('active', mode === 'logo');
-      document.getElementById('btnModeHoodie').classList.toggle('active', mode === 'hoodie');
-      document.getElementById('bgSwatches').style.display = mode === 'logo' ? 'flex' : 'none';
-      document.getElementById('hoodieSwatches').style.display = mode === 'hoodie' ? 'flex' : 'none';
-
       // Automatyczny kontrast po przejściu na ciemną bluzę
       if (mode === 'hoodie' && !state.keepOriginalColor && state.hoodieColor === '#14161a' && state.logoColor === '#0f1115') {
         state.logoColor = '#ffffff';
@@ -1961,44 +1734,21 @@
       renderStage();
     }
 
-    // Planowanie przeliczeń: przy przesuwaniu suwaka przychodzi wiele zdarzeń na sekundę,
-    // a ciężka obróbka pikseli wykonuje się najwyżej raz na klatkę obrazu.
-    // Poziomy: 'mask' (wycinanie tła) ⊃ 'logo' (kolor + degradacja) ⊃ 'render' (sam rysunek)
-    const pending = { mask: false, logo: false, render: false };
+    // Przy przesuwaniu suwaka przychodzi wiele zdarzeń — rysujemy najwyżej raz na klatkę
     let frameRequested = false;
-    function scheduleUpdate(level) {
-      if (level === 'mask') pending.mask = true;
-      if (level === 'mask' || level === 'logo') pending.logo = true;
-      pending.render = true;
+    function scheduleRender() {
       if (frameRequested) return;
       frameRequested = true;
       requestAnimationFrame(() => {
         frameRequested = false;
-        if (pending.mask) rebuildTrimmedMask();
-        if (pending.logo) rebuildProcessedLogo();
-        if (pending.render) renderStage();
-        pending.mask = pending.logo = pending.render = false;
+        renderStage();
       });
     }
 
     function setParam(key, val) {
       state[key] = val;
       syncUI();
-      scheduleUpdate('render');
-    }
-
-    function setImageProcessParam(key, val) {
-      state[key] = val;
-      syncUI();
-      scheduleUpdate('mask');
-    }
-
-    function setBgCutMode(mode) {
-      state.bgCutMode = mode;
-      syncUI();
-      rebuildTrimmedMask();
-      rebuildProcessedLogo();
-      renderStage();
+      scheduleRender();
     }
 
     function setLogoColor(color) {
@@ -2017,38 +1767,14 @@
       renderStage();
     }
 
-    // Pomoc: otwiera się sama przy pierwszej wizycie, potem pod przyciskiem "?"
-    const HELP_SEEN_KEY = 'logo_studio_help_seen_v1';
-    function openHelp() {
-      document.getElementById('helpModal').classList.add('open');
-    }
-    function closeHelp() {
-      document.getElementById('helpModal').classList.remove('open');
-      try { localStorage.setItem(HELP_SEEN_KEY, '1'); } catch (_) {}
-    }
-
-    // Powrót do oryginalnego logo: w kolorach z pliku, w pełnej wielkości.
-    // Wgrany plik nigdy nie jest zmieniany.
-    function restoreOriginal() {
-      state.logoScale = 100;
-      // Na bluzie zostawiamy kontrastowy kolor (czarne logo na czarnej bluzie byłoby niewidoczne)
-      if (state.viewMode === 'logo') state.keepOriginalColor = true;
-      syncUI();
-      rebuildProcessedLogo();
-      renderStage();
-      showToast('Przywrócono oryginalne logo');
-    }
-
     function setSubColor(color) {
-      state.syncSubColor = false;
-      state.subColor = color;
-      syncUI();
-      renderStage();
-    }
-
-    function toggleSyncSubColor() {
-      state.syncSubColor = !state.syncSubColor;
-      if (state.syncSubColor) state.subColor = state.logoColor;
+      if (color === 'sync') {
+        state.syncSubColor = true;
+        state.subColor = state.logoColor;
+      } else {
+        state.syncSubColor = false;
+        state.subColor = color;
+      }
       syncUI();
       renderStage();
     }
@@ -2069,6 +1795,7 @@
     function insertDot() {
       const val = state.subText.trim();
       state.subText = val ? `${val} • ` : '• ';
+      state.subVisible = true;
       syncUI();
       renderStage();
       document.getElementById('inSubText').focus();
@@ -2106,7 +1833,7 @@
           state.canvasBg = isDark ? '#f4f5f7' : '#0f1115';
           state.logoColor = isDark ? '#0f1115' : '#ffffff';
         } else {
-          // Tło pomarańczowe lub przezroczyste zostaje — odwracamy tylko kolor znaku
+          // Tło pomarańczowe lub przezroczyste zostaje — odwracamy tylko kolor logo
           state.logoColor = state.logoColor === '#ffffff' ? '#0f1115' : '#ffffff';
         }
       } else {
@@ -2131,8 +1858,7 @@
     /* Zapamiętywanie ustawień między wizytami (localStorage) */
     const SETTINGS_KEY = 'logo_studio_settings_v1';
     const SAVED_KEYS = [
-      'viewMode', 'activeTab', 'bgCutMode', 'cropBottom', 'threshold',
-      'logoScale', 'logoColor', 'keepOriginalColor',
+      'viewMode', 'openSection', 'logoColor', 'keepOriginalColor',
       'subVisible', 'subText', 'subSize', 'subGap', 'subTrack', 'subFont', 'syncSubColor', 'subColor',
       'canvasBg', 'hoodieColor', 'hoodieOffsetX', 'hoodieOffsetY'
     ];
@@ -2152,51 +1878,157 @@
         const data = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
         if (!data || typeof data !== 'object') return;
         SAVED_KEYS.forEach(k => {
-          // Przyjmujemy tylko wartości tego samego typu co domyślne (ochrona przed uszkodzonym zapisem)
           if (k in data && typeof data[k] === typeof state[k]) state[k] = data[k];
         });
       } catch (_) {}
     }
 
+    /* Kółka z kolorami: budowane z list na górze skryptu */
+    function buildChoices(boxId, list, onPick, extra) {
+      const box = document.getElementById(boxId);
+      box.innerHTML = '';
+      list.forEach(([value, name]) => {
+        const b = document.createElement('button');
+        b.className = 'choice';
+        b.dataset.value = value;
+        b.title = name;
+        const sw = document.createElement('span');
+        sw.className = 'sw' + (value === 'transparent' ? ' checker' : '');
+        if (value !== 'transparent') sw.style.background = value;
+        b.appendChild(sw);
+        b.appendChild(document.createTextNode(name));
+        b.onclick = () => onPick(value);
+        box.appendChild(b);
+      });
+      if (extra) extra(box);
+    }
+
+    // Kółko "Własny" z paletą wszystkich kolorów
+    function customChoice(inputId, label, onPick) {
+      return (box) => {
+        const wrap = document.createElement('label');
+        wrap.className = 'choice';
+        wrap.dataset.value = 'custom';
+        wrap.title = label;
+        const sw = document.createElement('span');
+        sw.className = 'sw rainbow';
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.id = inputId;
+        input.setAttribute('aria-label', label);
+        input.oninput = () => onPick(input.value);
+        wrap.appendChild(sw);
+        wrap.appendChild(document.createTextNode('Własny'));
+        wrap.appendChild(input);
+        box.appendChild(wrap);
+      };
+    }
+
+    function buildAllChoices() {
+      buildChoices('bgChoices', BG_CHOICES, setCanvasBg);
+      buildChoices('hoodieChoices', HOODIE_CHOICES, setHoodieColor);
+      buildChoices('logoChoices', LOGO_CHOICES, setLogoColor, customChoice('inLogoColor', 'Własny kolor logo', setLogoColor));
+      buildChoices('subChoices', SUB_CHOICES, setSubColor, (box) => {
+        const b = document.createElement('button');
+        b.className = 'choice';
+        b.dataset.value = 'sync';
+        b.title = 'Napis w tym samym kolorze co logo';
+        const sw = document.createElement('span');
+        sw.className = 'sw same';
+        b.appendChild(sw);
+        b.appendChild(document.createTextNode('Jak logo'));
+        b.onclick = () => setSubColor('sync');
+        box.insertBefore(b, box.firstChild);
+        customChoice('inSubColor', 'Własny kolor napisu', setSubColor)(box);
+      });
+    }
+
+    function markChoice(boxId, value) {
+      let matched = false;
+      document.querySelectorAll(`#${boxId} .choice`).forEach(b => {
+        const on = b.dataset.value === value;
+        if (on) matched = true;
+        b.classList.toggle('active', on);
+      });
+      // Kolor spoza listy = "Własny"
+      if (!matched) {
+        const custom = document.querySelector(`#${boxId} .choice[data-value="custom"]`);
+        if (custom) custom.classList.add('active');
+      }
+    }
+
+    function nameOf(list, value, fallback) {
+      const hit = list.find(([v]) => v === value);
+      return hit ? hit[1].toLowerCase() : fallback;
+    }
+
     function syncUI() {
       saveSettings();
-      // Znak
-      document.getElementById('inLogoScale').value = state.logoScale;
-      document.getElementById('valLogoScale').textContent = state.logoScale + '%';
-      document.getElementById('inLogoColor').value = state.logoColor;
-      document.getElementById('btnKeepOrigColor').classList.toggle('active', state.keepOriginalColor);
+      const hoodie = state.viewMode === 'hoodie';
 
-      // Podpis
+      // Podgląd: Logo / Na bluzie
+      document.getElementById('btnModeLogo').classList.toggle('active', !hoodie);
+      document.getElementById('btnModeHoodie').classList.toggle('active', hoodie);
+      document.getElementById('stageTag').textContent = hoodie ? 'Podgląd na bluzie' : 'Podgląd';
+      document.getElementById('dragHint').style.display = hoodie ? 'block' : 'none';
+
+      // Krok 1: tło albo kolor bluzy
+      document.getElementById('titleTlo').textContent = hoodie ? 'Zmień kolor bluzy' : 'Zmień tło';
+      document.getElementById('tloHelp').innerHTML = hoodie
+        ? 'Kolor bluzy na podglądzie. Nadruk możesz przesunąć palcem na podglądzie.'
+        : 'Kolor za logo. <b>Bez tła</b> (szachownica) jest najlepsze do nadruku na materiale.';
+      document.getElementById('bgChoices').style.display = hoodie ? 'none' : 'flex';
+      document.getElementById('hoodieChoices').style.display = hoodie ? 'flex' : 'none';
+      document.getElementById('hoodieActions').style.display = hoodie ? 'flex' : 'none';
+      markChoice('bgChoices', state.canvasBg);
+      markChoice('hoodieChoices', state.hoodieColor);
+      document.getElementById('subTlo').textContent = hoodie
+        ? 'teraz: bluza ' + nameOf(HOODIE_CHOICES, state.hoodieColor, 'własna')
+        : 'teraz: ' + nameOf(BG_CHOICES, state.canvasBg, 'własne');
+
+      // Krok 2: kolor logo
+      if (state.keepOriginalColor) {
+        document.querySelectorAll('#logoChoices .choice').forEach(b => b.classList.remove('active'));
+      } else {
+        markChoice('logoChoices', state.logoColor);
+      }
+      const logoIn = document.getElementById('inLogoColor');
+      if (logoIn) logoIn.value = state.logoColor;
+      document.getElementById('btnKeepOrigColor').classList.toggle('on', state.keepOriginalColor);
+      document.getElementById('subKolor').textContent = 'teraz: ' + (state.keepOriginalColor
+        ? 'kolory oryginalne'
+        : nameOf(LOGO_CHOICES, state.logoColor, 'własny'));
+
+      // Krok 3: napis
       const subIn = document.getElementById('inSubText');
       if (subIn.value !== state.subText) subIn.value = state.subText;
-      document.getElementById('btnSubVisible').classList.toggle('active', state.subVisible);
-      document.getElementById('btnSubVisible').textContent = state.subVisible ? 'Widoczny' : 'Ukryty';
+      document.getElementById('btnSubVisible').textContent = state.subVisible ? 'Ukryj napis' : 'Pokaż napis';
+      document.getElementById('btnSubVisible').classList.toggle('on', !state.subVisible);
+      document.getElementById('subTekst').textContent = !state.subVisible
+        ? 'napis ukryty'
+        : (state.subText.trim() ? '„' + state.subText.trim().toUpperCase() + '”' : 'pusty — wpisz coś');
       document.getElementById('inSubSize').value = state.subSize;
       document.getElementById('valSubSize').textContent = state.subSize;
       document.getElementById('inSubGap').value = state.subGap;
       document.getElementById('valSubGap').textContent = state.subGap;
       document.getElementById('inSubTrack').value = state.subTrack;
       document.getElementById('valSubTrack').textContent = state.subTrack.toFixed(2);
-      document.getElementById('btnSyncSubColor').classList.toggle('active', state.syncSubColor);
-      document.getElementById('inSubColor').value = state.syncSubColor ? state.logoColor : state.subColor;
       document.querySelectorAll('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === state.subFont));
+      markChoice('subChoices', state.syncSubColor ? 'sync' : state.subColor);
+      const subColorIn = document.getElementById('inSubColor');
+      if (subColorIn) subColorIn.value = state.syncSubColor ? state.logoColor : state.subColor;
 
-      // Plik
-      document.getElementById('inCropBottom').value = state.cropBottom;
-      document.getElementById('valCropBottom').textContent = state.cropBottom + '%';
-      document.getElementById('inThreshold').value = state.threshold;
-      document.getElementById('valThreshold').textContent = state.threshold;
-      document.querySelectorAll('[data-bgmode]').forEach(b => b.classList.toggle('active', b.dataset.bgmode === state.bgCutMode));
-
-      // Kropki tła / bluzy
-      document.querySelectorAll('[data-bg]').forEach(b => b.classList.toggle('active', b.dataset.bg === state.canvasBg));
-      document.querySelectorAll('[data-hoodie]').forEach(b => b.classList.toggle('active', b.dataset.hoodie === state.hoodieColor));
+      // Krok 4: co dokładnie zostanie pobrane
+      document.getElementById('exportNote').innerHTML = hoodie
+        ? 'Pobierasz <b>sam nadruk</b> — bez bluzy i bez tła, gotowy do naniesienia na materiał.'
+        : (state.canvasBg === 'transparent'
+            ? 'Plik będzie <b>bez tła</b> — najlepszy do nadruku.'
+            : 'Plik będzie z tłem jak na podglądzie. Do nadruku na materiale wybierz w kroku 1 <b>Bez tła</b>.');
     }
 
     /* =======================================================================
-       8. PULA PODPISÓW I LOSOWANIE (localStorage)
+       9. HASŁA DO LOSOWANIA (localStorage)
        ======================================================================= */
-    // v2: nowy zestaw z pliku .txt zastępuje stary zestaw zapisany w przeglądarce
     const PHRASES_KEY = 'logo_studio_phrases_v2';
 
     async function loadPhrases() {
@@ -2207,7 +2039,6 @@
           if (Array.isArray(arr) && arr.length > 0) { phrasePool = arr; return; }
         }
       } catch (_) {}
-      // Pierwsze uruchomienie: zestaw z pliku w repozytorium (jeśli się da), inaczej wbudowana kopia
       phrasePool = [...DEFAULT_PHRASES];
       try {
         const res = await fetch(PHRASES_FILE, { cache: 'no-cache' });
@@ -2219,9 +2050,15 @@
     }
 
     function savePhrases() {
-      try {
-        localStorage.setItem(PHRASES_KEY, JSON.stringify(phrasePool));
-      } catch (_) {}
+      try { localStorage.setItem(PHRASES_KEY, JSON.stringify(phrasePool)); } catch (_) {}
+    }
+
+    function usePhrase(p) {
+      state.subVisible = true;
+      state.subText = p;
+      syncUI();
+      renderStage();
+      renderPhrases();
     }
 
     function renderPhrases() {
@@ -2235,18 +2072,14 @@
         const btnText = document.createElement('button');
         btnText.className = 'chip-text';
         btnText.textContent = p;
-        btnText.onclick = () => {
-          state.subVisible = true;
-          state.subText = p;
-          syncUI();
-          renderStage();
-          renderPhrases();
-        };
+        btnText.title = 'Użyj tego hasła';
+        btnText.onclick = () => usePhrase(p);
 
         const btnDel = document.createElement('button');
         btnDel.className = 'chip-del';
         btnDel.textContent = '×';
-        btnDel.title = 'Usuń';
+        btnDel.title = 'Usuń hasło z listy';
+        btnDel.setAttribute('aria-label', 'Usuń hasło: ' + p);
         btnDel.onclick = () => {
           phrasePool.splice(idx, 1);
           savePhrases();
@@ -2269,17 +2102,13 @@
         savePhrases();
       }
       input.value = '';
-      state.subVisible = true;
-      state.subText = val;
-      syncUI();
-      renderStage();
-      renderPhrases();
+      usePhrase(val);
       showToast('Dodano hasło');
     }
 
     function randomizeSubtitle() {
       if (phrasePool.length === 0) {
-        showToast('Dodaj najpierw hasła w zakładce Losuj');
+        showToast('Lista haseł jest pusta — dodaj hasła');
         return;
       }
       let next = phrasePool[0];
@@ -2289,22 +2118,16 @@
         const list = others.length ? others : phrasePool;
         next = list[Math.floor(Math.random() * list.length)];
       }
-      state.subVisible = true;
-      state.subText = next;
-      syncUI();
-      renderStage();
-      renderPhrases();
+      usePhrase(next);
     }
 
     function openBulkModal() {
       document.getElementById('bulkTextarea').value = '';
       document.getElementById('bulkModal').classList.add('open');
     }
-
     function closeBulkModal() {
       document.getElementById('bulkModal').classList.remove('open');
     }
-
     function applyBulkPhrases() {
       const lines = document.getElementById('bulkTextarea').value
         .split('\n')
@@ -2324,7 +2147,7 @@
     }
 
     /* =======================================================================
-       9. PRZECIĄGANIE NADRUKU NA BLUZIE (POINTER EVENTS) + DRAG & DROP PLIKU
+       10. PRZESUWANIE NADRUKU NA BLUZIE (PALCEM LUB MYSZĄ)
        ======================================================================= */
     function setupInteractions() {
       const wrapper = document.getElementById('canvasWrapper');
@@ -2340,15 +2163,13 @@
         initY = state.hoodieOffsetY;
         wrapper.setPointerCapture(e.pointerId);
       });
-
       wrapper.addEventListener('pointermove', (e) => {
         if (!dragging || state.viewMode !== 'hoodie') return;
         const rect = wrapper.getBoundingClientRect();
         state.hoodieOffsetX = Math.max(-0.22, Math.min(0.22, initX + (e.clientX - startX) / rect.width));
         state.hoodieOffsetY = Math.max(-0.25, Math.min(0.25, initY + (e.clientY - startY) / rect.height));
-        scheduleUpdate('render');
+        scheduleRender();
       });
-
       const stopDrag = (e) => {
         if (!dragging) return;
         dragging = false;
@@ -2357,30 +2178,6 @@
       };
       wrapper.addEventListener('pointerup', stopDrag);
       wrapper.addEventListener('pointercancel', stopDrag);
-
-      // Drag & Drop plików na całe okno
-      const shell = document.getElementById('appShell');
-      const overlay = document.getElementById('dropOverlay');
-      let dragDepth = 0;
-
-      shell.addEventListener('dragenter', (e) => {
-        e.preventDefault();
-        dragDepth++;
-        overlay.classList.add('visible');
-      });
-      shell.addEventListener('dragover', (e) => e.preventDefault());
-      shell.addEventListener('dragleave', (e) => {
-        e.preventDefault();
-        dragDepth = Math.max(0, dragDepth - 1);
-        if (dragDepth === 0) overlay.classList.remove('visible');
-      });
-      shell.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dragDepth = 0;
-        overlay.classList.remove('visible');
-        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) processUploadedFile(file);
-      });
     }
 
     let toastTimer = null;
@@ -2389,36 +2186,39 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
     /* =======================================================================
-       10. START APLIKACJI
+       11. START APLIKACJI
        ======================================================================= */
-    window.addEventListener('resize', () => scheduleUpdate('render'));
+    window.addEventListener('resize', scheduleRender);
 
     window.addEventListener('DOMContentLoaded', async () => {
+      // Poprzednia wersja pozwalała wgrać własny plik — usuwamy jego kopię z przeglądarki
+      try { indexedDB.deleteDatabase('LogoStudioDB'); } catch (_) {}
+
       loadSettings();
+      if (!['logo', 'hoodie'].includes(state.viewMode)) state.viewMode = 'logo';
+      if (!['', ...SECTIONS].includes(state.openSection)) state.openSection = 'tlo';
+
+      buildAllChoices();
       await loadPhrases();
       renderPhrases();
-      if (!['znak', 'podpis', 'losuj', 'plik'].includes(state.activeTab)) state.activeTab = 'znak';
-      if (!['logo', 'hoodie'].includes(state.viewMode)) state.viewMode = 'logo';
-      switchTab(state.activeTab);
+      syncSections();
       setViewMode(state.viewMode);
       setupInteractions();
 
-      // Opisy przycisków dla czytników ekranu (kropki kolorów nie mają tekstu)
+      // Opisy przycisków dla czytników ekranu
       document.querySelectorAll('button[title]:not([aria-label])').forEach(b => {
         b.setAttribute('aria-label', b.title);
       });
-
-      // Esc zamyka okienko z listą haseł
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { closeBulkModal(); closeExportSheet(); closeHelp(); }
+        if (e.key === 'Escape') { closeBulkModal(); closeStart(); }
       });
+
       await initSourceImage();
-      try { if (!localStorage.getItem(HELP_SEEN_KEY)) openHelp(); } catch (_) {}
-      // Pobranie wszystkich czcionek podpisu i odświeżenie podglądu
+      try { if (!localStorage.getItem(START_SEEN_KEY)) openStart(); } catch (_) {}
       Promise.all(SUB_FONTS.map(ensureFont)).then(renderStage);
     });
   </script>
