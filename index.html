@@ -872,12 +872,19 @@
               <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
             </button>
             <div class="acc-body" id="body-kolor">
-              <p class="field-label">Wybierz kolor znaku 451°. <b>Własny</b> otwiera paletę wszystkich kolorów.</p>
+              <p class="field-label">Wybierz kolor logo. <b>Własny</b> otwiera paletę wszystkich kolorów.</p>
               <div class="choice-row" id="logoChoices"></div>
               <div class="act-row">
                 <button class="act-btn" id="btnKeepOrigColor" onclick="toggleOriginalColor()" title="Logo w kolorach z pliku źródłowego">Kolory oryginalne</button>
                 <button class="act-btn" onclick="invertContrast()" title="Jasne logo na ciemnym tle albo odwrotnie">⇄ Zamień jasne i ciemne</button>
               </div>
+              <p class="field-label" style="margin-top:14px">Własna grafika zamiast znaku 451°. Najlepiej <b>PNG z przezroczystym tłem</b>; jasne lub ciemne tło wytnie się samo. Na komputerze możesz też przeciągnąć plik na okno.</p>
+              <div class="act-row">
+                <button class="act-btn" onclick="document.getElementById('logoFileInput').click()" title="Wczytaj własną grafikę PNG, JPG lub WEBP jako logo">Wgraj własne logo</button>
+                <button class="act-btn" id="btnResetLogo" onclick="resetToDefaultLogo()" title="Usuń własną grafikę i wróć do znaku 451°" hidden>Wróć do logo 451°</button>
+              </div>
+              <p class="field-label" id="logoSourceNote" hidden></p>
+              <input id="logoFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="handleLogoFile(this.files[0]); this.value = ''" />
             </div>
           </div>
 
@@ -1087,8 +1094,8 @@
       ['#ef4444', 'Czerwony'], ['#facc15', 'Żółty']
     ];
 
-    // Obróbka pliku źródłowego logo — stałe ustawienia (brak wgrywania własnych plików)
-    const SOURCE_THRESHOLD = 220;   // próg wycinania jasnego tła z logo.jpg
+    // Obróbka pliku źródłowego logo — stałe ustawienia
+    const SOURCE_THRESHOLD = 220;   // próg wycinania jasnego tła z logo.jpg lub wgranej grafiki
 
     const state = {
       openSection: 'tlo',          // 'tlo' | 'kolor' | 'tekst' | 'pobierz' | ''
@@ -1197,7 +1204,83 @@
       renderStage();
     }
 
+    /* Własna grafika jako logo: wgrana przez użytkownika i zapamiętana na tym
+       urządzeniu (localStorage, zmniejszona do 1600 px, żeby zmieściła się w pamięci). */
+    const USER_LOGO_KEY = 'logo_studio_user_logo_v1';
+    const USER_LOGO_MAX = 1600;
+    let customLogoName = '';   // nazwa wgranego pliku; pusta = logo 451° z folderu
+
+    function saveUserLogo(img, name) {
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      const ratio = Math.min(1, USER_LOGO_MAX / Math.max(w, h));
+      w = Math.max(1, Math.round(w * ratio));
+      h = Math.max(1, Math.round(h * ratio));
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      try {
+        localStorage.setItem(USER_LOGO_KEY, JSON.stringify({ name, data: c.toDataURL('image/png') }));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function handleLogoFile(file) {
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+        showToast('To nie jest plik PNG, JPG ani WEBP');
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      loadImageFromURL(url).then(img => {
+        URL.revokeObjectURL(url);
+        customLogoName = file.name;
+        state.keepOriginalColor = false;
+        autoDetectCutMode(img);
+        setRawImage(img);
+        syncUI();
+        const saved = saveUserLogo(img, file.name);
+        showToast(saved
+          ? `Wczytano ${file.name} — zostanie zapamiętane`
+          : `Wczytano ${file.name} — za duże, by je zapamiętać; po odświeżeniu wróci 451°`);
+      }).catch(() => {
+        URL.revokeObjectURL(url);
+        showToast('Nie udało się wczytać tej grafiki');
+      });
+    }
+
+    async function resetToDefaultLogo() {
+      try { localStorage.removeItem(USER_LOGO_KEY); } catch (_) {}
+      customLogoName = '';
+      state.keepOriginalColor = false;
+      await loadDefaultLogo();
+      syncUI();
+      showToast('Przywrócono logo 451°');
+    }
+
+    async function loadSavedUserLogo() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(USER_LOGO_KEY) || 'null');
+        if (!saved || typeof saved.data !== 'string') return false;
+        const img = await loadImageFromURL(saved.data);
+        customLogoName = saved.name || 'własna grafika';
+        autoDetectCutMode(img);
+        setRawImage(img);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     async function initSourceImage() {
+      if (await loadSavedUserLogo()) { syncUI(); return; }
+      await loadDefaultLogo();
+    }
+
+    async function loadDefaultLogo() {
       for (const candidate of ['./logo.png', './logo.jpg']) {
         try {
           const img = await loadImageFromURL(candidate);
@@ -2290,6 +2373,10 @@
       document.getElementById('subKolor').textContent = 'teraz: ' + (state.keepOriginalColor
         ? 'kolory oryginalne'
         : nameOf(LOGO_CHOICES, state.logoColor, 'własny'));
+      const srcNote = document.getElementById('logoSourceNote');
+      srcNote.hidden = !customLogoName;
+      srcNote.textContent = customLogoName ? `Teraz używasz: ${customLogoName}` : '';
+      document.getElementById('btnResetLogo').hidden = !customLogoName;
 
       // Krok 3: podpis
       const subIn = document.getElementById('inSubText');
@@ -2571,6 +2658,17 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeStart();
+      });
+
+      // Przeciągnięcie pliku graficznego na okno = wgranie własnego logo
+      window.addEventListener('dragover', (e) => {
+        if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
+      });
+      window.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files[0];
+        if (!file) return;
+        e.preventDefault();
+        if (file.type.startsWith('image/')) handleLogoFile(file);
       });
 
       await initSourceImage();
