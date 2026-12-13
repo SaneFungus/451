@@ -50,11 +50,26 @@ główny kolor pliku źródłowego).
 
 | Przycisk | Co robi |
 |---|---|
-| 🎲 Losuj podpis (pod podglądem, zawsze widoczny) | wstawia losowe hasło z pliku `podpisy_451_f_zestaw_do_losowania.txt` |
+| 🎲 Losuj podpis (pod podglądem, zawsze widoczny) | wstawia losowy cytat — z wbudowanej listy albo z Twojej (patrz niżej) |
 | Pole tekstowe | wpisz swój tekst (zawsze wielkimi literami) |
 | Wstaw • | dopisuje kropkę rozdzielającą |
 | Ukryj / Pokaż podpis | chowa albo pokazuje podpis |
 | Zmień wygląd podpisu (Rozwiń ▾) | wielkość liter, odstęp od logo, rozstrzelenie liter, czcionka |
+| Moje cytaty do losowania (Rozwiń ▾) | własna lista cytatów do 🎲 — opis niżej |
+
+**Moje cytaty do losowania.** Na start 🎲 losuje z wbudowanej listy (plik
+`podpisy_451_f_zestaw_do_losowania.txt`). Gdy dopiszesz cytat albo wczytasz plik .txt,
+Twoja lista **zastępuje** wbudowaną i zapisuje się w tej przeglądarce na tym urządzeniu.
+
+| Przycisk | Co robi |
+|---|---|
+| Dopisz cytat + Dodaj (albo Enter) | dodaje cytat do Twojej listy; powtórki są pomijane |
+| Dotknięcie cytatu na liście | wstawia go jako podpis |
+| ✕ | usuwa cytat z listy |
+| 📂 Wczytaj plik .txt | Twoja lista = cytaty z pliku, jeden w linii (działa też plik ze starego Notatnika) |
+| 💾 Zapisz jako .txt | zapisuje obecną listę jako `moje-cytaty-451.txt` — np. żeby przenieść ją na inne urządzenie |
+| ✏️ Zmieniaj wbudowaną listę | kopiuje wbudowaną listę do Twojej, żeby dopisywać i usuwać |
+| ↺ Wróć do wbudowanej listy | usuwa Twoją listę z przeglądarki i losuje znowu z wbudowanej |
 
 **Krok 4 — Pobierz plik**
 
@@ -87,7 +102,7 @@ mniejszy niż ok. 2 mm, panel ostrzega, że może się rozmyć.
 |---|---|
 | `index.html` | cała aplikacja (wygląd i działanie w jednym pliku) |
 | `logo.jpg` | plik źródłowy logo — jedyny obraz, na którym pracuje aplikacja (tło wycina się samo) |
-| `podpisy_451_f_zestaw_do_losowania.txt` | hasła do losowania podpisu, po jednym w linii. Listę zmienia się tylko tutaj — w aplikacji nie da się jej edytować |
+| `podpisy_451_f_zestaw_do_losowania.txt` | wbudowana lista cytatów do losowania podpisu, po jednym w linii. Własną listę można też zrobić w aplikacji (krok 3) — wtedy ten plik się nie zmienia |
 
 Żeby zmienić logo, podmień `logo.jpg` w repozytorium (albo dodaj `logo.png` z przezroczystym tłem —
 ma pierwszeństwo).

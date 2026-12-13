@@ -502,6 +502,39 @@
       line-height: 1.45;
     }
 
+    /* Moje cytaty do losowania */
+    .quote-add { display: flex; gap: 6px; }
+    .quote-add .text-input { flex: 1; min-width: 0; }
+    .quote-add .act-btn { flex: 0 0 auto; }
+    .quote-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+    .quote-list:empty { display: none; }
+    .quote-row { display: flex; gap: 6px; align-items: stretch; }
+    .quote-use {
+      flex: 1;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-align: left;
+      cursor: pointer;
+    }
+    .quote-use.on { border-color: var(--accent); background: var(--accent-soft); }
+    .quote-del {
+      flex: 0 0 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
     /* Druk na koszulce */
     .ts-canvas {
       display: block;
@@ -889,6 +922,33 @@
                     <button class="pill-btn" data-font="Inter" onclick="setSubFont('Inter')" style="font-family:'Inter'">Inter</button>
                     <button class="pill-btn" data-font="Chakra Petch" onclick="setSubFont('Chakra Petch')" style="font-family:'Chakra Petch'">Chakra</button>
                   </div>
+                </div>
+              </details>
+
+              <!-- WŁASNA LISTA CYTATÓW DO LOSOWANIA -->
+              <details class="more" id="moreQuotes">
+                <summary><span>Moje cytaty do losowania <small id="quotesSummary">teraz: wbudowana lista</small></span></summary>
+                <div class="more-body">
+                  <p class="field-label" id="quotesStatus"></p>
+
+                  <label class="field-label" for="inQuote">Dopisz cytat:</label>
+                  <div class="quote-add">
+                    <input type="text" class="text-input" id="inQuote" placeholder="Wpisz cytat…" onkeydown="if (event.key === 'Enter') addQuote()" />
+                    <button class="act-btn accent" onclick="addQuote()">Dodaj</button>
+                  </div>
+
+                  <div class="quote-list" id="quoteList"></div>
+
+                  <input id="quotesFileInput" type="file" accept=".txt,text/plain" hidden onchange="loadQuotesFile(this)" />
+                  <div class="act-row">
+                    <button class="act-btn" onclick="document.getElementById('quotesFileInput').click()" title="Wczytaj cytaty z pliku .txt — jeden cytat w linii">📂 Wczytaj plik .txt</button>
+                    <button class="act-btn" onclick="saveQuotesFile()" title="Zapisz obecną listę jako plik .txt">💾 Zapisz jako .txt</button>
+                  </div>
+                  <div class="act-row">
+                    <button class="act-btn" id="btnEditBuiltin" onclick="editBuiltinQuotes()" title="Skopiuj wbudowaną listę, żeby ją zmieniać">✏️ Zmieniaj wbudowaną listę</button>
+                    <button class="act-btn" id="btnResetQuotes" onclick="resetQuotes()" title="Usuń swoją listę i losuj znowu z wbudowanej">↺ Wróć do wbudowanej listy</button>
+                  </div>
+                  <p class="note">Plik .txt: jeden cytat w linii. Twoja lista zapisuje się w tej przeglądarce na tym urządzeniu. Na innym telefonie lub komputerze wczytaj zapisany plik.</p>
                 </div>
               </details>
             </div>
@@ -2262,19 +2322,187 @@
     }
 
     /* =======================================================================
-       9. HASŁA DO LOSOWANIA — zawsze z pliku w repozytorium (bez edycji w aplikacji)
+       9. CYTATY DO LOSOWANIA
+       Wbudowana lista pochodzi z pliku w repozytorium. Własna lista (dopisana
+       w aplikacji albo wczytana z .txt) ją zastępuje i zapisuje się w przeglądarce.
        ======================================================================= */
+    const OWN_QUOTES_KEY = 'logo_studio_own_quotes_v1';
+    let builtinPool = [...DEFAULT_PHRASES];
+    let ownQuotes = null;            // null = losujemy z wbudowanej listy
+    let ownQuotesName = '';          // skąd pochodzi własna lista (nazwa pliku albo opis)
+
+    // Jeden cytat w linii; puste linie i powtórzenia pomijamy
+    function parseQuotes(text) {
+      const seen = new Set();
+      const out = [];
+      text.split(/\r?\n/).forEach(line => {
+        const q = line.replace(/\s+/g, ' ').trim();
+        const key = q.toUpperCase();
+        if (q && !seen.has(key)) { seen.add(key); out.push(q); }
+      });
+      return out;
+    }
+
+    function plQuotes(n) {
+      if (n === 1) return '1 cytat';
+      const d = n % 10, dd = n % 100;
+      return n + (d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? ' cytaty' : ' cytatów');
+    }
+
+    function applyQuotePool() {
+      phrasePool = ownQuotes ? [...ownQuotes] : [...builtinPool];
+    }
+
+    function saveOwnQuotes() {
+      try {
+        if (ownQuotes) localStorage.setItem(OWN_QUOTES_KEY, JSON.stringify({ name: ownQuotesName, quotes: ownQuotes }));
+        else localStorage.removeItem(OWN_QUOTES_KEY);
+      } catch (_) {
+        showToast('Nie udało się zapamiętać listy — zapisz ją jako .txt');
+      }
+    }
+
+    function loadOwnQuotes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(OWN_QUOTES_KEY) || 'null');
+        if (saved && Array.isArray(saved.quotes)) {
+          ownQuotes = saved.quotes.filter(q => typeof q === 'string' && q.trim());
+          ownQuotesName = String(saved.name || 'moja lista');
+        }
+      } catch (_) {}
+    }
+
+    // Każda zmiana własnej listy: zapamiętaj, przelicz pulę, odśwież panel
+    function ownQuotesChanged() {
+      saveOwnQuotes();
+      applyQuotePool();
+      renderQuotes();
+    }
+
+    function addQuote() {
+      const input = document.getElementById('inQuote');
+      const q = input.value.replace(/\s+/g, ' ').trim();
+      if (!q) { input.focus(); return; }
+      if (!ownQuotes) { ownQuotes = []; ownQuotesName = 'moja lista'; }
+      if (ownQuotes.some(x => x.toUpperCase() === q.toUpperCase())) {
+        showToast('Ten cytat już jest na liście');
+        return;
+      }
+      ownQuotes.push(q);
+      input.value = '';
+      input.focus();
+      ownQuotesChanged();
+      showToast(`Dodano — na liście: ${plQuotes(ownQuotes.length)}`);
+    }
+
+    function removeQuote(i) {
+      if (!ownQuotes) return;
+      ownQuotes.splice(i, 1);
+      ownQuotesChanged();
+    }
+
+    function editBuiltinQuotes() {
+      ownQuotes = [...builtinPool];
+      ownQuotesName = 'kopia wbudowanej listy';
+      ownQuotesChanged();
+      showToast('Możesz teraz dopisywać i usuwać cytaty');
+    }
+
+    function resetQuotes() {
+      ownQuotes = null;
+      ownQuotesName = '';
+      ownQuotesChanged();
+      showToast('Losuję znowu z wbudowanej listy');
+    }
+
+    // Odczyt pliku: najpierw UTF-8; przy krzaczkach windows-1250 (stary Notatnik)
+    function decodeText(buf) {
+      let txt = new TextDecoder('utf-8').decode(buf);
+      if (txt.indexOf('�') !== -1) {
+        try { txt = new TextDecoder('windows-1250').decode(buf); } catch (_) {}
+      }
+      return txt.replace(/^﻿/, '');
+    }
+
+    async function loadQuotesFile(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      try {
+        const quotes = parseQuotes(decodeText(await file.arrayBuffer()));
+        if (!quotes.length) { showToast('W tym pliku nie ma żadnego cytatu'); return; }
+        ownQuotes = quotes;
+        ownQuotesName = file.name;
+        ownQuotesChanged();
+        showToast(`Wczytano ${file.name}: ${plQuotes(quotes.length)}`);
+      } catch (_) {
+        showToast('Nie udało się wczytać tego pliku');
+      }
+    }
+
+    async function saveQuotesFile() {
+      const list = phrasePool;
+      if (!list.length) { showToast('Lista jest pusta — nie ma czego zapisać'); return; }
+      // BOM i końce linii Windows: Notatnik na pewno pokaże polskie litery
+      const blob = new Blob(['﻿' + list.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
+      const ok = await deliverFile(blob, 'moje-cytaty-451.txt', 'text/plain');
+      if (ok) showToast(`Zapisano moje-cytaty-451.txt (${plQuotes(list.length)})`);
+    }
+
+    function renderQuotes() {
+      const own = !!ownQuotes;
+      const n = phrasePool.length;
+      document.getElementById('quotesSummary').textContent = own
+        ? `teraz: Twoja lista, ${plQuotes(n)}`
+        : `teraz: wbudowana lista, ${plQuotes(n)}`;
+      document.getElementById('quotesStatus').innerHTML = own
+        ? (n
+          ? `🎲 Losuję z Twojej listy (<b></b>): ${plQuotes(n)}. Dotknij cytatu, żeby wstawić go jako podpis.`
+          : `Twoja lista (<b></b>) jest pusta. Dopisz cytat albo wróć do wbudowanej listy.`)
+        : `🎲 Losuję z wbudowanej listy: ${plQuotes(n)}. Dopisz własny cytat albo wczytaj plik .txt — Twoja lista zastąpi wbudowaną.`;
+      const nameSlot = document.querySelector('#quotesStatus b');
+      if (nameSlot) nameSlot.textContent = ownQuotesName;
+      document.getElementById('btnResetQuotes').style.display = own ? '' : 'none';
+      document.getElementById('btnEditBuiltin').style.display = own ? 'none' : '';
+
+      // Lista do edycji tylko dla własnych cytatów (wbudowana zmienia się w pliku w repozytorium)
+      const box = document.getElementById('quoteList');
+      box.innerHTML = '';
+      if (!own) return;
+      const current = state.subText.trim().toUpperCase();
+      ownQuotes.forEach((q, i) => {
+        const row = document.createElement('div');
+        row.className = 'quote-row';
+        const use = document.createElement('button');
+        use.className = 'quote-use' + (q.toUpperCase() === current ? ' on' : '');
+        use.textContent = q;
+        use.title = 'Wstaw jako podpis';
+        use.onclick = () => usePhrase(q);
+        const del = document.createElement('button');
+        del.className = 'quote-del';
+        del.textContent = '✕';
+        del.title = 'Usuń z listy';
+        del.setAttribute('aria-label', 'Usuń cytat: ' + q);
+        del.onclick = () => removeQuote(i);
+        row.appendChild(use);
+        row.appendChild(del);
+        box.appendChild(row);
+      });
+    }
+
     async function loadPhrases() {
-      // Starsza wersja trzymała własną listę w przeglądarce — teraz źródłem jest tylko plik
+      // Starsza wersja trzymała listę pod innym kluczem — już jej nie używamy
       try { localStorage.removeItem('logo_studio_phrases_v2'); } catch (_) {}
-      phrasePool = [...DEFAULT_PHRASES];
+      builtinPool = [...DEFAULT_PHRASES];
       try {
         const res = await fetch(PHRASES_FILE, { cache: 'no-cache' });
         if (res.ok) {
-          const lines = (await res.text()).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          if (lines.length) phrasePool = lines;
+          const lines = parseQuotes(await res.text());
+          if (lines.length) builtinPool = lines;
         }
       } catch (_) {}
+      applyQuotePool();
+      renderQuotes();
       syncUI();
       renderStage();
     }
@@ -2284,10 +2512,14 @@
       state.subText = p;
       syncUI();
       renderStage();
+      renderQuotes();
     }
 
     function randomizeSubtitle() {
-      if (phrasePool.length === 0) return;
+      if (phrasePool.length === 0) {
+        showToast('Lista cytatów jest pusta — dopisz cytat w kroku 3');
+        return;
+      }
       let next = phrasePool[0];
       if (phrasePool.length > 1) {
         const curr = state.subText.trim().toUpperCase();
@@ -2322,11 +2554,15 @@
       if (!GARMENT_FABRICS.some(([v]) => v === state.tsFabric)) state.tsFabric = '#ffffff';
       state.tsWidth = Math.min(40, Math.max(0, Number(state.tsWidth) || 0));
 
+      loadOwnQuotes();
+      applyQuotePool();
+
       buildAllChoices();
       buildGarmentControls();
       syncSections();
       syncUI();
       renderStage();
+      renderQuotes();
       loadPhrases();
 
       // Opisy przycisków dla czytników ekranu
