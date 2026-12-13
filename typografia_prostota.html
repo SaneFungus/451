@@ -1049,6 +1049,8 @@
               <p class="field-label">Jak duży ma być blok tekstu na koszulce? Wybierz gotowy rozmiar albo wpisz własny niżej. Wymiary są w centymetrach.</p>
               <div class="pill-row" id="presetRow">
                 <button type="button" class="pill-btn" data-preset="kieszonka">Kieszonka<small>10 × 10</small></button>
+                <button type="button" class="pill-btn" data-preset="a6">Mały A6<small>10,5 × 14,8</small></button>
+                <button type="button" class="pill-btn" data-preset="a5">Przód A5<small>14,8 × 21</small></button>
                 <button type="button" class="pill-btn" data-preset="kwadrat">Kwadrat front<small>28 × 28</small></button>
                 <button type="button" class="pill-btn" data-preset="a4">Przód A4<small>21 × 29,7</small></button>
                 <button type="button" class="pill-btn" data-preset="a3">Duży front A3<small>29,7 × 42</small></button>
@@ -1351,6 +1353,8 @@
 
     const PRESETS = {
       kieszonka: { w: 10, h: 10, shape: 'square' },
+      a6:        { w: 10.5, h: 14.8, shape: 'rect' },
+      a5:        { w: 14.8, h: 21, shape: 'rect' },
       kwadrat:   { w: 28, h: 28, shape: 'square' },
       a4:        { w: 21, h: 29.7, shape: 'rect' },
       a3:        { w: 29.7, h: 42, shape: 'rect' },
