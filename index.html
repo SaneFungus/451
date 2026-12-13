@@ -95,6 +95,36 @@
       }
     }
 
+    /* Telefon trzymany poziomo: niski ekran, więc podgląd po lewej,
+       kroki po prawej (jak na komputerze), ale na cały ekran i ciaśniej. */
+    @media (orientation: landscape) and (max-height: 560px) {
+      .app-shell {
+        max-width: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+      }
+      .app-body { flex-direction: row !important; }
+      .stage-column {
+        flex: 1 1 52% !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        height: 100% !important;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 10px !important;
+      }
+      .controls-column {
+        flex: 1 1 48% !important;
+        max-width: 440px;
+        border-top: none !important;
+        border-left: 1px solid var(--border);
+        border-radius: 0 !important;
+      }
+    }
+
     /* =====================================================================
        2. GÓRNY PASEK
        ===================================================================== */
@@ -666,6 +696,22 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* Telefon poziomo: niższy pasek, ciaśniejsze kroki; okno powitalne
+       niższe, z krokami w dwóch kolumnach, żeby zmieściło się bez przewijania.
+       (Stoi tutaj, po zwykłych stylach, żeby je nadpisać.) */
+    @media (orientation: landscape) and (max-height: 560px) {
+      .top-bar { height: 44px; }
+      .btn-top { height: 34px; }
+      .controls-scroll { padding-top: 8px; gap: 6px; }
+      .acc-head { min-height: 50px; padding: 6px 10px; }
+      .guide-line { display: none; }
+      .modal-backdrop { padding: 8px; }
+      .start-box { max-width: 480px; padding: 12px 16px; gap: 8px; }
+      .start-box h2 { font-size: 17px; }
+      .start-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+      .start-go { height: 44px; }
     }
 
     /* Komunikat (zamiast alert()) */
