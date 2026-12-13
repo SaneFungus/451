@@ -1,35 +1,37 @@
 # 451° Logo Studio
 
 Prosty edytor logo 451° w przeglądarce, zaprojektowany najpierw pod telefon.
-Logo jest gotowe (plik `logo.jpg`) — wybierasz tylko tło, kolor i napis, a potem pobierasz plik.
+Logo jest gotowe (plik `logo.jpg`) — wybierasz tylko tło, kolor i podpis, a potem pobierasz plik.
 
 **Aplikacja online:** https://sanefungus.github.io/451/
 
-Nic nie jest wysyłane na serwer. Ustawienia i lista haseł zapisują się tylko
-w przeglądarce na tym urządzeniu.
+Nic nie jest wysyłane na serwer. Ustawienia zapisują się tylko w przeglądarce na tym urządzeniu.
 
 ## Jak to działa
 
 Przy pierwszej wizycie otwiera się **karta startowa**, która tłumaczy, gdzie patrzeć
 i co robić. Później otwiera ją przycisk **?** w górnym pasku.
 
-U góry jest **podgląd** — każda zmiana widać od razu. Pod nim są **4 kroki**;
-dotknięcie nazwy kroku rozwija go (otwarty jest zawsze jeden).
+U góry jest **podgląd** — każdą zmianę widać od razu. Pod nim są **4 kroki**.
+Każdy krok ma po prawej przycisk **Rozwiń ▾**; po rozwinięciu zmienia się on w **Zwiń ▴**
+(otwarty jest zawsze jeden krok). Tak samo oznaczony jest dodatkowy panel w kroku 3.
+
+Suwaki reagują tylko na pomarańczową kropkę — trzeba ją chwycić i przesunąć.
+Dotknięcie paska obok niej nic nie zmienia, więc przewijanie palcem nie przestawia
+przypadkiem wartości.
 
 **Górny pasek**
 
 | Przycisk | Co robi |
 |---|---|
-| Logo / Na bluzie | podgląd samego logo albo nadruku na bluzie (nadruk przesuwa się palcem) |
 | ? Pomoc | otwiera kartę startową z instrukcją |
 | Pobierz | rozwija krok 4 „Pobierz plik” |
 
-**Krok 1 — Zmień tło** (na bluzie: **Zmień kolor bluzy**)
+**Krok 1 — Zmień tło**
 
 | Przycisk | Co robi |
 |---|---|
 | Kółka z nazwami | kolor tła; **Bez tła** (szachownica) = tło przezroczyste, najlepsze do nadruku |
-| Wyśrodkuj nadruk na bluzie | tylko na bluzie: ustawia nadruk z powrotem na środku |
 
 **Krok 2 — Zmień kolor logo**
 
@@ -39,16 +41,18 @@ dotknięcie nazwy kroku rozwija go (otwarty jest zawsze jeden).
 | Kolory oryginalne | logo w kolorach z pliku źródłowego |
 | ⇄ Zamień jasne i ciemne | jasne logo na ciemnym tle albo odwrotnie |
 
-**Krok 3 — Wpisz swój tekst**
+**Krok 3 — Zmień podpis**
+
+Podpis to napis pod logo. Ma zawsze ten sam kolor co logo (przy „Kolorach oryginalnych” —
+główny kolor pliku źródłowego).
 
 | Przycisk | Co robi |
 |---|---|
-| Pole tekstowe | napis pod logo (zawsze wielkimi literami) |
-| 🎲 Wylosuj hasło | losowy napis z listy haseł |
+| 🎲 Losuj hasło | wstawia losowe hasło z pliku `podpisy_451_f_zestaw_do_losowania.txt` |
+| Pole tekstowe | albo wpisz swój tekst (zawsze wielkimi literami) |
 | Wstaw • | dopisuje kropkę rozdzielającą |
-| Ukryj / Pokaż napis | chowa albo pokazuje napis |
-| Zmień wygląd napisu ▾ | rozwija: wielkość liter, odstęp od logo, rozstrzelenie liter, czcionka, kolor napisu („Jak logo” = ten sam kolor co logo) |
-| Hasła do losowania ▾ | rozwija: dodawanie haseł, wklejanie całej listy, dotknięcie hasła = użycie, **×** = usunięcie |
+| Ukryj / Pokaż podpis | chowa albo pokazuje podpis |
+| Zmień wygląd podpisu (Rozwiń ▾) | wielkość liter, odstęp od logo, rozstrzelenie liter, czcionka |
 
 **Krok 4 — Pobierz plik**
 
@@ -59,8 +63,7 @@ dotknięcie nazwy kroku rozwija go (otwarty jest zawsze jeden).
 
 Oba pliki mają zawsze ten sam rozmiar: **3543 × 2067 px, czyli 30 × 17,5 cm w 300 dpi** —
 wystarcza do druku w każdej wielkości do 30 cm szerokości. Wielkość logo w kadrze jest stała.
-Tło „Bez tła” zostaje przezroczyste także w PDF. Na podglądzie bluzy pobierany jest
-sam nadruk (bez bluzy i bez tła).
+Tło „Bez tła” zostaje przezroczyste także w PDF.
 
 ## Pliki w repozytorium
 
@@ -68,7 +71,7 @@ sam nadruk (bez bluzy i bez tła).
 |---|---|
 | `index.html` | cała aplikacja (wygląd i działanie w jednym pliku) |
 | `logo.jpg` | plik źródłowy logo — jedyny obraz, na którym pracuje aplikacja (tło wycina się samo) |
-| `podpisy_451_f_zestaw_do_losowania.txt` | hasła do losowania, po jednym w linii — wczytywane przy pierwszej wizycie (kto ma już zapisaną listę, widzi swoją) |
+| `podpisy_451_f_zestaw_do_losowania.txt` | hasła do losowania, po jednym w linii. Listę zmienia się tylko tutaj — w aplikacji nie da się jej edytować |
 
 Żeby zmienić logo, podmień `logo.jpg` w repozytorium (albo dodaj `logo.png` z przezroczystym tłem —
 ma pierwszeństwo).

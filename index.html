@@ -141,33 +141,6 @@
     }
     @media (min-width: 560px) { .brand-title { display: block; } }
 
-    /* Przełącznik podglądu: Logo / Na bluzie */
-    .segmented {
-      display: flex;
-      background: var(--bg-app);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2px;
-    }
-    .segmented button {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .segmented button.active {
-      background: var(--bg-elevated);
-      color: #fff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-    }
-
     .top-actions { display: flex; align-items: center; gap: 6px; }
 
     .btn-top {
@@ -253,21 +226,6 @@
       border-radius: 999px;
       pointer-events: none;
     }
-    .drag-hint {
-      position: absolute;
-      left: 50%;
-      bottom: 8px;
-      transform: translateX(-50%);
-      background: rgba(15, 17, 21, 0.78);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      pointer-events: none;
-      white-space: nowrap;
-      display: none;
-    }
 
     .controls-column {
       flex: 1;
@@ -352,14 +310,33 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* Wyraźny przycisk "Rozwiń ▾ / Zwiń ▴" po prawej stronie każdego kroku */
+    .acc-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 8px 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .acc-toggle .t-close { display: none; }
+    .acc.open .acc-toggle { background: var(--accent-soft); border-color: var(--accent); }
+    .acc.open .acc-toggle .t-open { display: none; }
+    .acc.open .acc-toggle .t-close { display: inline; }
     .acc-chev {
-      width: 18px;
-      height: 18px;
-      color: var(--text-muted);
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
       transition: transform 0.15s ease;
     }
-    .acc.open .acc-chev { transform: rotate(180deg); }
+    .acc.open .acc-chev { transform: rotate(180deg); color: var(--accent); }
+    .acc-head:hover .acc-toggle { border-color: var(--accent); }
 
     .acc-body {
       display: none;
@@ -424,9 +401,6 @@
     .sw.rainbow {
       background: conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444);
     }
-    .sw.same {
-      background: linear-gradient(135deg, var(--bg-elevated) 50%, var(--accent) 50%);
-    }
     .choice input[type="color"] {
       position: absolute;
       inset: 0;
@@ -462,6 +436,7 @@
       border-color: transparent;
       color: #fff;
     }
+    .act-btn.big { width: 100%; min-height: 52px; font-size: 15px; }
     .act-btn.on {
       background: var(--accent-soft);
       border-color: var(--accent);
@@ -498,12 +473,15 @@
 
     /* Dodatkowe panele rozwijane wewnątrz kroku */
     details.more {
-      border-top: 1px solid var(--border);
-      padding-top: 4px;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      background: var(--bg-card);
     }
+    details.more[open] { border-color: var(--accent); }
     details.more > summary {
       list-style: none;
-      min-height: 42px;
+      min-height: 50px;
+      padding: 6px 10px 6px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -512,15 +490,30 @@
       font-weight: 700;
       cursor: pointer;
     }
+    details.more > summary > span { display: flex; flex-direction: column; gap: 2px; }
     details.more > summary::-webkit-details-marker { display: none; }
     details.more > summary small { font-weight: 500; color: var(--text-muted); font-size: 12px; }
+    /* Ten sam przycisk "Rozwiń ▾ / Zwiń ▴" co w krokach */
     details.more > summary::after {
-      content: '▾';
-      color: var(--text-muted);
-      transition: transform 0.15s ease;
+      content: 'Rozwiń ▾';
+      flex-shrink: 0;
+      height: 30px;
+      line-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
     }
-    details.more[open] > summary::after { transform: rotate(180deg); }
-    .more-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 2px; }
+    details.more[open] > summary::after {
+      content: 'Zwiń ▴';
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .more-body { display: flex; flex-direction: column; gap: 10px; padding: 2px 12px 12px; }
 
     .ctrl-label {
       font-size: 12px;
@@ -537,15 +530,22 @@
       color: var(--text-main);
     }
 
+    /* Suwak reaguje tylko na kropkę: dotknięcie paska obok niej nic nie zmienia
+       (przewijanie palcem po panelu nie przestawia przypadkiem wartości) */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 30px;
+      height: 34px;
       background: transparent;
-      cursor: pointer;
+      pointer-events: none;
     }
     input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+    }
+    input[type="range"]::-moz-range-track {
       height: 6px;
       border-radius: 999px;
       background: var(--bg-elevated);
@@ -553,14 +553,27 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 24px;
-      height: 24px;
-      margin-top: -9px;
+      width: 28px;
+      height: 28px;
+      margin-top: -11px;
       border-radius: 50%;
       background: var(--accent);
       border: 2px solid #fff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      cursor: grab;
     }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      cursor: grab;
+    }
+    input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
 
     .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
     .pill-btn {
@@ -594,56 +607,8 @@
     }
     .text-input:focus { border-color: var(--accent); }
 
-    /* Lista haseł do losowania */
-    .phrases-list {
-      max-height: 210px;
-      overflow-y: auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-content: flex-start;
-      gap: 6px;
-      padding-right: 2px;
-    }
-    .phrase-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      max-width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-    .phrase-chip.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
-    .phrase-chip .chip-text {
-      background: none;
-      border: none;
-      color: inherit;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      text-align: left;
-    }
-    .phrase-chip .chip-del {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 15px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 3px;
-    }
-    .phrase-chip .chip-del:hover { color: #ef4444; }
-
     /* =====================================================================
-       5. OKNA: KARTA STARTOWA I LISTA HASEŁ
+       5. OKNO: KARTA STARTOWA
        ===================================================================== */
     .modal-backdrop {
       position: absolute;
@@ -683,21 +648,6 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-
-    .modal-box textarea {
-      width: 100%;
-      height: 130px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: #fff;
-      font-family: inherit;
-      font-size: 16px;
-      padding: 8px 10px;
-      resize: none;
-      outline: none;
-    }
-    .modal-box textarea:focus { border-color: var(--accent); }
 
     .start-box { user-select: text; -webkit-user-select: text; gap: 12px; }
     .start-box h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
@@ -762,10 +712,6 @@
       <div class="brand-group">
         <div class="brand-badge">451°</div>
         <span class="brand-title">Logo Studio</span>
-        <div class="segmented" role="group" aria-label="Co pokazuje podgląd">
-          <button id="btnModeLogo" class="active" onclick="setViewMode('logo')" title="Podgląd samego logo">Logo</button>
-          <button id="btnModeHoodie" onclick="setViewMode('hoodie')" title="Podgląd logo nadrukowanego na bluzie">Na bluzie</button>
-        </div>
       </div>
       <div class="top-actions">
         <button class="btn-top" onclick="openStart()" title="Jak to działa — instrukcja">?<span class="long">&nbsp;Pomoc</span></button>
@@ -782,33 +728,28 @@
       <section class="stage-column">
         <div class="canvas-wrapper" id="canvasWrapper">
           <canvas id="stageCanvas"></canvas>
-          <div class="stage-tag" id="stageTag">Podgląd</div>
-          <div class="drag-hint" id="dragHint">Przeciągnij nadruk palcem, aby go przesunąć</div>
+          <div class="stage-tag">Podgląd</div>
         </div>
       </section>
 
       <!-- KROKI -->
       <section class="controls-column">
         <div class="controls-scroll" id="controlsScroll">
-          <p class="guide-line">Dotknij kroku, żeby go rozwinąć. Każdą zmianę widać od razu na <b>podglądzie</b>.</p>
+          <p class="guide-line">Dotknij kroku, żeby go <b>rozwinąć</b>; dotknij jeszcze raz, żeby go <b>zwinąć</b>. Każdą zmianę widać od razu na <b>podglądzie</b>.</p>
 
           <!-- KROK 1: TŁO -->
           <div class="acc" id="sec-tlo">
             <button class="acc-head" onclick="toggleSection('tlo')" aria-expanded="false" aria-controls="body-tlo">
               <span class="acc-num">1</span>
               <span class="acc-text">
-                <span class="acc-title" id="titleTlo">Zmień tło</span>
+                <span class="acc-title">Zmień tło</span>
                 <span class="acc-sub" id="subTlo">teraz: białe</span>
               </span>
-              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
             </button>
             <div class="acc-body" id="body-tlo">
-              <p class="field-label" id="tloHelp">Kolor za logo. <b>Bez tła</b> (szachownica) jest najlepsze do nadruku na materiale.</p>
+              <p class="field-label">Kolor za logo. <b>Bez tła</b> (szachownica) jest najlepsze do nadruku na materiale.</p>
               <div class="choice-row" id="bgChoices"></div>
-              <div class="choice-row" id="hoodieChoices" style="display:none"></div>
-              <div class="act-row" id="hoodieActions" style="display:none">
-                <button class="act-btn" onclick="centerHoodiePrint()">⌖ Wyśrodkuj nadruk na bluzie</button>
-              </div>
             </div>
           </div>
 
@@ -820,7 +761,7 @@
                 <span class="acc-title">Zmień kolor logo</span>
                 <span class="acc-sub" id="subKolor">teraz: czarny</span>
               </span>
-              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
             </button>
             <div class="acc-body" id="body-kolor">
               <p class="field-label">Wybierz kolor znaku 451°. <b>Własny</b> otwiera paletę wszystkich kolorów.</p>
@@ -832,27 +773,29 @@
             </div>
           </div>
 
-          <!-- KROK 3: TEKST -->
+          <!-- KROK 3: PODPIS -->
           <div class="acc" id="sec-tekst">
             <button class="acc-head" onclick="toggleSection('tekst')" aria-expanded="false" aria-controls="body-tekst">
               <span class="acc-num">3</span>
               <span class="acc-text">
-                <span class="acc-title">Wpisz swój tekst</span>
+                <span class="acc-title">Zmień podpis</span>
                 <span class="acc-sub" id="subTekst">napis pod logo</span>
               </span>
-              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
             </button>
             <div class="acc-body" id="body-tekst">
-              <label class="field-label" for="inSubText">Twój napis pod logo (litery zmienią się na wielkie):</label>
+              <p class="field-label">Podpis to napis pod logo. Ma zawsze ten sam kolor co logo.</p>
+              <button class="act-btn accent big" onclick="randomizeSubtitle()" title="Wstaw losowe hasło">🎲 Losuj hasło</button>
+
+              <label class="field-label" for="inSubText">…albo wpisz swój tekst (litery zmienią się na wielkie):</label>
               <input type="text" class="text-input" id="inSubText" value="HEAT RESISTANT • THERMO ACTIVE" placeholder="Wpisz swój tekst…" oninput="setParam('subText', this.value)" />
               <div class="act-row">
-                <button class="act-btn accent" onclick="randomizeSubtitle()" title="Wstaw losowe hasło z listy">🎲 Wylosuj hasło</button>
                 <button class="act-btn" onclick="insertDot()" title="Dopisz kropkę rozdzielającą •">Wstaw •</button>
-                <button class="act-btn" id="btnSubVisible" onclick="toggleSubVisible()">Ukryj napis</button>
+                <button class="act-btn" id="btnSubVisible" onclick="toggleSubVisible()">Ukryj podpis</button>
               </div>
 
               <details class="more" id="moreLook">
-                <summary><span>Zmień wygląd napisu <small>wielkość, czcionka, kolor</small></span></summary>
+                <summary><span>Zmień wygląd podpisu <small>wielkość, odstęp, czcionka</small></span></summary>
                 <div class="more-body">
                   <div>
                     <div class="ctrl-label"><span>Wielkość liter</span><span class="ctrl-val" id="valSubSize">22</span></div>
@@ -873,21 +816,6 @@
                     <button class="pill-btn" data-font="Inter" onclick="setSubFont('Inter')" style="font-family:'Inter'">Inter</button>
                     <button class="pill-btn" data-font="Chakra Petch" onclick="setSubFont('Chakra Petch')" style="font-family:'Chakra Petch'">Chakra</button>
                   </div>
-                  <div class="field-label">Kolor napisu:</div>
-                  <div class="choice-row" id="subChoices"></div>
-                </div>
-              </details>
-
-              <details class="more" id="morePhrases">
-                <summary><span>Hasła do losowania <small>dodaj lub usuń</small></span></summary>
-                <div class="more-body">
-                  <form onsubmit="addSinglePhrase(event)" style="display:flex;gap:6px">
-                    <input type="text" class="text-input" id="inNewPhrase" placeholder="Nowe hasło…" aria-label="Nowe hasło do listy" style="flex:1;min-width:0" />
-                    <button type="submit" class="act-btn accent" style="flex:0 0 auto" title="Dodaj hasło do listy">Dodaj</button>
-                  </form>
-                  <button class="act-btn" onclick="openBulkModal()" title="Wklej wiele haseł naraz">Wklej całą listę haseł</button>
-                  <p class="field-label">Dotknij hasła, żeby go użyć. <b>×</b> usuwa je z listy.</p>
-                  <div class="phrases-list" id="phrasesList"></div>
                 </div>
               </details>
             </div>
@@ -901,7 +829,7 @@
                 <span class="acc-title">Pobierz plik</span>
                 <span class="acc-sub">na telefon (PNG) albo do druku (PDF)</span>
               </span>
-              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
             </button>
             <div class="acc-body" id="body-pobierz">
               <button class="dl-btn" onclick="downloadDesign('png')">
@@ -932,33 +860,18 @@
           <h2 id="startTitle">Witaj w Logo Studio 451°</h2>
           <button class="modal-close" onclick="closeStart()" aria-label="Zamknij">✕</button>
         </div>
-        <p class="start-lead">Tu przygotujesz logo 451° do nadruku — np. na koszulkę albo bluzę. Logo jest gotowe; Ty wybierasz tylko <b>kolory</b> i <b>napis</b>, a potem pobierasz plik.</p>
+        <p class="start-lead">Tu przygotujesz logo 451° do nadruku — np. na koszulkę albo bluzę. Logo jest gotowe; Ty wybierasz tylko <b>kolory</b> i <b>podpis</b>, a potem pobierasz plik.</p>
         <div class="start-where">
-          <b>Gdzie patrzeć:</b> u góry jest <b>podgląd</b> — pokazuje każdą zmianę od razu. Pod nim są <b>4 kroki</b>; dotknij nazwy kroku, żeby go rozwinąć.
+          <b>Gdzie patrzeć:</b> u góry jest <b>podgląd</b> — pokazuje każdą zmianę od razu. Pod nim są <b>4 kroki</b>; dotknij kroku (przycisk <b>Rozwiń ▾</b>), żeby zobaczyć jego opcje, i jeszcze raz (<b>Zwiń ▴</b>), żeby go schować.
         </div>
         <ol class="start-steps">
           <li><span class="acc-num">1</span><div><strong>Zmień tło</strong><span>Kolor za logo. Do nadruku wybierz „Bez tła” (szachownica).</span></div></li>
           <li><span class="acc-num">2</span><div><strong>Zmień kolor logo</strong><span>Dotknij kółka z kolorem. „Zamień jasne i ciemne” odwraca logo i tło.</span></div></li>
-          <li><span class="acc-num">3</span><div><strong>Wpisz swój tekst</strong><span>Napis pod logo. Brak pomysłu? Naciśnij „🎲 Wylosuj hasło”.</span></div></li>
+          <li><span class="acc-num">3</span><div><strong>Zmień podpis</strong><span>Napis pod logo. Naciśnij „🎲 Losuj hasło” albo wpisz swój tekst. Podpis ma zawsze kolor logo.</span></div></li>
           <li><span class="acc-num">4</span><div><strong>Pobierz plik</strong><span>„Na telefon” — obrazek PNG. „Do druku” — PDF dla drukarni (30 cm, 300 dpi).</span></div></li>
         </ol>
-        <p class="note">Przycisk <b>Na bluzie</b> u góry pokazuje, jak nadruk wygląda na bluzie. <b>?</b> otwiera tę instrukcję ponownie. Ustawienia zapisują się same na tym urządzeniu.</p>
+        <p class="note">Przycisk <b>?</b> u góry otwiera tę instrukcję ponownie. Ustawienia zapisują się same na tym urządzeniu.</p>
         <button class="start-go" onclick="closeStart(true)">Zaczynam — krok 1</button>
-      </div>
-    </div>
-
-    <!-- OKNO: WKLEJ LISTĘ HASEŁ -->
-    <div class="modal-backdrop" id="bulkModal" onclick="if(event.target===this) closeBulkModal()">
-      <div class="modal-box" role="dialog" aria-modal="true" aria-label="Lista haseł">
-        <div class="modal-head">
-          <strong style="font-size:14px">Wklej listę haseł (po jednym w linii)</strong>
-          <button class="modal-close" onclick="closeBulkModal()" aria-label="Zamknij">✕</button>
-        </div>
-        <textarea id="bulkTextarea" placeholder="HEAT RESISTANT • THERMO ACTIVE&#10;NO BOOKS • PURE HEAT&#10;IGNITION POINT • 233°C"></textarea>
-        <div class="act-row">
-          <button class="act-btn" onclick="closeBulkModal()">Anuluj</button>
-          <button class="act-btn accent" onclick="applyBulkPhrases()">Dodaj do listy</button>
-        </div>
       </div>
     </div>
 
@@ -1007,47 +920,40 @@
       ['#f4f5f7', 'Białe'], ['#0f1115', 'Czarne'], ['#2a2e38', 'Grafit'],
       ['#ff5500', 'Pomarańcz'], ['transparent', 'Bez tła']
     ];
-    const HOODIE_CHOICES = [
-      ['#14161a', 'Czarna'], ['#2e323c', 'Grafit'], ['#f0f2f5', 'Biała'],
-      ['#838996', 'Szara'], ['#ea580c', 'Pomarańcz']
-    ];
     const LOGO_CHOICES = [
       ['#0f1115', 'Czarny'], ['#ffffff', 'Biały'], ['#ff5500', 'Pomarańcz'],
       ['#ef4444', 'Czerwony'], ['#facc15', 'Żółty']
-    ];
-    const SUB_CHOICES = [
-      ['#0f1115', 'Czarny'], ['#ffffff', 'Biały'], ['#ff5500', 'Pomarańcz']
     ];
 
     // Obróbka pliku źródłowego logo — stałe ustawienia (brak wgrywania własnych plików)
     const SOURCE_THRESHOLD = 220;   // próg wycinania jasnego tła z logo.jpg
 
     const state = {
-      viewMode: 'logo',            // 'logo' | 'hoodie'
       openSection: 'tlo',          // 'tlo' | 'kolor' | 'tekst' | 'pobierz' | ''
       isFallback: true,
       bgCutMode: 'remove-white',   // wykrywane automatycznie z pliku źródłowego
+      originalColor: '#0f1115',    // główny kolor pliku źródłowego (liczony po wczytaniu)
 
       // Logo
       logoColor: '#0f1115',
       keepOriginalColor: false,
 
-      // Napis
+      // Podpis (kolor zawsze taki sam jak logo)
       subVisible: true,
       subText: 'HEAT RESISTANT • THERMO ACTIVE',
       subSize: 22,                 // 10..48
       subGap: 28,                  // 4..80
       subTrack: 0.24,              // 0..0.6 (em)
       subFont: 'Montserrat',
-      syncSubColor: true,
-      subColor: '#0f1115',
 
-      // Tło i bluza
-      canvasBg: '#f4f5f7',         // kolor lub 'transparent'
-      hoodieColor: '#14161a',
-      hoodieOffsetX: 0,            // przesunięcie względne (-0.22..0.22)
-      hoodieOffsetY: -0.04
+      // Tło
+      canvasBg: '#f4f5f7'          // kolor lub 'transparent'
     };
+
+    // Kolor podpisu = kolor logo widoczny na podglądzie
+    function currentLogoColor() {
+      return state.keepOriginalColor ? state.originalColor : state.logoColor;
+    }
 
     let phrasePool = [...DEFAULT_PHRASES];
 
@@ -1188,18 +1094,25 @@
       }
       ctx.putImageData(imgData, 0, 0);
 
-      // Przycięcie do obszaru, na którym coś jest
+      // Przycięcie do obszaru, na którym coś jest + średni kolor pełnych pikseli logo
       let minX = srcW, minY = srcH, maxX = 0, maxY = 0, found = false;
+      let sumR = 0, sumG = 0, sumB = 0, solid = 0;
       for (let y = 0; y < srcH; y++) {
         for (let x = 0; x < srcW; x++) {
-          if (d[(y * srcW + x) * 4 + 3] > 12) {
+          const i = (y * srcW + x) * 4;
+          if (d[i + 3] > 12) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
             found = true;
+            if (d[i + 3] > 240) { sumR += d[i]; sumG += d[i + 1]; sumB += d[i + 2]; solid++; }
           }
         }
+      }
+      if (solid > 0) {
+        const hex = (v) => Math.round(v / solid).toString(16).padStart(2, '0');
+        state.originalColor = '#' + hex(sumR) + hex(sumG) + hex(sumB);
       }
       if (!found) { trimmedMaskCanvas = work; return; }
 
@@ -1333,73 +1246,6 @@
       ctx.restore();
     }
 
-    // Sylwetka bluzy z kapturem
-    function drawHoodieVector(ctx, canvasW, canvasH) {
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
-      bgGrad.addColorStop(0, '#dcdfe5');
-      bgGrad.addColorStop(1, '#bfc4ce');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, canvasW, canvasH);
-
-      const pad = Math.min(canvasW, canvasH) * 0.04;
-      const scale = Math.min((canvasW - pad * 2) / 800, (canvasH - pad * 2) / 840);
-      const ox = (canvasW - 800 * scale) / 2;
-      const oy = (canvasH - 840 * scale) / 2;
-
-      ctx.save();
-      ctx.translate(ox, oy);
-      ctx.scale(scale, scale);
-      ctx.shadowColor = 'rgba(0,0,0,0.34)';
-      ctx.shadowBlur = 32;
-      ctx.shadowOffsetY = 14;
-
-      const bodyParts = [
-        'M210,185 C155,205 115,260 92,355 L52,545 C48,565 55,582 72,588 L118,602 C134,606 146,595 152,575 L195,415 L212,340 Z',
-        'M590,185 C645,205 685,260 708,355 L748,545 C752,565 745,582 728,588 L682,602 C666,606 654,595 648,575 L605,415 L588,340 Z',
-        'M55,552 L145,580 L132,632 C128,644 116,648 104,645 L58,630 C46,626 42,614 45,602 Z',
-        'M745,552 L655,580 L668,632 C672,644 684,648 696,645 L742,630 C754,626 758,614 755,602 Z',
-        'M210,185 Q400,215 590,185 L608,350 L592,735 C592,755 578,768 558,768 L242,768 C222,768 208,755 208,735 L192,350 Z',
-        'M268,195 C255,115 310,42 400,42 C490,42 545,115 532,195 C495,232 305,232 268,195 Z'
-      ];
-      ctx.fillStyle = state.hoodieColor;
-      bodyParts.forEach(d => ctx.fill(new Path2D(d)));
-
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = state.hoodieColor;
-      ctx.beginPath();
-      ctx.roundRect(212, 722, 376, 54, 12);
-      ctx.fill();
-
-      const clothGrad = ctx.createRadialGradient(400, 320, 40, 400, 420, 420);
-      clothGrad.addColorStop(0, 'rgba(255,255,255,0.12)');
-      clothGrad.addColorStop(0.65, 'rgba(0,0,0,0.05)');
-      clothGrad.addColorStop(1, 'rgba(0,0,0,0.28)');
-      ctx.fillStyle = clothGrad;
-      bodyParts.forEach(d => ctx.fill(new Path2D(d)));
-
-      const hoodGrad = ctx.createLinearGradient(0, 68, 0, 215);
-      hoodGrad.addColorStop(0, 'rgba(0,0,0,0.68)');
-      hoodGrad.addColorStop(1, 'rgba(0,0,0,0.32)');
-      ctx.fillStyle = hoodGrad;
-      ctx.fill(new Path2D('M302,188 C295,125 335,68 400,68 C465,68 505,125 498,188 C455,216 345,216 302,188 Z'));
-
-      ctx.fillStyle = 'rgba(0,0,0,0.14)';
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 2;
-      const pocket = new Path2D('M285,545 L515,545 L542,665 L525,722 L275,722 L258,665 Z');
-      ctx.fill(pocket);
-      ctx.stroke(pocket);
-
-      ctx.strokeStyle = 'rgba(0,0,0,0.42)';
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.stroke(new Path2D('M362,208 Q354,275 360,322'));
-      ctx.stroke(new Path2D('M438,208 Q446,275 440,322'));
-      ctx.restore();
-
-      return { chestX: ox + 400 * scale, chestY: oy + 375 * scale, chestW: 310 * scale, scale };
-    }
-
     // Rysuje logo przeliczone dokładnie w tylu pikselach, ile zajmie na docelowym płótnie
     function drawLogo(ctx, x, y, w, h, pr, forExport) {
       const W = Math.max(1, Math.round(w * pr));
@@ -1414,52 +1260,29 @@
 
     /* Rysuje kompozycję na dowolnym płótnie (ekran lub plik).
        Wielkość logo jest stała: 78% szerokości kadru (lub 56% wysokości). */
-    function drawComposition(ctx, width, height, forExport = false, pr = 1, mode = state.viewMode, bg = state.canvasBg) {
+    function drawComposition(ctx, width, height, forExport = false, pr = 1) {
       ctx.clearRect(0, 0, width, height);
+      const bg = state.canvasBg;
+      if (bg !== 'transparent') {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, width, height);
+      }
+      if (!trimmedMaskCanvas) return;
+
       const hasSub = state.subVisible && state.subText.trim() !== '';
-      const subColor = state.syncSubColor ? state.logoColor : state.subColor;
+      const ratio = Math.min(width * 0.78 / trimmedMaskCanvas.width, height * 0.56 / trimmedMaskCanvas.height);
+      const drawW = trimmedMaskCanvas.width * ratio;
+      const drawH = trimmedMaskCanvas.height * ratio;
+      const refUnit = Math.min(width, height) / 400;
+      const subFontSize = state.subSize * refUnit;
+      const subGapPx = state.subGap * refUnit;
+      const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
+      const startY = (height - totalH) / 2;
+      const startX = (width - drawW) / 2;
 
-      if (mode === 'logo') {
-        if (bg !== 'transparent') {
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, 0, width, height);
-        }
-        if (!trimmedMaskCanvas) return;
-
-        const ratio = Math.min(width * 0.78 / trimmedMaskCanvas.width, height * 0.56 / trimmedMaskCanvas.height);
-        const drawW = trimmedMaskCanvas.width * ratio;
-        const drawH = trimmedMaskCanvas.height * ratio;
-        const refUnit = Math.min(width, height) / 400;
-        const subFontSize = state.subSize * refUnit;
-        const subGapPx = state.subGap * refUnit;
-        const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
-        const startY = (height - totalH) / 2;
-        const startX = (width - drawW) / 2;
-
-        drawLogo(ctx, startX, startY, drawW, drawH, pr, forExport);
-        if (hasSub) {
-          drawTrackedText(ctx, state.subText, width / 2, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, subColor, width * 0.92);
-        }
-      } else {
-        const chest = drawHoodieVector(ctx, width, height);
-        if (!trimmedMaskCanvas) return;
-
-        const ratio = Math.min(chest.chestW * 0.85 / trimmedMaskCanvas.width, chest.chestW * 0.52 / trimmedMaskCanvas.height);
-        const drawW = trimmedMaskCanvas.width * ratio;
-        const drawH = trimmedMaskCanvas.height * ratio;
-        const centerX = chest.chestX + state.hoodieOffsetX * width;
-        const centerY = chest.chestY + state.hoodieOffsetY * height;
-        const refUnit = chest.scale * 0.42;
-        const subFontSize = Math.max(6, state.subSize * refUnit);
-        const subGapPx = state.subGap * refUnit;
-        const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
-        const startY = centerY - totalH / 2;
-        const startX = centerX - drawW / 2;
-
-        drawLogo(ctx, startX, startY, drawW, drawH, pr, forExport);
-        if (hasSub) {
-          drawTrackedText(ctx, state.subText, centerX, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, subColor, chest.chestW * 0.95);
-        }
+      drawLogo(ctx, startX, startY, drawW, drawH, pr, forExport);
+      if (hasSub) {
+        drawTrackedText(ctx, state.subText, width / 2, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, currentLogoColor(), width * 0.92);
       }
     }
 
@@ -1478,7 +1301,7 @@
       }
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      wrapper.classList.toggle('checkerboard', state.viewMode === 'logo' && state.canvasBg === 'transparent');
+      wrapper.classList.toggle('checkerboard', state.canvasBg === 'transparent');
       drawComposition(ctx, rect.width, rect.height, false, dpr);
     }
 
@@ -1499,15 +1322,10 @@
     const PRINT_W = Math.round(PRINT_WIDTH_CM / 2.54 * EXPORT_DPI);   // 3543 px
     const PRINT_H = Math.round(PRINT_W * 7 / 12);                       // 2067 px (17,5 cm)
 
-    // Na podglądzie bluzy pobieramy sam nadruk (bez bluzy, bez tła)
-    function exportBackground() {
-      return state.viewMode === 'logo' ? state.canvasBg : 'transparent';
-    }
-
     function renderPrintCanvas() {
       const out = makeCanvas(PRINT_W, PRINT_H);
       const ctx = out.getContext('2d', { willReadFrequently: true });
-      drawComposition(ctx, PRINT_W, PRINT_H, true, 1, 'logo', exportBackground());
+      drawComposition(ctx, PRINT_W, PRINT_H, true, 1);
       return out;
     }
 
@@ -1559,7 +1377,7 @@
     }
 
     /* Prosty PDF z jedną stroną: strona ma dokładnie 30 cm szerokości, obraz 300 dpi.
-       Przezroczystość zachowana (osobna maska alfa), więc „Bez tła” zostaje bez tła. */
+       Przezroczystość zachowana (osobna maska alfa), więc "Bez tła" zostaje bez tła. */
     async function buildPDF(canvas) {
       const w = canvas.width, h = canvas.height;
       const px = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
@@ -1722,18 +1540,6 @@
     /* =======================================================================
        8. STEROWANIE PARAMETRAMI
        ======================================================================= */
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      // Automatyczny kontrast po przejściu na ciemną bluzę
-      if (mode === 'hoodie' && !state.keepOriginalColor && state.hoodieColor === '#14161a' && state.logoColor === '#0f1115') {
-        state.logoColor = '#ffffff';
-        if (state.syncSubColor) state.subColor = '#ffffff';
-        rebuildProcessedLogo();
-      }
-      syncUI();
-      renderStage();
-    }
-
     // Przy przesuwaniu suwaka przychodzi wiele zdarzeń — rysujemy najwyżej raz na klatkę
     let frameRequested = false;
     function scheduleRender() {
@@ -1754,7 +1560,6 @@
     function setLogoColor(color) {
       state.keepOriginalColor = false;
       state.logoColor = color;
-      if (state.syncSubColor) state.subColor = color;
       syncUI();
       rebuildProcessedLogo();
       renderStage();
@@ -1764,18 +1569,6 @@
       state.keepOriginalColor = !state.keepOriginalColor;
       syncUI();
       rebuildProcessedLogo();
-      renderStage();
-    }
-
-    function setSubColor(color) {
-      if (color === 'sync') {
-        state.syncSubColor = true;
-        state.subColor = state.logoColor;
-      } else {
-        state.syncSubColor = false;
-        state.subColor = color;
-      }
-      syncUI();
       renderStage();
     }
 
@@ -1807,60 +1600,28 @@
       renderStage();
     }
 
-    function setHoodieColor(color) {
-      state.hoodieColor = color;
-      if (!state.keepOriginalColor) {
-        if (color === '#f0f2f5' && state.logoColor === '#ffffff') {
-          state.logoColor = '#0f1115';
-          if (state.syncSubColor) state.subColor = '#0f1115';
-          rebuildProcessedLogo();
-        } else if (color === '#14161a' && state.logoColor === '#0f1115') {
-          state.logoColor = '#ffffff';
-          if (state.syncSubColor) state.subColor = '#ffffff';
-          rebuildProcessedLogo();
-        }
-      }
-      syncUI();
-      renderStage();
-    }
-
     function invertContrast() {
       state.keepOriginalColor = false;
-      if (state.viewMode === 'logo') {
-        const isDark = state.canvasBg === '#0f1115' || state.canvasBg === '#2a2e38';
-        const isLight = state.canvasBg === '#f4f5f7';
-        if (isDark || isLight) {
-          state.canvasBg = isDark ? '#f4f5f7' : '#0f1115';
-          state.logoColor = isDark ? '#0f1115' : '#ffffff';
-        } else {
-          // Tło pomarańczowe lub przezroczyste zostaje — odwracamy tylko kolor logo
-          state.logoColor = state.logoColor === '#ffffff' ? '#0f1115' : '#ffffff';
-        }
-      } else {
-        const isDark = state.hoodieColor === '#14161a' || state.hoodieColor === '#2e323c';
-        state.hoodieColor = isDark ? '#f0f2f5' : '#14161a';
+      const isDark = state.canvasBg === '#0f1115' || state.canvasBg === '#2a2e38';
+      const isLight = state.canvasBg === '#f4f5f7';
+      if (isDark || isLight) {
+        state.canvasBg = isDark ? '#f4f5f7' : '#0f1115';
         state.logoColor = isDark ? '#0f1115' : '#ffffff';
+      } else {
+        // Tło pomarańczowe lub przezroczyste zostaje — odwracamy tylko kolor logo
+        state.logoColor = state.logoColor === '#ffffff' ? '#0f1115' : '#ffffff';
       }
-      if (state.syncSubColor) state.subColor = state.logoColor;
       syncUI();
       rebuildProcessedLogo();
       renderStage();
     }
 
-    function centerHoodiePrint() {
-      state.hoodieOffsetX = 0;
-      state.hoodieOffsetY = -0.04;
-      renderStage();
-      saveSettings();
-      showToast('Wyśrodkowano nadruk');
-    }
-
     /* Zapamiętywanie ustawień między wizytami (localStorage) */
     const SETTINGS_KEY = 'logo_studio_settings_v1';
     const SAVED_KEYS = [
-      'viewMode', 'openSection', 'logoColor', 'keepOriginalColor',
-      'subVisible', 'subText', 'subSize', 'subGap', 'subTrack', 'subFont', 'syncSubColor', 'subColor',
-      'canvasBg', 'hoodieColor', 'hoodieOffsetX', 'hoodieOffsetY'
+      'openSection', 'logoColor', 'keepOriginalColor',
+      'subVisible', 'subText', 'subSize', 'subGap', 'subTrack', 'subFont',
+      'canvasBg'
     ];
     let saveTimer = null;
     function saveSettings() {
@@ -1926,21 +1687,7 @@
 
     function buildAllChoices() {
       buildChoices('bgChoices', BG_CHOICES, setCanvasBg);
-      buildChoices('hoodieChoices', HOODIE_CHOICES, setHoodieColor);
       buildChoices('logoChoices', LOGO_CHOICES, setLogoColor, customChoice('inLogoColor', 'Własny kolor logo', setLogoColor));
-      buildChoices('subChoices', SUB_CHOICES, setSubColor, (box) => {
-        const b = document.createElement('button');
-        b.className = 'choice';
-        b.dataset.value = 'sync';
-        b.title = 'Napis w tym samym kolorze co logo';
-        const sw = document.createElement('span');
-        sw.className = 'sw same';
-        b.appendChild(sw);
-        b.appendChild(document.createTextNode('Jak logo'));
-        b.onclick = () => setSubColor('sync');
-        box.insertBefore(b, box.firstChild);
-        customChoice('inSubColor', 'Własny kolor napisu', setSubColor)(box);
-      });
     }
 
     function markChoice(boxId, value) {
@@ -1964,27 +1711,10 @@
 
     function syncUI() {
       saveSettings();
-      const hoodie = state.viewMode === 'hoodie';
 
-      // Podgląd: Logo / Na bluzie
-      document.getElementById('btnModeLogo').classList.toggle('active', !hoodie);
-      document.getElementById('btnModeHoodie').classList.toggle('active', hoodie);
-      document.getElementById('stageTag').textContent = hoodie ? 'Podgląd na bluzie' : 'Podgląd';
-      document.getElementById('dragHint').style.display = hoodie ? 'block' : 'none';
-
-      // Krok 1: tło albo kolor bluzy
-      document.getElementById('titleTlo').textContent = hoodie ? 'Zmień kolor bluzy' : 'Zmień tło';
-      document.getElementById('tloHelp').innerHTML = hoodie
-        ? 'Kolor bluzy na podglądzie. Nadruk możesz przesunąć palcem na podglądzie.'
-        : 'Kolor za logo. <b>Bez tła</b> (szachownica) jest najlepsze do nadruku na materiale.';
-      document.getElementById('bgChoices').style.display = hoodie ? 'none' : 'flex';
-      document.getElementById('hoodieChoices').style.display = hoodie ? 'flex' : 'none';
-      document.getElementById('hoodieActions').style.display = hoodie ? 'flex' : 'none';
+      // Krok 1: tło
       markChoice('bgChoices', state.canvasBg);
-      markChoice('hoodieChoices', state.hoodieColor);
-      document.getElementById('subTlo').textContent = hoodie
-        ? 'teraz: bluza ' + nameOf(HOODIE_CHOICES, state.hoodieColor, 'własna')
-        : 'teraz: ' + nameOf(BG_CHOICES, state.canvasBg, 'własne');
+      document.getElementById('subTlo').textContent = 'teraz: ' + nameOf(BG_CHOICES, state.canvasBg, 'własne');
 
       // Krok 2: kolor logo
       if (state.keepOriginalColor) {
@@ -1999,14 +1729,16 @@
         ? 'kolory oryginalne'
         : nameOf(LOGO_CHOICES, state.logoColor, 'własny'));
 
-      // Krok 3: napis
+      // Krok 3: podpis
       const subIn = document.getElementById('inSubText');
       if (subIn.value !== state.subText) subIn.value = state.subText;
-      document.getElementById('btnSubVisible').textContent = state.subVisible ? 'Ukryj napis' : 'Pokaż napis';
+      document.getElementById('btnSubVisible').textContent = state.subVisible ? 'Ukryj podpis' : 'Pokaż podpis';
       document.getElementById('btnSubVisible').classList.toggle('on', !state.subVisible);
+      // Polskie cudzysłowy dolny i górny, zapisane numerami znaków (bezpieczne dla składni skryptu)
+      const QL = String.fromCharCode(0x201E), QR = String.fromCharCode(0x201D);
       document.getElementById('subTekst').textContent = !state.subVisible
-        ? 'napis ukryty'
-        : (state.subText.trim() ? '„' + state.subText.trim().toUpperCase() + '”' : 'pusty — wpisz coś');
+        ? 'podpis ukryty'
+        : (state.subText.trim() ? QL + state.subText.trim().toUpperCase() + QR : 'pusty — wpisz coś');
       document.getElementById('inSubSize').value = state.subSize;
       document.getElementById('valSubSize').textContent = state.subSize;
       document.getElementById('inSubGap').value = state.subGap;
@@ -2014,31 +1746,19 @@
       document.getElementById('inSubTrack').value = state.subTrack;
       document.getElementById('valSubTrack').textContent = state.subTrack.toFixed(2);
       document.querySelectorAll('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === state.subFont));
-      markChoice('subChoices', state.syncSubColor ? 'sync' : state.subColor);
-      const subColorIn = document.getElementById('inSubColor');
-      if (subColorIn) subColorIn.value = state.syncSubColor ? state.logoColor : state.subColor;
 
       // Krok 4: co dokładnie zostanie pobrane
-      document.getElementById('exportNote').innerHTML = hoodie
-        ? 'Pobierasz <b>sam nadruk</b> — bez bluzy i bez tła, gotowy do naniesienia na materiał.'
-        : (state.canvasBg === 'transparent'
-            ? 'Plik będzie <b>bez tła</b> — najlepszy do nadruku.'
-            : 'Plik będzie z tłem jak na podglądzie. Do nadruku na materiale wybierz w kroku 1 <b>Bez tła</b>.');
+      document.getElementById('exportNote').innerHTML = state.canvasBg === 'transparent'
+        ? 'Plik będzie <b>bez tła</b> — najlepszy do nadruku.'
+        : 'Plik będzie z tłem jak na podglądzie. Do nadruku na materiale wybierz w kroku 1 <b>Bez tła</b>.';
     }
 
     /* =======================================================================
-       9. HASŁA DO LOSOWANIA (localStorage)
+       9. HASŁA DO LOSOWANIA — zawsze z pliku w repozytorium (bez edycji w aplikacji)
        ======================================================================= */
-    const PHRASES_KEY = 'logo_studio_phrases_v2';
-
     async function loadPhrases() {
-      try {
-        const raw = localStorage.getItem(PHRASES_KEY);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length > 0) { phrasePool = arr; return; }
-        }
-      } catch (_) {}
+      // Starsza wersja trzymała własną listę w przeglądarce — teraz źródłem jest tylko plik
+      try { localStorage.removeItem('logo_studio_phrases_v2'); } catch (_) {}
       phrasePool = [...DEFAULT_PHRASES];
       try {
         const res = await fetch(PHRASES_FILE, { cache: 'no-cache' });
@@ -2049,68 +1769,15 @@
       } catch (_) {}
     }
 
-    function savePhrases() {
-      try { localStorage.setItem(PHRASES_KEY, JSON.stringify(phrasePool)); } catch (_) {}
-    }
-
     function usePhrase(p) {
       state.subVisible = true;
       state.subText = p;
       syncUI();
       renderStage();
-      renderPhrases();
-    }
-
-    function renderPhrases() {
-      const box = document.getElementById('phrasesList');
-      box.innerHTML = '';
-      phrasePool.forEach((p, idx) => {
-        const chip = document.createElement('div');
-        const active = p.toUpperCase() === state.subText.trim().toUpperCase();
-        chip.className = 'phrase-chip' + (active ? ' active' : '');
-
-        const btnText = document.createElement('button');
-        btnText.className = 'chip-text';
-        btnText.textContent = p;
-        btnText.title = 'Użyj tego hasła';
-        btnText.onclick = () => usePhrase(p);
-
-        const btnDel = document.createElement('button');
-        btnDel.className = 'chip-del';
-        btnDel.textContent = '×';
-        btnDel.title = 'Usuń hasło z listy';
-        btnDel.setAttribute('aria-label', 'Usuń hasło: ' + p);
-        btnDel.onclick = () => {
-          phrasePool.splice(idx, 1);
-          savePhrases();
-          renderPhrases();
-        };
-
-        chip.appendChild(btnText);
-        chip.appendChild(btnDel);
-        box.appendChild(chip);
-      });
-    }
-
-    function addSinglePhrase(e) {
-      e.preventDefault();
-      const input = document.getElementById('inNewPhrase');
-      const val = input.value.trim().toUpperCase();
-      if (!val) return;
-      if (!phrasePool.some(x => x.toUpperCase() === val)) {
-        phrasePool.unshift(val);
-        savePhrases();
-      }
-      input.value = '';
-      usePhrase(val);
-      showToast('Dodano hasło');
     }
 
     function randomizeSubtitle() {
-      if (phrasePool.length === 0) {
-        showToast('Lista haseł jest pusta — dodaj hasła');
-        return;
-      }
+      if (phrasePool.length === 0) return;
       let next = phrasePool[0];
       if (phrasePool.length > 1) {
         const curr = state.subText.trim().toUpperCase();
@@ -2119,65 +1786,6 @@
         next = list[Math.floor(Math.random() * list.length)];
       }
       usePhrase(next);
-    }
-
-    function openBulkModal() {
-      document.getElementById('bulkTextarea').value = '';
-      document.getElementById('bulkModal').classList.add('open');
-    }
-    function closeBulkModal() {
-      document.getElementById('bulkModal').classList.remove('open');
-    }
-    function applyBulkPhrases() {
-      const lines = document.getElementById('bulkTextarea').value
-        .split('\n')
-        .map(l => l.trim().toUpperCase())
-        .filter(Boolean);
-      let added = 0;
-      lines.reverse().forEach(l => {
-        if (!phrasePool.some(x => x.toUpperCase() === l)) {
-          phrasePool.unshift(l);
-          added++;
-        }
-      });
-      savePhrases();
-      renderPhrases();
-      closeBulkModal();
-      showToast(added > 0 ? `Dodano ${added} haseł` : 'Brak nowych haseł');
-    }
-
-    /* =======================================================================
-       10. PRZESUWANIE NADRUKU NA BLUZIE (PALCEM LUB MYSZĄ)
-       ======================================================================= */
-    function setupInteractions() {
-      const wrapper = document.getElementById('canvasWrapper');
-      let dragging = false;
-      let startX = 0, startY = 0, initX = 0, initY = 0;
-
-      wrapper.addEventListener('pointerdown', (e) => {
-        if (state.viewMode !== 'hoodie') return;
-        dragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        initX = state.hoodieOffsetX;
-        initY = state.hoodieOffsetY;
-        wrapper.setPointerCapture(e.pointerId);
-      });
-      wrapper.addEventListener('pointermove', (e) => {
-        if (!dragging || state.viewMode !== 'hoodie') return;
-        const rect = wrapper.getBoundingClientRect();
-        state.hoodieOffsetX = Math.max(-0.22, Math.min(0.22, initX + (e.clientX - startX) / rect.width));
-        state.hoodieOffsetY = Math.max(-0.25, Math.min(0.25, initY + (e.clientY - startY) / rect.height));
-        scheduleRender();
-      });
-      const stopDrag = (e) => {
-        if (!dragging) return;
-        dragging = false;
-        saveSettings();
-        try { wrapper.releasePointerCapture(e.pointerId); } catch (_) {}
-      };
-      wrapper.addEventListener('pointerup', stopDrag);
-      wrapper.addEventListener('pointercancel', stopDrag);
     }
 
     let toastTimer = null;
@@ -2190,7 +1798,7 @@
     }
 
     /* =======================================================================
-       11. START APLIKACJI
+       10. START APLIKACJI
        ======================================================================= */
     window.addEventListener('resize', scheduleRender);
 
@@ -2199,22 +1807,20 @@
       try { indexedDB.deleteDatabase('LogoStudioDB'); } catch (_) {}
 
       loadSettings();
-      if (!['logo', 'hoodie'].includes(state.viewMode)) state.viewMode = 'logo';
       if (!['', ...SECTIONS].includes(state.openSection)) state.openSection = 'tlo';
 
       buildAllChoices();
-      await loadPhrases();
-      renderPhrases();
       syncSections();
-      setViewMode(state.viewMode);
-      setupInteractions();
+      syncUI();
+      renderStage();
+      loadPhrases();
 
       // Opisy przycisków dla czytników ekranu
       document.querySelectorAll('button[title]:not([aria-label])').forEach(b => {
         b.setAttribute('aria-label', b.title);
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { closeBulkModal(); closeStart(); }
+        if (e.key === 'Escape') closeStart();
       });
 
       await initSourceImage();
