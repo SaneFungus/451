@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Logo Studio — Edytor i Wizualizator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS I RESET MOBILE-FIRST (100dvh, ZERO PRZEWIJANIA)
+       ===================================================================== */
+    :root {
+      --bg-outer: #08090c;
+      --bg-app: #0f1115;
+      --bg-card: #161920;
+      --bg-elevated: #20242e;
+      --bg-input: #12141a;
+      --border: #2a2f3b;
+      --border-light: #383f4f;
+      --text-main: #f4f6fa;
+      --text-muted: #9aa2b2;
+      --accent: #ff5500;
+      --accent-hover: #ff6e26;
+      --accent-soft: rgba(255, 85, 0, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Główna powłoka aplikacji */
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Desktop: elegancki układ 2-kolumnowy na szerokich ekranach */
+    @media (min-width: 900px) {
+      .app-shell {
+        max-width: 1120px;
+        height: min(880px, 94dvh);
+        max-height: 94dvh;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      }
+      .app-body {
+        flex-direction: row !important;
+      }
+      .stage-column {
+        flex: 1 1 58% !important;
+        max-height: none !important;
+        height: 100% !important;
+        padding: 16px !important;
+      }
+      .controls-column {
+        flex: 0 0 420px !important;
+        border-top: none !important;
+        border-left: 1px solid var(--border);
+        border-radius: 0 !important;
+      }
+    }
+
+    /* =====================================================================
+       2. GÓRNY PASEK (~48px)
+       ===================================================================== */
+    .top-bar {
+      height: 48px;
+      flex-shrink: 0;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #ff8800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 85, 0, 0.3);
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      display: none;
+    }
+    @media (min-width: 375px) {
+      .brand-title { display: block; }
+    }
+
+    .segmented {
+      display: flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--bg-elevated);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-top {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn-top:active { transform: scale(0.95); }
+
+    .btn-top.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(255, 85, 0, 0.3);
+    }
+    .btn-top.primary:hover { background: var(--accent-hover); }
+
+    /* =====================================================================
+       3. GŁÓWNY OBSZAR: WIZUALIZACJA + KONTROLKI
+       ===================================================================== */
+    .app-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Kolumna Wizualizacji (~45% wysokości na mobile) */
+    .stage-column {
+      flex: 0 0 47%;
+      min-height: 220px;
+      max-height: 50%;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 6px;
+      gap: 8px;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      background: #f4f5f7;
+      touch-action: none;
+    }
+
+    .canvas-wrapper.checkerboard {
+      background-color: #1c1f26;
+      background-image:
+        linear-gradient(45deg, #2a2f3a 25%, transparent 25%),
+        linear-gradient(-45deg, #2a2f3a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a2f3a 75%),
+        linear-gradient(-45deg, transparent 75%, #2a2f3a 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0px;
+    }
+
+    #stageCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Pasek szybkich akcji pod wizualizacją (~40px) */
+    .quick-bar {
+      height: 38px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .swatch-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 12px;
+    }
+
+    .dot-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .dot-btn:active { transform: scale(0.88); }
+    .dot-btn.active { border-color: var(--accent); transform: scale(1.12); }
+    .dot-btn.checker {
+      background-color: #242832;
+      background-image:
+        linear-gradient(45deg, #4b5263 25%, transparent 25%),
+        linear-gradient(-45deg, #4b5263 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #4b5263 75%),
+        linear-gradient(-45deg, transparent 75%, #4b5263 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    }
+
+    .quick-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-quick {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .btn-quick:active { transform: scale(0.95); }
+    .btn-quick.accent {
+      background: linear-gradient(135deg, var(--accent), #ff7700);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(255, 85, 0, 0.28);
+    }
+
+    /* =====================================================================
+       4. DOLNY PANEL STEROWANIA (KARTY W ZASIĘGU KCIUKA)
+       ===================================================================== */
+    .controls-column {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      overflow: hidden;
+    }
+
+    .tab-content-area {
+      flex: 1;
+      min-height: 0;
+      padding: 10px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      min-height: 0;
+    }
+    .tab-panel.active { display: flex; }
+
+    /* Zakładki nawigacyjne na samym dole (strefa kciuka) */
+    .bottom-tabs {
+      height: 54px;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-app);
+      border-top: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn svg { width: 16px; height: 16px; }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(255, 85, 0, 0.45);
+      color: #fff;
+    }
+    .tab-btn.active svg { color: var(--accent); }
+
+    /* =====================================================================
+       5. KOMPONENTY KONTROLEK (KARTY, SUWAKI, PIGUŁKI, INPUTY)
+       ===================================================================== */
+    .ctrl-card {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctrl-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .ctrl-val {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Suwak pod kciuk */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 22px;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Color picker */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch {
+      border: 2px solid var(--border-light);
+      border-radius: 50%;
+    }
+
+    /* Przyciski-pigułki */
+    .pill-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .pill-btn {
+      flex: 1;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      padding: 0 6px;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .pill-btn:active { transform: scale(0.96); }
+
+    .mini-btn {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .text-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--accent); }
+
+    /* Lista haseł w karcie Losuj (jedyny obszar z wewnętrznym przewijaniem) */
+    .phrases-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+      padding-right: 2px;
+    }
+    .phrases-list::-webkit-scrollbar { width: 4px; }
+    .phrases-list::-webkit-scrollbar-thumb {
+      background: var(--border-light);
+      border-radius: 999px;
+    }
+
+    .phrase-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .phrase-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .phrase-chip .chip-text {
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+    }
+    .phrase-chip .chip-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .phrase-chip .chip-del:hover { color: #ef4444; }
+
+    /* Modal wklejania wielu linii */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 9, 12, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      height: 120px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 8px 10px;
+      resize: none;
+      outline: none;
+    }
+    .modal-box textarea:focus { border-color: var(--accent); }
+
+    /* Drag & Drop overlay */
+    .drop-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 17, 21, 0.9);
+      border: 3px dashed var(--accent);
+      z-index: 70;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .drop-overlay.visible { display: flex; }
+
+    /* Toast powiadomień (zamiast alert()) */
+    .toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(22, 25, 32, 0.96);
+      border: 1px solid var(--border-light);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell" id="appShell">
+
+    <!-- 1. GÓRNY PASEK (~48px) -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge">451°</div>
+        <span class="brand-title">Logo Studio</span>
+        <div class="segmented" role="tablist">
+          <button id="btnModeLogo" class="active" onclick="setViewMode('logo')">Logo</button>
+          <button id="btnModeHoodie" onclick="setViewMode('hoodie')">Bluza</button>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-top" onclick="triggerFileUpload()" title="Wgraj plik PNG/JPG">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Wgraj</span>
+        </button>
+        <button class="btn-top primary" onclick="exportPNG()" title="Eksportuj PNG 2400px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ukryty input do wczytywania plików -->
+    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="handleFileSelect(event)" />
+
+    <!-- 2. GŁÓWNY OBSZAR -->
+    <main class="app-body">
+
+      <!-- STREFA WIZUALIZACJI (ZAWSZE W OBRĘBIE WZROKU) -->
+      <section class="stage-column">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="stageCanvas"></canvas>
+        </div>
+
+        <!-- Pasek szybkich akcji pod wizualizacją -->
+        <div class="quick-bar">
+          <!-- Kropki tła (tryb Logo) -->
+          <div class="swatch-strip" id="bgSwatches">
+            <button class="dot-btn active" data-bg="#f4f5f7" style="background:#f4f5f7" title="Białe" onclick="setCanvasBg('#f4f5f7')"></button>
+            <button class="dot-btn" data-bg="#0f1115" style="background:#0f1115" title="Czarne" onclick="setCanvasBg('#0f1115')"></button>
+            <button class="dot-btn" data-bg="#2a2e38" style="background:#2a2e38" title="Grafitowe" onclick="setCanvasBg('#2a2e38')"></button>
+            <button class="dot-btn" data-bg="#ff5500" style="background:#ff5500" title="Pomarańczowe" onclick="setCanvasBg('#ff5500')"></button>
+            <button class="dot-btn checker" data-bg="transparent" title="Przezroczyste" onclick="setCanvasBg('transparent')"></button>
+          </div>
+
+          <!-- Kropki koloru bluzy (tryb Bluza) -->
+          <div class="swatch-strip" id="hoodieSwatches" style="display:none">
+            <button class="dot-btn active" data-hoodie="#14161a" style="background:#14161a" title="Czarna" onclick="setHoodieColor('#14161a')"></button>
+            <button class="dot-btn" data-hoodie="#2e323c" style="background:#2e323c" title="Grafitowa" onclick="setHoodieColor('#2e323c')"></button>
+            <button class="dot-btn" data-hoodie="#f0f2f5" style="background:#f0f2f5" title="Biała" onclick="setHoodieColor('#f0f2f5')"></button>
+            <button class="dot-btn" data-hoodie="#838996" style="background:#838996" title="Melanż" onclick="setHoodieColor('#838996')"></button>
+            <button class="dot-btn" data-hoodie="#ea580c" style="background:#ea580c" title="Pomarańczowa" onclick="setHoodieColor('#ea580c')"></button>
+          </div>
+
+          <!-- Negatyw + Losuj -->
+          <div class="quick-btns">
+            <button class="btn-quick" onclick="invertContrast()" title="Odwróć kontrast">⇄ Negatyw</button>
+            <button class="btn-quick accent" onclick="randomizeSubtitle()" title="Losuj podpis">🎲 Losuj</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOLNY PANEL STEROWANIA (4 KARTY-ZAKŁADKI) -->
+      <section class="controls-column">
+        <div class="tab-content-area">
+
+          <!-- KARTA 1: ZNAK -->
+          <div class="tab-panel active" id="panel-znak">
+            <!-- Wielkość -->
+            <div class="ctrl-card">
+              <div class="ctrl-label">
+                <span>Wielkość znaku</span>
+                <span class="ctrl-val" id="valLogoScale">100%</span>
+              </div>
+              <input type="range" id="inLogoScale" min="35" max="150" value="100" oninput="setParam('logoScale', Number(this.value))" />
+            </div>
+
+            <!-- Kolor znaku -->
+            <div class="ctrl-card">
+              <div class="ctrl-row">
+                <span style="font-size:11px;font-weight:600;color:var(--text-muted)">Kolor</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <button class="mini-btn" id="btnKeepOrigColor" onclick="toggleOriginalColor()">Oryginał</button>
+                  <button class="dot-btn" style="background:#0f1115" onclick="setLogoColor('#0f1115')"></button>
+                  <button class="dot-btn" style="background:#ffffff" onclick="setLogoColor('#ffffff')"></button>
+                  <button class="dot-btn" style="background:#ff5500" onclick="setLogoColor('#ff5500')"></button>
+                  <button class="dot-btn" style="background:#ef4444" onclick="setLogoColor('#ef4444')"></button>
+                  <button class="dot-btn" style="background:#facc15" onclick="setLogoColor('#facc15')"></button>
+                  <input type="color" id="inLogoColor" value="#0f1115" oninput="setLogoColor(this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Suwak Degradacji + 4 tryby rastrowe -->
+            <div class="ctrl-card">
+              <div class="ctrl-label">
+                <span>Degradacja rastra</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="ctrl-val" id="valDegradation" style="color:var(--accent)">0%</span>
+                  <button class="mini-btn" onclick="rerollSeed()" title="Nowe ziarno efektu">🎲 Seed</button>
+                </div>
+              </div>
+              <input type="range" id="inDegradation" min="0" max="100" value="0" oninput="setParam('degradation', Number(this.value))" />
+              <div class="pill-row">
+                <button class="pill-btn active" data-deg="burn" onclick="setDegMode('burn')">Wypalenie</button>
+                <button class="pill-btn" data-deg="pixel" onclick="setDegMode('pixel')">Piksele</button>
+                <button class="pill-btn" data-deg="halftone" onclick="setDegMode('halftone')">Sitodruk</button>
+                <button class="pill-btn" data-deg="glitch" onclick="setDegMode('glitch')">Glitch</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KARTA 2: PODPIS -->
+          <div class="tab-panel" id="panel-podpis">
+            <!-- Pole tekstowe -->
+            <div class="ctrl-card" style="gap:5px">
+              <div class="ctrl-row">
+                <span style="font-size:11px;font-weight:600;color:var(--text-muted)">Tekst podpisu</span>
+                <div style="display:flex;gap:5px">
+                  <button class="mini-btn" onclick="insertDot()">Wstaw •</button>
+                  <button class="mini-btn active" id="btnSubVisible" onclick="toggleSubVisible()">Widoczny</button>
+                </div>
+              </div>
+              <input type="text" class="text-input" id="inSubText" value="HEAT RESISTANT • THERMO ACTIVE" placeholder="Wpisz własny podpis..." oninput="setParam('subText', this.value)" />
+            </div>
+
+            <!-- Wielkość + Odstęp + Tracking -->
+            <div class="ctrl-grid-2">
+              <div class="ctrl-card">
+                <div class="ctrl-label"><span>Wielkość</span><span class="ctrl-val" id="valSubSize">22</span></div>
+                <input type="range" id="inSubSize" min="10" max="48" value="22" oninput="setParam('subSize', Number(this.value))" />
+              </div>
+              <div class="ctrl-card">
+                <div class="ctrl-label"><span>Odstęp</span><span class="ctrl-val" id="valSubGap">28</span></div>
+                <input type="range" id="inSubGap" min="4" max="80" value="28" oninput="setParam('subGap', Number(this.value))" />
+              </div>
+            </div>
+
+            <!-- Tracking + Kolor + Czcionka -->
+            <div class="ctrl-card" style="gap:6px">
+              <div class="ctrl-label">
+                <span>Rozstrzelenie liter (tracking)</span>
+                <span class="ctrl-val" id="valSubTrack">0.24</span>
+              </div>
+              <input type="range" id="inSubTrack" min="0" max="0.6" step="0.02" value="0.24" oninput="setParam('subTrack', Number(this.value))" />
+
+              <div class="ctrl-row">
+                <button class="mini-btn active" id="btnSyncSubColor" onclick="toggleSyncSubColor()">Jak znak</button>
+                <div style="display:flex;align-items:center;gap:5px">
+                  <button class="dot-btn" style="background:#0f1115" onclick="setSubColor('#0f1115')"></button>
+                  <button class="dot-btn" style="background:#ffffff" onclick="setSubColor('#ffffff')"></button>
+                  <button class="dot-btn" style="background:#ff5500" onclick="setSubColor('#ff5500')"></button>
+                  <input type="color" id="inSubColor" value="#0f1115" oninput="setSubColor(this.value)" />
+                </div>
+              </div>
+
+              <div class="pill-row">
+                <button class="pill-btn active" data-font="Montserrat" onclick="setSubFont('Montserrat')">Montserrat</button>
+                <button class="pill-btn" data-font="Space Grotesk" onclick="setSubFont('Space Grotesk')">Space G.</button>
+                <button class="pill-btn" data-font="Inter" onclick="setSubFont('Inter')">Inter</button>
+                <button class="pill-btn" data-font="Chakra Petch" onclick="setSubFont('Chakra Petch')">Chakra</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KARTA 3: LOSUJ -->
+          <div class="tab-panel" id="panel-losuj">
+            <form onsubmit="addSinglePhrase(event)" style="display:flex;gap:6px;flex-shrink:0">
+              <input type="text" class="text-input" id="inNewPhrase" placeholder="Dodaj nowe hasło do puli..." style="flex:1" />
+              <button type="submit" class="btn-top primary" style="height:34px;padding:0 12px">+</button>
+              <button type="button" class="btn-top" style="height:34px;padding:0 9px" onclick="openBulkModal()" title="Wklej wiele linii">Lista</button>
+            </form>
+
+            <!-- Jedyny obszar z wewnętrznym przewijaniem -->
+            <div class="phrases-list" id="phrasesList"></div>
+          </div>
+
+          <!-- KARTA 4: PLIK (OBRÓBKA PNG/JPG) -->
+          <div class="tab-panel" id="panel-plik">
+            <!-- Wgrywanie i źródło -->
+            <div class="ctrl-card" style="gap:6px">
+              <div class="ctrl-row">
+                <span style="font-size:11px;font-weight:600;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="sourceStatusText">Źródło: domyślny 451°F</span>
+                <div style="display:flex;gap:5px;flex-shrink:0">
+                  <button class="mini-btn" onclick="triggerFileUpload()">Wgraj PNG/JPG</button>
+                  <button class="mini-btn" onclick="resetToRepoLogo()">Użyj ./logo.png</button>
+                </div>
+              </div>
+              <div class="pill-row">
+                <button class="pill-btn active" data-bgmode="remove-white" onclick="setBgCutMode('remove-white')">Usuń białe</button>
+                <button class="pill-btn" data-bgmode="remove-black" onclick="setBgCutMode('remove-black')">Usuń czarne</button>
+                <button class="pill-btn" data-bgmode="keep-alpha" onclick="setBgCutMode('keep-alpha')">Zachowaj alfę</button>
+              </div>
+            </div>
+
+            <!-- Suwaki: Przytnij dół + Próg wycinania -->
+            <div class="ctrl-grid-2">
+              <div class="ctrl-card">
+                <div class="ctrl-label"><span>Przytnij dół</span><span class="ctrl-val" id="valCropBottom">0%</span></div>
+                <input type="range" id="inCropBottom" min="0" max="45" value="0" oninput="setImageProcessParam('cropBottom', Number(this.value))" />
+              </div>
+              <div class="ctrl-card">
+                <div class="ctrl-label"><span>Próg tła</span><span class="ctrl-val" id="valThreshold">220</span></div>
+                <input type="range" id="inThreshold" min="80" max="250" value="220" oninput="setImageProcessParam('threshold', Number(this.value))" />
+              </div>
+            </div>
+
+            <!-- Akcja pomocnicza w trybie Bluzy -->
+            <div class="ctrl-card">
+              <div class="ctrl-row">
+                <span style="font-size:11px;color:var(--text-muted)">Pozycja nadruku na bluzie</span>
+                <button class="mini-btn" onclick="centerHoodiePrint()">⌖ Wyśrodkuj nadruk</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 4 ZAKŁADKI NA SAMYM DOLE (STREFA KCIUKA) -->
+        <nav class="bottom-tabs">
+          <button class="tab-btn active" id="tab-znak" onclick="switchTab('znak')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Znak</span>
+          </button>
+          <button class="tab-btn" id="tab-podpis" onclick="switchTab('podpis')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            <span>Podpis</span>
+          </button>
+          <button class="tab-btn" id="tab-losuj" onclick="switchTab('losuj')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
+            <span>Losuj</span>
+          </button>
+          <button class="tab-btn" id="tab-plik" onclick="switchTab('plik')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Plik</span>
+          </button>
+        </nav>
+      </section>
+    </main>
+
+    <!-- MODAL WKLEJANIA WIELU LINII -->
+    <div class="modal-backdrop" id="bulkModal" onclick="if(event.target===this) closeBulkModal()">
+      <div class="modal-box">
+        <div class="ctrl-row">
+          <strong style="font-size:13px">Wklej listę haseł (po jednym w linii)</strong>
+          <button class="mini-btn" onclick="closeBulkModal()">✕</button>
+        </div>
+        <textarea id="bulkTextarea" placeholder="HEAT RESISTANT • THERMO ACTIVE&#10;NO BOOKS • PURE HEAT&#10;IGNITION POINT • 233°C"></textarea>
+        <div class="ctrl-row" style="justify-content:flex-end">
+          <button class="btn-top" onclick="closeBulkModal()">Anuluj</button>
+          <button class="btn-top primary" onclick="applyBulkPhrases()">Dodaj do puli</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAG & DROP OVERLAY -->
+    <div class="drop-overlay" id="dropOverlay">
+      <div style="font-size:32px">🖼️</div>
+      <div style="font-size:15px;font-weight:700">Upuść plik PNG / JPG tutaj</div>
+      <div style="font-size:12px;color:var(--text-muted)">Tło zostanie automatycznie wycięte</div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">Gotowe</div>
+
+  </div>
+
+  <script>
+    /* =======================================================================
+       1. STAN APLIKACJI I KONFIGURACJA
+       ======================================================================= */
+    const DEFAULT_PHRASES = [
+      "HEAT RESISTANT • THERMO ACTIVE",
+      "NO BOOKS • PURE HEAT",
+      "IGNITION POINT • 233°C",
+      "THERMAL EDITION",
+      "PAPER BURNS AT 451°F",
+      "ZERO ASH • PURE SIGNAL"
+    ];
+
+    const state = {
+      viewMode: 'logo',            // 'logo' | 'hoodie'
+      activeTab: 'znak',           // 'znak' | 'podpis' | 'losuj' | 'plik'
+      sourceName: 'domyślny 451°F',
+      isFallback: true,
+
+      // Obróbka obrazu wejściowego
+      bgCutMode: 'remove-white',   // 'remove-white' | 'remove-black' | 'keep-alpha'
+      cropBottom: 0,               // 0..45 (%)
+      threshold: 220,              // 80..250
+
+      // Znak (Logo)
+      logoScale: 100,              // 35..150 (%)
+      logoColor: '#0f1115',
+      keepOriginalColor: false,
+      degradation: 0,              // 0..100 (%)
+      degMode: 'burn',             // 'burn' | 'pixel' | 'halftone' | 'glitch'
+      seed: 451,
+
+      // Podpis
+      subVisible: true,
+      subText: 'HEAT RESISTANT • THERMO ACTIVE',
+      subSize: 22,                 // 10..48
+      subGap: 28,                  // 4..80
+      subTrack: 0.24,              // 0..0.6 (em)
+      subFont: 'Montserrat',
+      syncSubColor: true,
+      subColor: '#0f1115',
+
+      // Tło i Bluza
+      canvasBg: '#f4f5f7',         // kolor lub 'transparent'
+      hoodieColor: '#14161a',
+      hoodieOffsetX: 0,            // przesunięcie względne (-0.25..0.25)
+      hoodieOffsetY: -0.04
+    };
+
+    let phrasePool = [...DEFAULT_PHRASES];
+
+    // Offscreen bufory obrazowe
+    let rawSourceCanvas = null;      // Oryginalny wgrany obrazek (niezmodyfikowany)
+    let trimmedMaskCanvas = null;    // Po wycięciu tła, przycięciu dołu i auto-trimie
+    let processedLogoCanvas = null;  // Po przefarbowaniu i nałożeniu degradacji
+
+    /* =======================================================================
+       2. INDEXEDDB — TRWAŁE PRZECHOWYWANIE WGRANEGO PLIKU LOGO
+       ======================================================================= */
+    const DB_NAME = 'LogoStudioDB';
+    const DB_STORE = 'assets';
+    const DB_KEY = 'user_logo_blob';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(DB_STORE)) {
+            req.result.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLogoToIDB(blob, filename) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put({ blob, filename }, DB_KEY);
+      } catch (_) {}
+    }
+
+    async function loadLogoFromIDB() {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(DB_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function clearLogoFromIDB() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(DB_KEY);
+      } catch (_) {}
+    }
+
+    /* =======================================================================
+       3. WCZYTYWANIE OBRAZU WSADOWEGO (IDB -> ./logo.png -> ./logo.jpg -> FALLBACK)
+       ======================================================================= */
+    function loadImageFromURL(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Nie udało się wczytać: ' + url));
+        img.src = url;
+      });
+    }
+
+    function setRawImage(img, name, isFallback = false) {
+      // Ograniczamy maks. wymiar roboczy do 2000px dla płynności 60fps na telefonach
+      const maxDim = 2000;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+
+      rawSourceCanvas = c;
+      state.sourceName = name;
+      state.isFallback = isFallback;
+      document.getElementById('sourceStatusText').textContent = `Źródło: ${name}`;
+
+      rebuildTrimmedMask();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    // Generuje wysokiej rozdzielczości zastępczy raster "451°F" w stylu 4F
+    function createFallbackRaster451() {
+      const c = document.createElement('canvas');
+      c.width = 1600;
+      c.height = 560;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.save();
+      ctx.translate(185, 80);
+      ctx.transform(1, 0, -0.18, 1, 0, 0); // pochylenie skewX(-10deg)
+      ctx.scale(1.85, 1.85);
+      ctx.fillStyle = '#0f1115';
+
+      const paths = [
+        'M 110 0 L 122 0 L 66 118 L 106 118 L 106 156 L 26 156 C 4 156 0 132 14 112 L 88 12 C 94 4 102 0 110 0 Z',
+        'M 134 0 L 160 0 C 172 0 178 6 178 18 L 178 200 L 130 200 L 130 14 C 130 6 131 0 134 0 Z',
+        'M 224 0 L 352 0 C 350 32 332 46 302 46 L 254 46 L 254 78 L 296 78 C 336 78 356 102 356 138 C 356 178 332 200 288 200 L 194 200 C 196 168 214 154 244 154 L 284 154 C 300 154 308 146 308 134 C 308 122 300 116 284 116 L 222 116 C 210 116 204 108 204 94 L 204 20 C 204 6 212 0 224 0 Z',
+        'M 398 0 L 434 0 C 448 0 456 8 456 22 L 456 200 L 406 200 L 406 46 L 372 46 L 398 0 Z',
+        'M 604 0 L 716 0 C 714 34 696 48 666 48 L 604 48 C 594 48 590 54 590 66 L 590 200 L 540 200 L 540 44 C 540 14 562 0 604 0 Z',
+        'M 606 76 L 692 76 C 690 108 672 122 642 122 L 606 122 Z'
+      ];
+      paths.forEach(d => ctx.fill(new Path2D(d)));
+
+      // Pierścień stopnia ° (evenodd)
+      const deg = new Path2D('M 508 4 A 30 30 0 1 0 508 64 A 30 30 0 1 0 508 4 Z M 508 19 A 15 15 0 1 0 508 49 A 15 15 0 1 0 508 19 Z');
+      ctx.fill(deg, 'evenodd');
+      ctx.restore();
+
+      rawSourceCanvas = c;
+      state.sourceName = 'domyślny 451°F (wgraj własny PNG/JPG)';
+      state.isFallback = true;
+      state.bgCutMode = 'keep-alpha';
+      syncUI();
+      rebuildTrimmedMask();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    async function initSourceImage() {
+      // 1. Sprawdź IndexedDB
+      const saved = await loadLogoFromIDB();
+      if (saved && saved.blob) {
+        try {
+          const url = URL.createObjectURL(saved.blob);
+          const img = await loadImageFromURL(url);
+          URL.revokeObjectURL(url);
+          autoDetectCutMode(img);
+          setRawImage(img, saved.filename || 'wgrany plik', false);
+          return;
+        } catch (_) {}
+      }
+
+      // 2. Sprawdź ./logo.png oraz ./logo.jpg w repozytorium (GitHub Pages)
+      for (const candidate of ['./logo.png', './logo.jpg']) {
+        try {
+          const img = await loadImageFromURL(candidate);
+          autoDetectCutMode(img);
+          setRawImage(img, candidate, false);
+          return;
+        } catch (_) {}
+      }
+
+      // 3. Zastępczy raster wysokiej rozdzielczości
+      createFallbackRaster451();
+    }
+
+    // Automatycznie wykrywa, czy obrazek ma już przezroczystość, czy białe tło
+    function autoDetectCutMode(img) {
+      const testC = document.createElement('canvas');
+      testC.width = 40;
+      testC.height = 40;
+      const ctx = testC.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, 40, 40);
+      const data = ctx.getImageData(0, 0, 40, 40).data;
+
+      // Sprawdzamy narożniki
+      const corners = [0, (39) * 4, (39 * 40) * 4, (39 * 40 + 39) * 4];
+      let transparentCorners = 0;
+      let brightCorners = 0;
+      corners.forEach(idx => {
+        if (data[idx + 3] < 200) transparentCorners++;
+        else if ((data[idx] + data[idx + 1] + data[idx + 2]) / 3 > 200) brightCorners++;
+      });
+
+      if (transparentCorners >= 2) {
+        state.bgCutMode = 'keep-alpha';
+      } else if (brightCorners >= 2) {
+        state.bgCutMode = 'remove-white';
+      } else {
+        state.bgCutMode = 'remove-black';
+      }
+      syncUI();
+    }
+
+    function triggerFileUpload() {
+      document.getElementById('fileInput').click();
+    }
+
+    async function processUploadedFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Wybierz plik PNG, JPG lub WebP');
+        return;
+      }
+      try {
+        const url = URL.createObjectURL(file);
+        const img = await loadImageFromURL(url);
+        URL.revokeObjectURL(url);
+        await saveLogoToIDB(file, file.name);
+        autoDetectCutMode(img);
+        setRawImage(img, file.name, false);
+        showToast('Wgrano i zapisano: ' + file.name);
+      } catch (e) {
+        showToast('Nie udało się wczytać pliku');
+      }
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) processUploadedFile(file);
+      e.target.value = '';
+    }
+
+    async function resetToRepoLogo() {
+      await clearLogoFromIDB();
+      state.cropBottom = 0;
+      for (const candidate of ['./logo.png', './logo.jpg']) {
+        try {
+          const img = await loadImageFromURL(candidate);
+          autoDetectCutMode(img);
+          setRawImage(img, candidate, false);
+          showToast('Wczytano ' + candidate);
+          return;
+        } catch (_) {}
+      }
+      createFallbackRaster451();
+      showToast('Brak ./logo.png — użyto domyślnego 451°F');
+    }
+
+    /* =======================================================================
+       4. OBRÓBKA NA OFFSCREEN CANVAS: WYCINANIE TŁA, PRZYCINANIE DOŁU, AUTO-TRIM
+       ======================================================================= */
+    function rebuildTrimmedMask() {
+      if (!rawSourceCanvas) return;
+
+      const srcW = rawSourceCanvas.width;
+      const srcH = rawSourceCanvas.height;
+      // Przycięcie dołu (np. odcięcie starego podpisu z JPG)
+      const cropH = Math.max(10, Math.round(srcH * (1 - state.cropBottom / 100)));
+
+      const work = document.createElement('canvas');
+      work.width = srcW;
+      work.height = cropH;
+      const ctx = work.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(rawSourceCanvas, 0, 0, srcW, cropH, 0, 0, srcW, cropH);
+
+      const imgData = ctx.getImageData(0, 0, srcW, cropH);
+      const d = imgData.data;
+
+      // Wycinanie tła z miękkim antyaliasingiem krawędzi
+      if (state.bgCutMode === 'remove-white') {
+        const thresh = state.threshold; // np. 220
+        const feather = 38;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (lum >= thresh) {
+            d[i + 3] = 0;
+          } else if (lum > thresh - feather) {
+            const factor = (thresh - lum) / feather;
+            d[i + 3] = Math.round(d[i + 3] * factor);
+          }
+        }
+      } else if (state.bgCutMode === 'remove-black') {
+        const thresh = 255 - state.threshold; // im wyższy próg, tym ciaśniej
+        const cut = Math.max(15, 255 - state.threshold + 20);
+        const feather = 38;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (lum <= cut) {
+            d[i + 3] = 0;
+          } else if (lum < cut + feather) {
+            const factor = (lum - cut) / feather;
+            d[i + 3] = Math.round(d[i + 3] * factor);
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      // Auto-trim (znalezienie bounding boxa nieprzezroczystych pikseli)
+      let minX = srcW, minY = cropH, maxX = 0, maxY = 0;
+      let found = false;
+      for (let y = 0; y < cropH; y++) {
+        for (let x = 0; x < srcW; x++) {
+          const a = d[(y * srcW + x) * 4 + 3];
+          if (a > 12) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            found = true;
+          }
+        }
+      }
+
+      if (!found) {
+        trimmedMaskCanvas = work;
+        return;
+      }
+
+      const pad = 4;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(srcW - 1, maxX + pad);
+      maxY = Math.min(cropH - 1, maxY + pad);
+
+      const trimW = Math.max(1, maxX - minX + 1);
+      const trimH = Math.max(1, maxY - minY + 1);
+
+      const trimmed = document.createElement('canvas');
+      trimmed.width = trimW;
+      trimmed.height = trimH;
+      trimmed.getContext('2d').drawImage(work, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+      trimmedMaskCanvas = trimmed;
+    }
+
+    /* =======================================================================
+       5. PRZEFARBOWYWANIE (source-in) I 4 TRYBY DEGRADACJI RASTROWEJ
+       ======================================================================= */
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function rebuildProcessedLogo() {
+      if (!trimmedMaskCanvas) return;
+
+      const w = trimmedMaskCanvas.width;
+      const h = trimmedMaskCanvas.height;
+
+      // Krok A: Przefarbowanie (source-in) lub zachowanie oryginału
+      const colored = document.createElement('canvas');
+      colored.width = w;
+      colored.height = h;
+      const cctx = colored.getContext('2d', { willReadFrequently: true });
+      cctx.drawImage(trimmedMaskCanvas, 0, 0);
+
+      if (!state.keepOriginalColor) {
+        cctx.globalCompositeOperation = 'source-in';
+        cctx.fillStyle = state.logoColor;
+        cctx.fillRect(0, 0, w, h);
+        cctx.globalCompositeOperation = 'source-over';
+      }
+
+      // Jeśli degradacja = 0%, zwracamy idealnie ostry oryginał
+      if (state.degradation <= 0) {
+        processedLogoCanvas = colored;
+        return;
+      }
+
+      const norm = state.degradation / 100; // 0..1
+      const rng = mulberry32(state.seed * 31 + state.degradation * 7);
+
+      // Krok B: 4 tryby degradacji rastrowej
+      if (state.degMode === 'pixel') {
+        // PIKSELE (mozaika)
+        const scale = Math.max(0.025, 1 - Math.pow(norm, 0.55) * 0.96);
+        const sw = Math.max(6, Math.round(w * scale));
+        const sh = Math.max(4, Math.round(h * scale));
+        const tiny = document.createElement('canvas');
+        tiny.width = sw;
+        tiny.height = sh;
+        const tctx = tiny.getContext('2d');
+        tctx.imageSmoothingEnabled = false;
+        tctx.drawImage(colored, 0, 0, sw, sh);
+
+        const out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const octx = out.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(tiny, 0, 0, w, h);
+        processedLogoCanvas = out;
+        return;
+      }
+
+      if (state.degMode === 'halftone') {
+        // SITODRUK (raster halftone z kropkami)
+        const cell = Math.max(5, Math.round(5 + norm * (Math.min(w, h) * 0.08)));
+        const cols = Math.ceil(w / cell);
+        const rows = Math.ceil(h / cell);
+
+        const sample = document.createElement('canvas');
+        sample.width = cols;
+        sample.height = rows;
+        const sctx = sample.getContext('2d', { willReadFrequently: true });
+        sctx.drawImage(colored, 0, 0, cols, rows);
+        const sdata = sctx.getImageData(0, 0, cols, rows).data;
+
+        const out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const octx = out.getContext('2d');
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = (r * cols + c) * 4;
+            const alpha = sdata[idx + 3] / 255;
+            if (alpha > 0.15) {
+              const radius = (cell * 0.48) * Math.sqrt(alpha) * (1 - norm * 0.22);
+              if (radius > 0.6) {
+                octx.fillStyle = state.keepOriginalColor
+                  ? `rgb(${sdata[idx]},${sdata[idx + 1]},${sdata[idx + 2]})`
+                  : state.logoColor;
+                octx.beginPath();
+                octx.arc(c * cell + cell / 2, r * cell + cell / 2, radius, 0, Math.PI * 2);
+                octx.fill();
+              }
+            }
+          }
+        }
+        processedLogoCanvas = out;
+        return;
+      }
+
+      if (state.degMode === 'glitch') {
+        // GLITCH (poziome przesunięcia pasm i ubytki)
+        const out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const octx = out.getContext('2d');
+
+        const slices = Math.max(8, Math.round(10 + norm * 34));
+        const sliceH = Math.ceil(h / slices);
+        const maxShift = w * 0.18 * norm;
+
+        for (let i = 0; i < slices; i++) {
+          const y = i * sliceH;
+          const sh = Math.min(sliceH, h - y);
+          // Losowe ubytki całych pasm przy wyższej degradacji
+          if (rng() < norm * 0.28) continue;
+          const shift = (rng() < 0.55) ? (rng() * 2 - 1) * maxShift : 0;
+          octx.drawImage(colored, 0, y, w, sh, shift, y, w, sh);
+        }
+        processedLogoCanvas = out;
+        return;
+      }
+
+      // WYPALENIE (domyślny — organiczna erozja / distressed print)
+      const out = document.createElement('canvas');
+      out.width = w;
+      out.height = h;
+      const octx = out.getContext('2d');
+      octx.drawImage(colored, 0, 0);
+
+      // Generujemy maskę erozji (destination-out) z nieregularnych plam i zadrapań
+      octx.globalCompositeOperation = 'destination-out';
+      const specks = Math.round(60 + norm * 750);
+      const maxR = Math.max(2, Math.min(w, h) * (0.012 + norm * 0.045));
+
+      for (let i = 0; i < specks; i++) {
+        const x = rng() * w;
+        const y = rng() * h;
+        const rx = (0.3 + rng() * 0.7) * maxR;
+        const ry = (0.2 + rng() * 0.8) * maxR;
+        const rot = rng() * Math.PI;
+        octx.fillStyle = `rgba(0,0,0,${(0.45 + rng() * 0.55).toFixed(2)})`;
+        octx.beginPath();
+        octx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+        octx.fill();
+      }
+      octx.globalCompositeOperation = 'source-over';
+      processedLogoCanvas = out;
+    }
+
+    /* =======================================================================
+       6. RENDEROWANIE SCENY (LOGO I BLUZA) + EKSPORT PNG 2400px
+       ======================================================================= */
+    // Rysowanie tekstu z dokładnym trackingiem (letter-spacing) na każdym urządzeniu
+    function drawTrackedText(ctx, text, centerX, y, fontSize, trackingEm, fontFamily, color) {
+      const upper = text.toUpperCase();
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.font = `600 ${fontSize}px "${fontFamily}", "Inter", sans-serif`;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      const spacing = fontSize * trackingEm;
+      const chars = Array.from(upper);
+      let totalW = 0;
+      const widths = chars.map(ch => {
+        const cw = ctx.measureText(ch).width;
+        totalW += cw;
+        return cw;
+      });
+      if (chars.length > 1) totalW += spacing * (chars.length - 1);
+
+      let curX = centerX - totalW / 2;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], curX, y);
+        curX += widths[i] + spacing;
+      }
+      ctx.restore();
+    }
+
+    // Rysowanie estetycznej, cieniowanej sylwetki bluzy z kapturem (100% w kadrze)
+    function drawHoodieVector(ctx, canvasW, canvasH) {
+      // Tło studyjne pod bluzę
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
+      bgGrad.addColorStop(0, '#dcdfe5');
+      bgGrad.addColorStop(1, '#bfc4ce');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Dopasowanie viewBoxu 800x840 z zachowaniem pełnego marginesu
+      const pad = Math.min(canvasW, canvasH) * 0.04;
+      const scale = Math.min((canvasW - pad * 2) / 800, (canvasH - pad * 2) / 840);
+      const ox = (canvasW - 800 * scale) / 2;
+      const oy = (canvasH - 840 * scale) / 2;
+
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(scale, scale);
+
+      // Cień pod bluzą
+      ctx.shadowColor = 'rgba(0,0,0,0.34)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 14;
+
+      const bodyParts = [
+        'M210,185 C155,205 115,260 92,355 L52,545 C48,565 55,582 72,588 L118,602 C134,606 146,595 152,575 L195,415 L212,340 Z',
+        'M590,185 C645,205 685,260 708,355 L748,545 C752,565 745,582 728,588 L682,602 C666,606 654,595 648,575 L605,415 L588,340 Z',
+        'M55,552 L145,580 L132,632 C128,644 116,648 104,645 L58,630 C46,626 42,614 45,602 Z',
+        'M745,552 L655,580 L668,632 C672,644 684,648 696,645 L742,630 C754,626 758,614 755,602 Z',
+        'M210,185 Q400,215 590,185 L608,350 L592,735 C592,755 578,768 558,768 L242,768 C222,768 208,755 208,735 L192,350 Z',
+        'M268,195 C255,115 310,42 400,42 C490,42 545,115 532,195 C495,232 305,232 268,195 Z'
+      ];
+
+      ctx.fillStyle = state.hoodieColor;
+      bodyParts.forEach(d => ctx.fill(new Path2D(d)));
+
+      // Ściągacz dolny
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = state.hoodieColor;
+      ctx.beginPath();
+      ctx.roundRect(212, 722, 376, 54, 12);
+      ctx.fill();
+
+      // Delikatne cieniowanie tkaniny
+      const clothGrad = ctx.createRadialGradient(400, 320, 40, 400, 420, 420);
+      clothGrad.addColorStop(0, 'rgba(255,255,255,0.12)');
+      clothGrad.addColorStop(0.65, 'rgba(0,0,0,0.05)');
+      clothGrad.addColorStop(1, 'rgba(0,0,0,0.28)');
+      ctx.fillStyle = clothGrad;
+      bodyParts.forEach(d => ctx.fill(new Path2D(d)));
+
+      // Wnętrze kaptura
+      const hoodGrad = ctx.createLinearGradient(0, 68, 0, 215);
+      hoodGrad.addColorStop(0, 'rgba(0,0,0,0.68)');
+      hoodGrad.addColorStop(1, 'rgba(0,0,0,0.32)');
+      ctx.fillStyle = hoodGrad;
+      ctx.fill(new Path2D('M302,188 C295,125 335,68 400,68 C465,68 505,125 498,188 C455,216 345,216 302,188 Z'));
+
+      // Kieszeń kangurka
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 2;
+      const pocket = new Path2D('M285,545 L515,545 L542,665 L525,722 L275,722 L258,665 Z');
+      ctx.fill(pocket);
+      ctx.stroke(pocket);
+
+      // Sznurki kaptura
+      ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.stroke(new Path2D('M362,208 Q354,275 360,322'));
+      ctx.stroke(new Path2D('M438,208 Q446,275 440,322'));
+
+      ctx.restore();
+
+      // Zwracamy obszar klatki piersiowej bluzy (dla pozycjonowania nadruku)
+      return {
+        chestX: ox + 400 * scale,
+        chestY: oy + 375 * scale,
+        chestW: 310 * scale,
+        scale
+      };
+    }
+
+    // Uniwersalna funkcja rysująca kompozycję na dowolnym Canvasie (ekran lub eksport 2400px)
+    function drawComposition(ctx, width, height, forExport = false) {
+      ctx.clearRect(0, 0, width, height);
+
+      if (state.viewMode === 'logo') {
+        // Tło w trybie Logo
+        if (state.canvasBg !== 'transparent') {
+          ctx.fillStyle = state.canvasBg;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        if (!processedLogoCanvas) return;
+
+        // Obliczenie proporcji znaku + podpisu
+        const scaleFactor = state.logoScale / 100;
+        const maxLogoW = width * 0.78 * scaleFactor;
+        const maxLogoH = height * 0.56 * scaleFactor;
+        const ratio = Math.min(maxLogoW / processedLogoCanvas.width, maxLogoH / processedLogoCanvas.height);
+        const drawW = processedLogoCanvas.width * ratio;
+        const drawH = processedLogoCanvas.height * ratio;
+
+        const refUnit = Math.min(width, height) / 400;
+        const subFontSize = state.subSize * refUnit;
+        const subGapPx = state.subGap * refUnit;
+        const hasSub = state.subVisible && state.subText.trim() !== '';
+
+        const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
+        const startY = (height - totalH) / 2;
+        const startX = (width - drawW) / 2;
+
+        ctx.drawImage(processedLogoCanvas, startX, startY, drawW, drawH);
+
+        if (hasSub) {
+          const subColor = state.syncSubColor ? state.logoColor : state.subColor;
+          drawTrackedText(ctx, state.subText, width / 2, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, subColor);
+        }
+
+        // Subtelna podpowiedź tylko na ekranie (nigdy przy eksporcie), gdy używany jest fallback
+        if (!forExport && state.isFallback) {
+          ctx.save();
+          ctx.fillStyle = state.canvasBg === '#0f1115' || state.canvasBg === '#2a2e38' ? 'rgba(255,255,255,0.35)' : 'rgba(15,17,21,0.35)';
+          ctx.font = `500 ${Math.max(10, Math.round(width * 0.025))}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('Podgląd domyślny — kliknij „Wgraj”, aby użyć własnego PNG/JPG', width / 2, height - 10);
+          ctx.restore();
+        }
+      } else {
+        // Tryb BLUZA
+        const chest = drawHoodieVector(ctx, width, height);
+        if (!processedLogoCanvas) return;
+
+        const scaleFactor = state.logoScale / 100;
+        const maxLogoW = chest.chestW * 0.85 * scaleFactor;
+        const maxLogoH = chest.chestW * 0.52 * scaleFactor;
+        const ratio = Math.min(maxLogoW / processedLogoCanvas.width, maxLogoH / processedLogoCanvas.height);
+        const drawW = processedLogoCanvas.width * ratio;
+        const drawH = processedLogoCanvas.height * ratio;
+
+        const centerX = chest.chestX + state.hoodieOffsetX * width;
+        const centerY = chest.chestY + state.hoodieOffsetY * height;
+
+        const refUnit = chest.scale * 0.42;
+        const subFontSize = Math.max(6, state.subSize * refUnit);
+        const subGapPx = state.subGap * refUnit;
+        const hasSub = state.subVisible && state.subText.trim() !== '';
+
+        const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
+        const startY = centerY - totalH / 2;
+        const startX = centerX - drawW / 2;
+
+        ctx.drawImage(processedLogoCanvas, startX, startY, drawW, drawH);
+
+        if (hasSub) {
+          const subColor = state.syncSubColor ? state.logoColor : state.subColor;
+          drawTrackedText(ctx, state.subText, centerX, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, subColor);
+        }
+      }
+    }
+
+    function renderStage() {
+      const wrapper = document.getElementById('canvasWrapper');
+      const canvas = document.getElementById('stageCanvas');
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Szachownica przezroczystości w CSS wrappera
+      if (state.viewMode === 'logo' && state.canvasBg === 'transparent') {
+        wrapper.classList.add('checkerboard');
+      } else {
+        wrapper.classList.remove('checkerboard');
+      }
+
+      drawComposition(ctx, rect.width, rect.height, false);
+    }
+
+    function exportPNG() {
+      try {
+        const exportW = 2400;
+        const exportH = state.viewMode === 'hoodie' ? 2400 : 1400;
+        const out = document.createElement('canvas');
+        out.width = exportW;
+        out.height = exportH;
+        const ctx = out.getContext('2d');
+
+        drawComposition(ctx, exportW, exportH, true);
+
+        out.toBlob((blob) => {
+          if (!blob) {
+            showToast('Błąd generowania PNG');
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = state.viewMode === 'hoodie' ? 'logo-studio-bluza-2400px.png' : 'logo-studio-2400px.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Pobrano PNG (2400 px)');
+        }, 'image/png');
+      } catch (e) {
+        showToast('Błąd eksportu PNG');
+      }
+    }
+
+    /* =======================================================================
+       7. STEROWANIE INTERFEJSEM I PARAMETRAMI
+       ======================================================================= */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['znak', 'podpis', 'losuj', 'plik'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      document.getElementById('btnModeLogo').classList.toggle('active', mode === 'logo');
+      document.getElementById('btnModeHoodie').classList.toggle('active', mode === 'hoodie');
+      document.getElementById('bgSwatches').style.display = mode === 'logo' ? 'flex' : 'none';
+      document.getElementById('hoodieSwatches').style.display = mode === 'hoodie' ? 'flex' : 'none';
+
+      // Automatyczny kontrast po przejściu na ciemną bluzę
+      if (mode === 'hoodie' && !state.keepOriginalColor && state.hoodieColor === '#14161a' && state.logoColor === '#0f1115') {
+        state.logoColor = '#ffffff';
+        if (state.syncSubColor) state.subColor = '#ffffff';
+        rebuildProcessedLogo();
+      }
+      syncUI();
+      renderStage();
+    }
+
+    function setParam(key, val) {
+      state[key] = val;
+      if (key === 'degradation') rebuildProcessedLogo();
+      syncUI();
+      renderStage();
+    }
+
+    function setImageProcessParam(key, val) {
+      state[key] = val;
+      syncUI();
+      rebuildTrimmedMask();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    function setBgCutMode(mode) {
+      state.bgCutMode = mode;
+      syncUI();
+      rebuildTrimmedMask();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    function setLogoColor(color) {
+      state.keepOriginalColor = false;
+      state.logoColor = color;
+      if (state.syncSubColor) state.subColor = color;
+      syncUI();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    function toggleOriginalColor() {
+      state.keepOriginalColor = !state.keepOriginalColor;
+      syncUI();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    function setDegMode(mode) {
+      state.degMode = mode;
+      if (state.degradation === 0) state.degradation = 40;
+      syncUI();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    function rerollSeed() {
+      state.seed = Math.floor(Math.random() * 99999) + 1;
+      if (state.degradation === 0) state.degradation = 45;
+      syncUI();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    function setSubColor(color) {
+      state.syncSubColor = false;
+      state.subColor = color;
+      syncUI();
+      renderStage();
+    }
+
+    function toggleSyncSubColor() {
+      state.syncSubColor = !state.syncSubColor;
+      if (state.syncSubColor) state.subColor = state.logoColor;
+      syncUI();
+      renderStage();
+    }
+
+    function toggleSubVisible() {
+      state.subVisible = !state.subVisible;
+      syncUI();
+      renderStage();
+    }
+
+    function setSubFont(font) {
+      state.subFont = font;
+      syncUI();
+      renderStage();
+    }
+
+    function insertDot() {
+      const val = state.subText.trim();
+      state.subText = val ? `${val} • ` : '• ';
+      syncUI();
+      renderStage();
+      document.getElementById('inSubText').focus();
+    }
+
+    function setCanvasBg(bg) {
+      state.canvasBg = bg;
+      syncUI();
+      renderStage();
+    }
+
+    function setHoodieColor(color) {
+      state.hoodieColor = color;
+      if (!state.keepOriginalColor) {
+        if (color === '#f0f2f5' && state.logoColor === '#ffffff') {
+          state.logoColor = '#0f1115';
+          if (state.syncSubColor) state.subColor = '#0f1115';
+          rebuildProcessedLogo();
+        } else if (color === '#14161a' && state.logoColor === '#0f1115') {
+          state.logoColor = '#ffffff';
+          if (state.syncSubColor) state.subColor = '#ffffff';
+          rebuildProcessedLogo();
+        }
+      }
+      syncUI();
+      renderStage();
+    }
+
+    function invertContrast() {
+      state.keepOriginalColor = false;
+      if (state.viewMode === 'logo') {
+        const isDark = state.canvasBg === '#0f1115' || state.canvasBg === '#2a2e38';
+        state.canvasBg = isDark ? '#f4f5f7' : '#0f1115';
+        state.logoColor = isDark ? '#0f1115' : '#ffffff';
+      } else {
+        const isDark = state.hoodieColor === '#14161a' || state.hoodieColor === '#2e323c';
+        state.hoodieColor = isDark ? '#f0f2f5' : '#14161a';
+        state.logoColor = isDark ? '#0f1115' : '#ffffff';
+      }
+      if (state.syncSubColor) state.subColor = state.logoColor;
+      syncUI();
+      rebuildProcessedLogo();
+      renderStage();
+    }
+
+    function centerHoodiePrint() {
+      state.hoodieOffsetX = 0;
+      state.hoodieOffsetY = -0.04;
+      renderStage();
+      showToast('Wyśrodkowano nadruk');
+    }
+
+    function syncUI() {
+      // Znak
+      document.getElementById('inLogoScale').value = state.logoScale;
+      document.getElementById('valLogoScale').textContent = state.logoScale + '%';
+      document.getElementById('inLogoColor').value = state.logoColor;
+      document.getElementById('btnKeepOrigColor').classList.toggle('active', state.keepOriginalColor);
+      document.getElementById('inDegradation').value = state.degradation;
+      document.getElementById('valDegradation').textContent = state.degradation + '%';
+      document.querySelectorAll('[data-deg]').forEach(b => b.classList.toggle('active', b.dataset.deg === state.degMode));
+
+      // Podpis
+      const subIn = document.getElementById('inSubText');
+      if (subIn.value !== state.subText) subIn.value = state.subText;
+      document.getElementById('btnSubVisible').classList.toggle('active', state.subVisible);
+      document.getElementById('btnSubVisible').textContent = state.subVisible ? 'Widoczny' : 'Ukryty';
+      document.getElementById('inSubSize').value = state.subSize;
+      document.getElementById('valSubSize').textContent = state.subSize;
+      document.getElementById('inSubGap').value = state.subGap;
+      document.getElementById('valSubGap').textContent = state.subGap;
+      document.getElementById('inSubTrack').value = state.subTrack;
+      document.getElementById('valSubTrack').textContent = state.subTrack.toFixed(2);
+      document.getElementById('btnSyncSubColor').classList.toggle('active', state.syncSubColor);
+      document.getElementById('inSubColor').value = state.syncSubColor ? state.logoColor : state.subColor;
+      document.querySelectorAll('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === state.subFont));
+
+      // Plik
+      document.getElementById('inCropBottom').value = state.cropBottom;
+      document.getElementById('valCropBottom').textContent = state.cropBottom + '%';
+      document.getElementById('inThreshold').value = state.threshold;
+      document.getElementById('valThreshold').textContent = state.threshold;
+      document.querySelectorAll('[data-bgmode]').forEach(b => b.classList.toggle('active', b.dataset.bgmode === state.bgCutMode));
+
+      // Kropki tła / bluzy
+      document.querySelectorAll('[data-bg]').forEach(b => b.classList.toggle('active', b.dataset.bg === state.canvasBg));
+      document.querySelectorAll('[data-hoodie]').forEach(b => b.classList.toggle('active', b.dataset.hoodie === state.hoodieColor));
+    }
+
+    /* =======================================================================
+       8. PULA PODPISÓW I LOSOWANIE (localStorage)
+       ======================================================================= */
+    function loadPhrases() {
+      try {
+        const raw = localStorage.getItem('logo_studio_phrases_v1');
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length > 0) phrasePool = arr;
+        }
+      } catch (_) {}
+    }
+
+    function savePhrases() {
+      try {
+        localStorage.setItem('logo_studio_phrases_v1', JSON.stringify(phrasePool));
+      } catch (_) {}
+    }
+
+    function renderPhrases() {
+      const box = document.getElementById('phrasesList');
+      box.innerHTML = '';
+      phrasePool.forEach((p, idx) => {
+        const chip = document.createElement('div');
+        const active = p.toUpperCase() === state.subText.trim().toUpperCase();
+        chip.className = 'phrase-chip' + (active ? ' active' : '');
+
+        const btnText = document.createElement('button');
+        btnText.className = 'chip-text';
+        btnText.textContent = p;
+        btnText.onclick = () => {
+          state.subVisible = true;
+          state.subText = p;
+          syncUI();
+          renderStage();
+          renderPhrases();
+        };
+
+        const btnDel = document.createElement('button');
+        btnDel.className = 'chip-del';
+        btnDel.textContent = '×';
+        btnDel.title = 'Usuń';
+        btnDel.onclick = () => {
+          phrasePool.splice(idx, 1);
+          savePhrases();
+          renderPhrases();
+        };
+
+        chip.appendChild(btnText);
+        chip.appendChild(btnDel);
+        box.appendChild(chip);
+      });
+    }
+
+    function addSinglePhrase(e) {
+      e.preventDefault();
+      const input = document.getElementById('inNewPhrase');
+      const val = input.value.trim().toUpperCase();
+      if (!val) return;
+      if (!phrasePool.some(x => x.toUpperCase() === val)) {
+        phrasePool.unshift(val);
+        savePhrases();
+      }
+      input.value = '';
+      state.subVisible = true;
+      state.subText = val;
+      syncUI();
+      renderStage();
+      renderPhrases();
+      showToast('Dodano hasło');
+    }
+
+    function randomizeSubtitle() {
+      if (phrasePool.length === 0) {
+        showToast('Dodaj najpierw hasła w zakładce Losuj');
+        return;
+      }
+      let next = phrasePool[0];
+      if (phrasePool.length > 1) {
+        const curr = state.subText.trim().toUpperCase();
+        const others = phrasePool.filter(x => x.trim().toUpperCase() !== curr);
+        const list = others.length ? others : phrasePool;
+        next = list[Math.floor(Math.random() * list.length)];
+      }
+      state.subVisible = true;
+      state.subText = next;
+      syncUI();
+      renderStage();
+      renderPhrases();
+    }
+
+    function openBulkModal() {
+      document.getElementById('bulkTextarea').value = '';
+      document.getElementById('bulkModal').classList.add('open');
+    }
+
+    function closeBulkModal() {
+      document.getElementById('bulkModal').classList.remove('open');
+    }
+
+    function applyBulkPhrases() {
+      const lines = document.getElementById('bulkTextarea').value
+        .split('\n')
+        .map(l => l.trim().toUpperCase())
+        .filter(Boolean);
+      let added = 0;
+      lines.reverse().forEach(l => {
+        if (!phrasePool.some(x => x.toUpperCase() === l)) {
+          phrasePool.unshift(l);
+          added++;
+        }
+      });
+      savePhrases();
+      renderPhrases();
+      closeBulkModal();
+      showToast(added > 0 ? `Dodano ${added} haseł` : 'Brak nowych haseł');
+    }
+
+    /* =======================================================================
+       9. PRZECIĄGANIE NADRUKU NA BLUZIE (POINTER EVENTS) + DRAG & DROP PLIKU
+       ======================================================================= */
+    function setupInteractions() {
+      const wrapper = document.getElementById('canvasWrapper');
+      let dragging = false;
+      let startX = 0, startY = 0, initX = 0, initY = 0;
+
+      wrapper.addEventListener('pointerdown', (e) => {
+        if (state.viewMode !== 'hoodie') return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        initX = state.hoodieOffsetX;
+        initY = state.hoodieOffsetY;
+        wrapper.setPointerCapture(e.pointerId);
+      });
+
+      wrapper.addEventListener('pointermove', (e) => {
+        if (!dragging || state.viewMode !== 'hoodie') return;
+        const rect = wrapper.getBoundingClientRect();
+        state.hoodieOffsetX = Math.max(-0.22, Math.min(0.22, initX + (e.clientX - startX) / rect.width));
+        state.hoodieOffsetY = Math.max(-0.25, Math.min(0.25, initY + (e.clientY - startY) / rect.height));
+        renderStage();
+      });
+
+      const stopDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { wrapper.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      wrapper.addEventListener('pointerup', stopDrag);
+      wrapper.addEventListener('pointercancel', stopDrag);
+
+      // Drag & Drop plików na całe okno
+      const shell = document.getElementById('appShell');
+      const overlay = document.getElementById('dropOverlay');
+      let dragDepth = 0;
+
+      shell.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth++;
+        overlay.classList.add('visible');
+      });
+      shell.addEventListener('dragover', (e) => e.preventDefault());
+      shell.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) overlay.classList.remove('visible');
+      });
+      shell.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        overlay.classList.remove('visible');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) processUploadedFile(file);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* =======================================================================
+       10. START APLIKACJI
+       ======================================================================= */
+    window.addEventListener('resize', renderStage);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadPhrases();
+      renderPhrases();
+      syncUI();
+      setupInteractions();
+      await initSourceImage();
+      // Odświeżenie po załadowaniu fontów Google Fonts
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(renderStage);
+      }
+    });
+  </script>
+</body>
+</html>
