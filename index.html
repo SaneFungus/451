@@ -502,6 +502,47 @@
       line-height: 1.45;
     }
 
+    /* Druk na koszulce */
+    .ts-canvas {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+    }
+    .fab-sw {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: -2px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+    .ts-spec {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .ts-spec dt { color: var(--text-muted); font-weight: 600; }
+    .ts-spec dd { margin: 0; color: var(--text-main); }
+    .ts-warn { display: flex; flex-direction: column; gap: 6px; }
+    .ts-warn:empty { display: none; }
+    .ts-warn p {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--text-main);
+    }
+
     /* Dodatkowe panele rozwijane wewnątrz kroku */
     details.more {
       border: 1px solid var(--border-light);
@@ -955,6 +996,39 @@
                 </span>
               </button>
               <p class="note" id="exportNote"></p>
+
+              <!-- DRUK NA KOSZULCE (DTF / DTG) -->
+              <details class="more" id="tsBox" ontoggle="renderGarment()">
+                <summary><span>👕 Na koszulkę — plik dla drukarni <small>DTF / DTG: rozmiar w cm, przezroczyste tło</small></span></summary>
+                <div class="more-body">
+                  <p class="field-label">Plik ma dokładnie taki rozmiar, jak nadruk na ubraniu. Tło jest zawsze przezroczyste. Spadów nie ma, bo nadruku na koszulce się nie przycina.</p>
+
+                  <div class="ctrl-label"><span>Miejsce nadruku</span></div>
+                  <div class="pill-row" id="tsPlaces"></div>
+
+                  <div class="ctrl-label"><span>Kolor koszulki</span></div>
+                  <div class="pill-row" id="tsFabrics"></div>
+
+                  <div>
+                    <div class="ctrl-label"><span>Szerokość nadruku</span><span class="ctrl-val" id="valTsWidth">—</span></div>
+                    <input type="range" id="inTsWidth" min="3" max="30" step="0.5" value="30" aria-label="Szerokość nadruku w centymetrach" oninput="setTsWidth(Number(this.value))" />
+                  </div>
+
+                  <canvas id="tsCanvas" class="ts-canvas" aria-label="Podgląd nadruku na koszulce"></canvas>
+
+                  <dl class="ts-spec" id="tsSpec"></dl>
+                  <div class="ts-warn" id="tsWarn"></div>
+
+                  <button class="dl-btn primary" onclick="downloadGarment()">
+                    <span class="dl-ico">👕</span>
+                    <span class="dl-txt">
+                      <strong>Pobierz PNG na koszulkę</strong>
+                      <span id="tsBtnNote">Plik dla drukarni</span>
+                    </span>
+                  </button>
+                  <button class="act-btn" onclick="copyGarmentOrder()">📋 Skopiuj opis zlecenia dla drukarni</button>
+                </div>
+              </details>
             </div>
           </div>
         </div>
@@ -1058,7 +1132,12 @@
       sqMode: 'off',               // 'off' | 'bg' (kwadrat jako tło) | 'top' (logo nad kwadratem)
       sqCols: 24,                  // liter w wersie = liczba wersów (8..60)
       sqFade: 30,                  // wyrazistość liter w trybie tła, % (10..100)
-      sqPicks: null                // wybrane hasła w kolejności; null = jeszcze nie wybierano (wtedy wszystkie)
+      sqPicks: null,               // wybrane hasła w kolejności; null = jeszcze nie wybierano (wtedy wszystkie)
+
+      // Druk na koszulce (DTF / DTG)
+      tsPlace: 'front',            // klucz z GARMENT_PLACES
+      tsWidth: 0,                  // szerokość nadruku w cm; 0 = największa, jaka mieści się w polu
+      tsFabric: '#ffffff'          // kolor koszulki (podgląd i kolor liter w tle)
     };
 
     const SQ_MODES = ['off', 'bg', 'top'];
@@ -1446,7 +1525,8 @@
        Z kwadratem: kompozycja o stałych proporcjach, wyśrodkowana w kadrze. */
     function drawComposition(ctx, width, height, forExport = false, pr = 1) {
       ctx.clearRect(0, 0, width, height);
-      const bg = state.canvasBg;
+      // Plik na koszulkę: zawsze bez tła (drukuje się tylko logo)
+      const bg = printFabric ? 'transparent' : state.canvasBg;
       if (bg !== 'transparent') {
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, width, height);
@@ -1468,7 +1548,12 @@
       const color = currentLogoColor();
 
       if (state.sqMode === 'bg') {
-        drawLetterGrid(ctx, ax + m, ay + m, S - 2 * m, state.sqCols, text, color, state.sqFade / 100, state.subFont);
+        // Na koszulkę: zamiast półprzezroczystości pełny kolor zmieszany z kolorem materiału
+        // (DTF i sitodruk źle drukują półprzezroczyste miejsca)
+        const fade = state.sqFade / 100;
+        const solid = printFabric && fade < 1;
+        drawLetterGrid(ctx, ax + m, ay + m, S - 2 * m, state.sqCols, text,
+          solid ? mixColor(color, printFabric, fade) : color, solid ? 1 : fade, state.subFont);
         drawLogoBlock(ctx, ax, ay, S, S, forExport, pr);
       } else {
         const logoH = S * SQ_TOP_LOGO;
@@ -1494,6 +1579,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       wrapper.classList.toggle('checkerboard', state.canvasBg === 'transparent');
       drawComposition(ctx, rect.width, rect.height, false, dpr);
+      if (state.openSection === 'pobierz') renderGarment();
     }
 
     // Czcionki napisu nie występują w tekście strony — wymuszamy ich pobranie przed rysowaniem
@@ -1695,6 +1781,397 @@
     }
 
     /* =======================================================================
+       6a. DRUK NA KOSZULCE (DTF / DTG)
+       Plik PNG o dokładnym rozmiarze nadruku w cm: przezroczyste tło, przycięty
+       do samego logo (bez pustych brzegów), 300 dpi, bez spadów (nadruku na
+       ubraniu się nie przycina). Pole nadruku = typowe maksimum w drukarniach.
+       ======================================================================= */
+    // w, h — największe pole nadruku w cm; top — górna krawędź od szczytu ramienia;
+    // cx — środek w poziomie od środka koszulki; kid — koszulka dziecięca na podglądzie
+    const GARMENT_PLACES = {
+      front:  { name: 'Przód',      w: 28, h: 35, top: 17, cx: 0,  view: 'front', where: 'przód, na środku, ok. 8 cm pod kołnierzem' },
+      back:   { name: 'Plecy',      w: 30, h: 40, top: 12, cx: 0,  view: 'back',  where: 'plecy, na środku, ok. 10 cm pod kołnierzem' },
+      chest:  { name: 'Lewa pierś', w: 10, h: 10, top: 17, cx: 11, view: 'front', where: 'lewa pierś (po lewej stronie noszącego), środek ok. 11 cm od środka koszulki' },
+      sleeve: { name: 'Rękaw',      w: 8,  h: 8,  top: 9,  cx: 31, view: 'front', where: 'lewy rękaw, na środku, ok. 5 cm pod szwem ramienia' },
+      kids:   { name: 'Dziecięca',  w: 20, h: 25, top: 13, cx: 0,  view: 'front', kid: true, where: 'przód koszulki dziecięcej, na środku, ok. 6 cm pod kołnierzem' }
+    };
+    const GARMENT_FABRICS = [
+      ['#ffffff', 'Biała'], ['#111111', 'Czarna'], ['#9ca3af', 'Szara'], ['#1e2a44', 'Granatowa']
+    ];
+    const GARMENT_DPI = 300;
+    const GARMENT_MIN_CM = 3;
+    // Limit pikseli, przy którym plik otworzy się także na iPhonie (z zapasem na przycinanie)
+    const GARMENT_MAX_PX = 14500000;
+
+    let printFabric = null;          // podczas rysowania pliku na koszulkę: kolor materiału
+
+    function withPrintFabric(fabric, fn) {
+      const prev = printFabric;
+      printFabric = fabric;
+      try { return fn(); } finally { printFabric = prev; }
+    }
+
+    function hexToRgb(hex) {
+      let h = String(hex || '').replace('#', '');
+      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      const n = parseInt(h, 16);
+      if (h.length !== 6 || isNaN(n)) return null;
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    // Kolor a zmieszany z kolorem b: t = 1 → sam a, t = 0 → sam b
+    function mixColor(a, b, t) {
+      const A = hexToRgb(a), B = hexToRgb(b);
+      if (!A || !B) return a;
+      const c = A.map((v, i) => Math.round(B[i] + (v - B[i]) * t));
+      return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Kontrast dwóch kolorów (1 = brak różnicy, 21 = czarny na białym)
+    function contrastRatio(a, b) {
+      const lum = (hex) => {
+        const c = hexToRgb(hex);
+        if (!c) return 0.5;
+        const [r, g, bl] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      };
+      const L1 = lum(a), L2 = lum(b);
+      return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    }
+
+    function fmtCm(x) {
+      return x.toFixed(1).replace(/\.0$/, '').replace('.', ',');
+    }
+
+    // Gdzie na kompozycji naprawdę coś jest (ułamki szerokości i wysokości)
+    let contentCache = { key: '', box: null };
+    function measureContent() {
+      const key = JSON.stringify([state.sqMode, state.sqCols, sqStream(), state.subVisible, state.subText,
+        state.subSize, state.subGap, state.subTrack, state.subFont, logoVersion,
+        trimmedMaskCanvas ? trimmedMaskCanvas.width : 0, document.fonts ? document.fonts.status : '']);
+      if (contentCache.key === key && contentCache.box) return contentCache.box;
+
+      const aspect = compositionAspect();
+      const W = 1000, H = Math.round(W * aspect);
+      const c = makeCanvas(W, H);
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      withPrintFabric('#808080', () => drawComposition(ctx, W, H, true, 1));
+      const d = ctx.getImageData(0, 0, W, H).data;
+      let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) {
+        const row = y * W * 4;
+        for (let x = 0; x < W; x++) {
+          if (d[row + x * 4 + 3] > 8) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            y1 = y;
+          }
+        }
+      }
+      const box = x1 < 0
+        ? { x0: 0, y0: 0, x1: 1, y1: 1 }
+        : { x0: x0 / W, y0: y0 / H, x1: (x1 + 1) / W, y1: (y1 + 1) / H };
+      contentCache = { key, box };
+      return box;
+    }
+
+    // Rozmiar nadruku w cm, rozdzielczość i najmniejsze napisy
+    function garmentSpec() {
+      const place = GARMENT_PLACES[state.tsPlace] || GARMENT_PLACES.front;
+      const b = measureContent();
+      const aspect = compositionAspect();
+      const ratio = (b.y1 - b.y0) * aspect / (b.x1 - b.x0);       // wysokość / szerokość nadruku
+      const maxW = Math.max(GARMENT_MIN_CM, Math.floor(Math.min(place.w, place.h / ratio) * 2) / 2);
+      let w = state.tsWidth > 0 ? Math.min(Math.max(state.tsWidth, GARMENT_MIN_CM), maxW) : maxW;
+      const h = w * ratio;
+      const inW = w / 2.54, inH = h / 2.54;
+      let dpi = GARMENT_DPI;
+      if (inW * dpi * inH * dpi > GARMENT_MAX_PX) dpi = Math.floor(Math.sqrt(GARMENT_MAX_PX / (inW * inH)));
+
+      // Wielkość podpisu i liter kwadratu na koszulce (w cm), wg tych samych proporcji co rysowanie
+      const compW = w / (b.x1 - b.x0);                             // szerokość całej kompozycji w cm
+      const compH = compW * aspect;
+      let subEm = 0, gridEm = 0;
+      if (state.sqMode === 'off') {
+        subEm = state.subSize * Math.min(compW, compH) / 400;
+      } else {
+        const S = compW;
+        const blockMin = state.sqMode === 'bg' ? S : S * SQ_TOP_LOGO;
+        subEm = state.subSize * blockMin / 400;
+        gridEm = 0.8 * S * (1 - 2 * SQ_MARGIN) / state.sqCols;
+      }
+      const hasSub = state.subVisible && state.subText.trim() !== '';
+      return {
+        place, w, h, maxW, dpi,
+        pxW: Math.round(inW * dpi), pxH: Math.round(inH * dpi),
+        subEm: hasSub ? subEm : 0, gridEm
+      };
+    }
+
+    // Przycina płótno do pikseli, które nie są przezroczyste
+    function trimCanvas(c) {
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      const W = c.width, H = c.height;
+      const d = ctx.getImageData(0, 0, W, H).data;
+      let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) {
+        const row = y * W * 4;
+        let first = -1, last = -1;
+        for (let x = 0; x < W; x++) {
+          if (d[row + x * 4 + 3] > 2) { if (first < 0) first = x; last = x; }
+        }
+        if (first >= 0) {
+          if (first < x0) x0 = first;
+          if (last > x1) x1 = last;
+          if (y < y0) y0 = y;
+          y1 = y;
+        }
+      }
+      if (x1 < 0) return c;
+      const out = makeCanvas(x1 - x0 + 1, y1 - y0 + 1);
+      out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+      return out;
+    }
+
+    // Nadruk o szerokości widthCm w danej rozdzielczości (przycięty, bez tła)
+    function renderGarmentArt(dpi, widthCm, fabric) {
+      const b = measureContent();
+      const aspect = compositionAspect();
+      const contentW = widthCm / 2.54 * dpi;
+      const compW = contentW / (b.x1 - b.x0);
+      const compH = compW * aspect;
+      const contentH = (b.y1 - b.y0) * compH;
+      const pad = Math.ceil(contentW * 0.02) + 4;                 // zapas na niedokładny pomiar
+      const c = makeCanvas(contentW + 2 * pad, contentH + 2 * pad);
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.translate(pad - b.x0 * compW, pad - b.y0 * compH);
+      withPrintFabric(fabric, () => drawComposition(ctx, compW, compH, true, 1));
+      return trimCanvas(c);
+    }
+
+    function garmentFabricName(lower) {
+      const hit = GARMENT_FABRICS.find(([v]) => v === state.tsFabric);
+      const n = hit ? hit[1] : 'Własna';
+      return lower ? n.toLowerCase() : n;
+    }
+
+    function garmentFileName(g, wCm, hCm) {
+      const slug = { front: 'przod', back: 'plecy', chest: 'piers', sleeve: 'rekaw', kids: 'dziecieca' }[state.tsPlace] || 'przod';
+      return `logo-451-koszulka-${slug}-${fmtCm(wCm)}x${fmtCm(hCm)}cm-${g.dpi}dpi.png`;
+    }
+
+    function garmentWarnings(g) {
+      const out = [];
+      const logoColor = currentLogoColor();
+      if (contrastRatio(logoColor, state.tsFabric) < 1.6) {
+        out.push(`Logo prawie zlewa się z koszulką (${garmentFabricName(true)}). Zmień kolor logo w kroku 2 albo kolor koszulki.`);
+      }
+      if (g.subEm > 0 && g.subEm < 0.3) {
+        out.push(`Podpis będzie miał tylko ok. ${fmtCm(g.subEm * 10 * 0.7)} mm wysokości liter. Przy DTF i DTG może się rozmyć. Powiększ nadruk albo podpis (krok 3).`);
+      }
+      if (g.gridEm > 0 && g.gridEm < 0.3) {
+        out.push(`Litery w kwadracie będą miały ok. ${fmtCm(g.gridEm * 10 * 0.7)} mm wysokości. To bardzo mało na tkaninie. Zmniejsz liczbę liter w wersie (krok 4) albo powiększ nadruk.`);
+      }
+      if (state.sqMode === 'bg' && state.sqFade < 100) {
+        out.push(`Litery w tle dostają w pliku pełny kolor, dopasowany do koszulki (${garmentFabricName(true)}). Drukarnie źle drukują półprzezroczystość. Na koszulce w innym kolorze wybierz ten kolor wyżej.`);
+      }
+      if (g.dpi < GARMENT_DPI) {
+        out.push(`Rozdzielczość obniżona do ${g.dpi} dpi, żeby plik otworzył się także na telefonie. Drukarnie przyjmują nadruki od 150 dpi.`);
+      }
+      return out;
+    }
+
+    function garmentOrderText(g) {
+      return [
+        'Zlecenie nadruku — Logo 451',
+        'Technika: DTF lub DTG',
+        `Miejsce: ${g.place.where}`,
+        `Rozmiar nadruku: ${fmtCm(g.w)} × ${fmtCm(g.h)} cm (szerokość × wysokość)`,
+        `Plik: ${garmentFileName(g, g.w, g.h)}`,
+        `Format: PNG, przezroczyste tło, ${g.dpi} dpi (${g.pxW} × ${g.pxH} px), kolory RGB`,
+        'Spady: brak — plik jest przycięty dokładnie do nadruku',
+        `Kolor koszulki: ${garmentFabricName(true)}`,
+        'Proszę drukować w skali 100%, bez powiększania ani zmniejszania.'
+      ].join('\n');
+    }
+
+    // Kształt koszulki w cm (x od środka, y od szczytu ramienia)
+    function shirtPath(ctx, s, ox, oy, kid, view) {
+      const k = kid ? 0.74 : 1;
+      const P = (x, y) => [ox + x * k * s, oy + y * k * s];
+      const neckDrop = view === 'back' ? 2 : (kid ? 9.5 : 9);
+      const pts = [[-9, 0], [-23, 4], [-37, 19], [-30, 27], [-26, 22], [-26, 72], [26, 72], [26, 22], [30, 27], [37, 19], [23, 4], [9, 0]];
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => { const [px, py] = P(x, y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+      const [cx, cy] = P(0, neckDrop * 1.9);
+      const [ex, ey] = P(-9, 0);
+      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.closePath();
+      return k;
+    }
+
+    function renderGarmentUI(g, warnings) {
+      document.getElementById('valTsWidth').textContent = `${fmtCm(g.w)} cm`;
+      const slider = document.getElementById('inTsWidth');
+      slider.min = GARMENT_MIN_CM;
+      slider.max = g.maxW;
+      slider.value = g.w;
+
+      const rows = [
+        ['Nadruk', `${fmtCm(g.w)} × ${fmtCm(g.h)} cm`],
+        ['Pole', `${g.place.name.toLowerCase()}: najwyżej ${g.place.w} × ${g.place.h} cm`],
+        ['Rozdzielczość', `${g.dpi} dpi · ${g.pxW} × ${g.pxH} px`],
+        ['Tło', 'przezroczyste'],
+        ['Spady', 'brak — plik przycięty do nadruku'],
+        ['Pozycja', g.place.where]
+      ];
+      const dl = document.getElementById('tsSpec');
+      dl.innerHTML = '';
+      rows.forEach(([k, v]) => {
+        const dt = document.createElement('dt'); dt.textContent = k;
+        const dd = document.createElement('dd'); dd.textContent = v;
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+
+      const warn = document.getElementById('tsWarn');
+      warn.innerHTML = '';
+      warnings.forEach(t => { const p = document.createElement('p'); p.textContent = '⚠️ ' + t; warn.appendChild(p); });
+
+      document.getElementById('tsBtnNote').textContent = `${g.place.name}: ${fmtCm(g.w)} × ${fmtCm(g.h)} cm, ${g.dpi} dpi, bez tła`;
+    }
+
+    // Podgląd: koszulka w skali, pole nadruku (przerywana linia) i nadruk
+    function renderGarment() {
+      const box = document.getElementById('tsBox');
+      const canvas = document.getElementById('tsCanvas');
+      if (!box || !box.open || !trimmedMaskCanvas) return;
+      const g = garmentSpec();
+      renderGarmentUI(g, garmentWarnings(g));
+
+      const cssW = canvas.getBoundingClientRect().width;
+      if (!cssW) return;
+      const s = cssW / 84;                     // pikseli na cm (koszulka ok. 76 cm z rękawami)
+      const cssH = Math.round(80 * s);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      canvas.style.height = cssH + 'px';
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const place = g.place;
+      const ox = cssW / 2, oy = 3 * s;
+      const k = shirtPath(ctx, s, ox, oy, place.kid, place.view);
+      ctx.fillStyle = state.tsFabric;
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = contrastRatio(state.tsFabric, '#ffffff') > 3 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.35)';
+      ctx.stroke();
+
+      // Pole nadruku i nadruk (nadruk w rzeczywistych cm, niezależnie od rozmiaru koszulki)
+      const cx = ox + place.cx * k * s;
+      const top = oy + place.top * k * s;
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = 'rgba(255, 85, 0, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - place.w * s / 2, top, place.w * s, place.h * s);
+      ctx.restore();
+
+      const art = renderGarmentArt(s * dpr * 2.54, g.w, state.tsFabric);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(art, cx - g.w * s / 2, top, g.w * s, g.h * s);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = `600 ${Math.max(10, 3 * s)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(place.view === 'back' ? 'widok z tyłu' : 'widok z przodu', cssW / 2, cssH - 1.2 * s);
+    }
+
+    function buildGarmentControls() {
+      const places = document.getElementById('tsPlaces');
+      places.innerHTML = '';
+      Object.entries(GARMENT_PLACES).forEach(([key, p]) => {
+        const b = document.createElement('button');
+        b.className = 'pill-btn';
+        b.dataset.tsplace = key;
+        b.textContent = p.name;
+        b.title = `${p.name}: pole do ${p.w} × ${p.h} cm`;
+        b.onclick = () => setTsPlace(key);
+        places.appendChild(b);
+      });
+      const fabrics = document.getElementById('tsFabrics');
+      fabrics.innerHTML = '';
+      GARMENT_FABRICS.forEach(([value, name]) => {
+        const b = document.createElement('button');
+        b.className = 'pill-btn';
+        b.dataset.tsfabric = value;
+        const sw = document.createElement('span');
+        sw.className = 'fab-sw';
+        sw.style.background = value;
+        b.appendChild(sw);
+        b.appendChild(document.createTextNode(name));
+        b.onclick = () => setTsFabric(value);
+        fabrics.appendChild(b);
+      });
+    }
+
+    function setTsPlace(key) {
+      state.tsPlace = GARMENT_PLACES[key] ? key : 'front';
+      state.tsWidth = 0;                       // nowe miejsce: największy nadruk, jaki się mieści
+      syncUI();
+      renderGarment();
+    }
+
+    function setTsFabric(value) {
+      state.tsFabric = value;
+      syncUI();
+      renderGarment();
+    }
+
+    function setTsWidth(cm) {
+      const g = garmentSpec();
+      state.tsWidth = cm >= g.maxW ? 0 : cm;
+      syncUI();
+      renderGarment();
+    }
+
+    async function downloadGarment() {
+      if (exporting) return;
+      exporting = true;
+      showToast('Przygotowuję plik na koszulkę…');
+      try {
+        await ensureFont(state.subFont);
+        contentCache.key = '';
+        await new Promise(r => setTimeout(r, 40));
+        const g = garmentSpec();
+        const art = renderGarmentArt(g.dpi, g.w, state.tsFabric);
+        const wCm = art.width / g.dpi * 2.54, hCm = art.height / g.dpi * 2.54;
+        const raw = await new Promise(res => art.toBlob(res, 'image/png'));
+        if (!raw) throw new Error('png');
+        const png = await withDpi(raw, g.dpi);
+        const ok = await deliverFile(png, garmentFileName(g, wCm, hCm), 'image/png');
+        if (ok) showToast(`Gotowe: ${fmtCm(wCm)} × ${fmtCm(hCm)} cm, ${g.dpi} dpi`);
+      } catch (e) {
+        showToast('Nie udało się przygotować pliku');
+      } finally {
+        exporting = false;
+      }
+    }
+
+    async function copyGarmentOrder() {
+      const text = garmentOrderText(garmentSpec());
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Skopiowano opis zlecenia');
+      } catch (_) {
+        showToast('Nie udało się skopiować');
+      }
+    }
+
+    /* =======================================================================
        7. KROKI (ROZWIJANE PANELE) I KARTA STARTOWA
        ======================================================================= */
     const SECTIONS = ['tlo', 'kolor', 'tekst', 'kwadrat', 'pobierz'];
@@ -1881,7 +2358,8 @@
     const SAVED_KEYS = [
       'openSection', 'logoColor', 'keepOriginalColor',
       'subVisible', 'subText', 'subSize', 'subGap', 'subTrack', 'subFont',
-      'canvasBg', 'sqMode', 'sqCols', 'sqFade', 'sqPicks'
+      'canvasBg', 'sqMode', 'sqCols', 'sqFade', 'sqPicks',
+      'tsPlace', 'tsWidth', 'tsFabric'
     ];
     let saveTimer = null;
     function saveSettings() {
@@ -2028,8 +2506,12 @@
       const ps = printSize();
       document.getElementById('pdfSizeNote').textContent = `Dla drukarni: ${cmOf(ps.w)} × ${cmOf(ps.h)} cm, 300 dpi. Można drukować mniejszy.`;
       document.getElementById('exportNote').innerHTML = state.canvasBg === 'transparent'
-        ? 'Plik będzie <b>bez tła</b> — najlepszy do nadruku.'
-        : 'Plik będzie z tłem jak na podglądzie. Do nadruku na materiale wybierz w kroku 1 <b>Bez tła</b>.';
+        ? 'PNG i PDF będą <b>bez tła</b>. Do drukarni robiącej nadruki na ubraniach użyj pliku <b>Na koszulkę</b> niżej.'
+        : 'PNG i PDF będą z tłem jak na podglądzie. Do drukarni robiącej nadruki na ubraniach użyj pliku <b>Na koszulkę</b> niżej — tło usunie się samo.';
+
+      // Druk na koszulce
+      document.querySelectorAll('[data-tsplace]').forEach(b => b.classList.toggle('active', b.dataset.tsplace === state.tsPlace));
+      document.querySelectorAll('[data-tsfabric]').forEach(b => b.classList.toggle('active', b.dataset.tsfabric === state.tsFabric));
     }
 
     /* =======================================================================
@@ -2096,8 +2578,12 @@
       state.sqCols = Math.min(60, Math.max(8, Math.round(state.sqCols) || 24));
       state.sqFade = Math.min(100, Math.max(10, Math.round(state.sqFade) || 30));
       if (state.sqPicks !== null && !Array.isArray(state.sqPicks)) state.sqPicks = null;
+      if (!GARMENT_PLACES[state.tsPlace]) state.tsPlace = 'front';
+      if (!GARMENT_FABRICS.some(([v]) => v === state.tsFabric)) state.tsFabric = '#ffffff';
+      state.tsWidth = Math.min(40, Math.max(0, Number(state.tsWidth) || 0));
 
       buildAllChoices();
+      buildGarmentControls();
       buildSqList();
       syncSections();
       syncUI();
