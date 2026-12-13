@@ -638,6 +638,44 @@
     }
     .text-input:focus { border-color: var(--accent); }
 
+    /* Krok 4: kwadrat z haseł */
+    /* Telefon w pionie: z kwadratem podgląd dostaje więcej wysokości
+       (układy poziome i komputer mają własne wymiary z !important) */
+    .app-shell.sq-on .stage-column { flex-basis: 60%; max-height: 64%; }
+    .sq-settings { display: flex; flex-direction: column; gap: 10px; }
+    .sq-settings.off { display: none; }
+    .sq-list { display: flex; flex-direction: column; gap: 6px; }
+    .sq-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sq-item.on { border-color: var(--accent); background: var(--accent-soft); color: #fff; }
+    .sq-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border-light);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sq-item.on .sq-num { background: var(--accent); border-color: var(--accent); color: #fff; }
     /* =====================================================================
        5. OKNO: KARTA STARTOWA
        ===================================================================== */
@@ -853,10 +891,48 @@
             </div>
           </div>
 
-          <!-- KROK 4: POBIERZ -->
+          <!-- KROK 4: KWADRAT Z HASEŁ -->
+          <div class="acc" id="sec-kwadrat">
+            <button class="acc-head" onclick="toggleSection('kwadrat')" aria-expanded="false" aria-controls="body-kwadrat">
+              <span class="acc-num">4</span>
+              <span class="acc-text">
+                <span class="acc-title">Kwadrat z haseł</span>
+                <span class="acc-sub" id="subKwadrat">wyłączony</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-kwadrat">
+              <p class="field-label">Hasła układają się w kwadrat liter, oddzielone znakiem <b>//</b>. Każda litera ma swoją kratkę, a hasła powtarzają się, aż wypełnią cały kwadrat.</p>
+              <div class="pill-row">
+                <button class="pill-btn" data-sqmode="off" onclick="setSqMode('off')">Wyłączony</button>
+                <button class="pill-btn" data-sqmode="bg" onclick="setSqMode('bg')">Kwadrat jako tło</button>
+                <button class="pill-btn" data-sqmode="top" onclick="setSqMode('top')">Logo nad kwadratem</button>
+              </div>
+
+              <div class="sq-settings" id="sqSettings">
+                <div>
+                  <div class="ctrl-label"><span>Liter w wersie</span><span class="ctrl-val" id="valSqCols">24</span></div>
+                  <input type="range" id="inSqCols" min="8" max="60" value="24" aria-label="Liter w wersie" oninput="setParam('sqCols', Number(this.value))" />
+                </div>
+                <div id="sqFadeBox">
+                  <div class="ctrl-label"><span>Wyrazistość liter w tle</span><span class="ctrl-val" id="valSqFade">30%</span></div>
+                  <input type="range" id="inSqFade" min="10" max="100" step="5" value="30" aria-label="Wyrazistość liter w tle" oninput="setParam('sqFade', Number(this.value))" />
+                </div>
+
+                <p class="field-label">Dotknij hasła, żeby je dodać albo usunąć. Numer to kolejność w kwadracie.</p>
+                <div class="act-row">
+                  <button class="act-btn" onclick="sqPickAll()">Wszystkie po kolei</button>
+                  <button class="act-btn" onclick="sqClear()">Wyczyść</button>
+                </div>
+                <div class="sq-list" id="sqList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KROK 5: POBIERZ -->
           <div class="acc" id="sec-pobierz">
             <button class="acc-head" onclick="toggleSection('pobierz')" aria-expanded="false" aria-controls="body-pobierz">
-              <span class="acc-num">4</span>
+              <span class="acc-num">5</span>
               <span class="acc-text">
                 <span class="acc-title">Pobierz plik</span>
                 <span class="acc-sub">na telefon (PNG) albo do druku (PDF)</span>
@@ -875,7 +951,7 @@
                 <span class="dl-ico">🖨️</span>
                 <span class="dl-txt">
                   <strong>Do druku — PDF</strong>
-                  <span>Dla drukarni: 30 cm szerokości, 300 dpi. Można drukować mniejszy.</span>
+                  <span id="pdfSizeNote">Dla drukarni: 30 × 17,5 cm, 300 dpi. Można drukować mniejszy.</span>
                 </span>
               </button>
               <p class="note" id="exportNote"></p>
@@ -892,12 +968,13 @@
           <h2 id="startTitle">Witaj w Logo Studio 451°</h2>
           <button class="modal-close" onclick="closeStart()" aria-label="Zamknij">✕</button>
         </div>
-        <p class="start-lead">Przygotuj logo 451° do nadruku w 4 krokach:</p>
+        <p class="start-lead">Przygotuj logo 451° do nadruku w 5 krokach:</p>
         <ol class="start-steps">
           <li><span class="acc-num">1</span><strong>Zmień tło</strong></li>
           <li><span class="acc-num">2</span><strong>Zmień kolor logo</strong></li>
           <li><span class="acc-num">3</span><strong>Zmień podpis</strong></li>
-          <li><span class="acc-num">4</span><strong>Pobierz plik</strong></li>
+          <li><span class="acc-num">4</span><strong>Kwadrat z haseł</strong></li>
+          <li><span class="acc-num">5</span><strong>Pobierz plik</strong></li>
         </ol>
         <button class="start-go" onclick="closeStart(true)">Zaczynam</button>
       </div>
@@ -975,8 +1052,19 @@
       subFont: 'Montserrat',
 
       // Tło
-      canvasBg: '#f4f5f7'          // kolor lub 'transparent'
+      canvasBg: '#f4f5f7',         // kolor lub 'transparent'
+
+      // Kwadrat z haseł: siatka liter, jedna litera w kratce, hasła oddzielone //
+      sqMode: 'off',               // 'off' | 'bg' (kwadrat jako tło) | 'top' (logo nad kwadratem)
+      sqCols: 24,                  // liter w wersie = liczba wersów (8..60)
+      sqFade: 30,                  // wyrazistość liter w trybie tła, % (10..100)
+      sqPicks: null                // wybrane hasła w kolejności; null = jeszcze nie wybierano (wtedy wszystkie)
     };
+
+    const SQ_MODES = ['off', 'bg', 'top'];
+    const SQ_SEPARATOR = ' // ';
+    const SQ_TOP_LOGO = 0.45;      // "logo nad kwadratem": wysokość pasa z logo względem boku kwadratu
+    const SQ_MARGIN = 0.06;        // margines wokół siatki liter względem boku kwadratu
 
     // Kolor podpisu = kolor logo widoczny na podglądzie
     function currentLogoColor() {
@@ -1286,8 +1374,76 @@
       ctx.restore();
     }
 
+    /* Logo z podpisem, wyśrodkowane w prostokącie (x, y, width, height).
+       Wielkość logo jest stała: 78% szerokości prostokąta (lub 56% wysokości). */
+    function drawLogoBlock(ctx, x, y, width, height, forExport, pr) {
+      const hasSub = state.subVisible && state.subText.trim() !== '';
+      const ratio = Math.min(width * 0.78 / trimmedMaskCanvas.width, height * 0.56 / trimmedMaskCanvas.height);
+      const drawW = trimmedMaskCanvas.width * ratio;
+      const drawH = trimmedMaskCanvas.height * ratio;
+      const refUnit = Math.min(width, height) / 400;
+      const subFontSize = state.subSize * refUnit;
+      const subGapPx = state.subGap * refUnit;
+      const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
+      const startY = y + (height - totalH) / 2;
+      const startX = x + (width - drawW) / 2;
+
+      drawLogo(ctx, startX, startY, drawW, drawH, pr, forExport);
+      if (hasSub) {
+        drawTrackedText(ctx, state.subText, x + width / 2, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, currentLogoColor(), width * 0.92);
+      }
+    }
+
+    /* =======================================================================
+       5a. KWADRAT Z HASEŁ — siatka liter N×N
+       Wybrane hasła łączymy znakiem //, a powstały ciąg wpisujemy w kratki
+       wers po wersie (jedna litera = jedna kratka, słowa łamią się dowolnie).
+       Gdy tekst się skończy, zaczyna się od początku — kwadrat jest zawsze pełny.
+       ======================================================================= */
+    function sqPicksNow() {
+      return Array.isArray(state.sqPicks) ? state.sqPicks : phrasePool;
+    }
+
+    function sqStream() {
+      const picks = sqPicksNow();
+      return picks.length ? picks.join(SQ_SEPARATOR) + SQ_SEPARATOR : '';
+    }
+
+    // Wysokość kompozycji względem szerokości (dla podglądu i pliku)
+    function compositionAspect() {
+      if (state.sqMode === 'bg') return 1;
+      if (state.sqMode === 'top') return 1 + SQ_TOP_LOGO;
+      return 7 / 12;
+    }
+
+    function drawLetterGrid(ctx, x, y, size, cols, text, color, alpha, fontFamily) {
+      const chars = Array.from(text.toUpperCase());
+      if (!chars.length || cols < 1) return;
+      const cell = size / cols;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.font = `700 ${cell * 0.8}px "${fontFamily}", "Inter", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      // Środek wielkiej litery dokładnie na środku kratki
+      const m = ctx.measureText('H');
+      const capH = (m.actualBoundingBoxAscent || cell * 0.56) - (m.actualBoundingBoxDescent || 0);
+      let i = 0;
+      for (let r = 0; r < cols; r++) {
+        for (let c = 0; c < cols; c++) {
+          const ch = chars[i % chars.length];
+          i++;
+          if (ch === ' ') continue;
+          ctx.fillText(ch, x + (c + 0.5) * cell, y + (r + 0.5) * cell + capH / 2, cell * 0.94);
+        }
+      }
+      ctx.restore();
+    }
+
     /* Rysuje kompozycję na dowolnym płótnie (ekran lub plik).
-       Wielkość logo jest stała: 78% szerokości kadru (lub 56% wysokości). */
+       Bez kwadratu: samo logo z podpisem na całym kadrze.
+       Z kwadratem: kompozycja o stałych proporcjach, wyśrodkowana w kadrze. */
     function drawComposition(ctx, width, height, forExport = false, pr = 1) {
       ctx.clearRect(0, 0, width, height);
       const bg = state.canvasBg;
@@ -1297,20 +1453,27 @@
       }
       if (!trimmedMaskCanvas) return;
 
-      const hasSub = state.subVisible && state.subText.trim() !== '';
-      const ratio = Math.min(width * 0.78 / trimmedMaskCanvas.width, height * 0.56 / trimmedMaskCanvas.height);
-      const drawW = trimmedMaskCanvas.width * ratio;
-      const drawH = trimmedMaskCanvas.height * ratio;
-      const refUnit = Math.min(width, height) / 400;
-      const subFontSize = state.subSize * refUnit;
-      const subGapPx = state.subGap * refUnit;
-      const totalH = drawH + (hasSub ? subGapPx + subFontSize : 0);
-      const startY = (height - totalH) / 2;
-      const startX = (width - drawW) / 2;
+      if (state.sqMode === 'off') {
+        drawLogoBlock(ctx, 0, 0, width, height, forExport, pr);
+        return;
+      }
 
-      drawLogo(ctx, startX, startY, drawW, drawH, pr, forExport);
-      if (hasSub) {
-        drawTrackedText(ctx, state.subText, width / 2, startY + drawH + subGapPx, subFontSize, state.subTrack, state.subFont, currentLogoColor(), width * 0.92);
+      // Bok kwadratu S, cała kompozycja S × (S · proporcja), wyśrodkowana
+      const aspect = compositionAspect();
+      const S = Math.min(width, height / aspect);
+      const ax = (width - S) / 2;
+      const ay = (height - S * aspect) / 2;
+      const m = S * SQ_MARGIN;
+      const text = sqStream();
+      const color = currentLogoColor();
+
+      if (state.sqMode === 'bg') {
+        drawLetterGrid(ctx, ax + m, ay + m, S - 2 * m, state.sqCols, text, color, state.sqFade / 100, state.subFont);
+        drawLogoBlock(ctx, ax, ay, S, S, forExport, pr);
+      } else {
+        const logoH = S * SQ_TOP_LOGO;
+        drawLogoBlock(ctx, ax, ay, S, logoH, forExport, pr);
+        drawLetterGrid(ctx, ax + m, ay + logoH + m, S - 2 * m, state.sqCols, text, color, 1, state.subFont);
       }
     }
 
@@ -1350,10 +1513,24 @@
     const PRINT_W = Math.round(PRINT_WIDTH_CM / 2.54 * EXPORT_DPI);   // 3543 px
     const PRINT_H = Math.round(PRINT_W * 7 / 12);                       // 2067 px (17,5 cm)
 
+    /* Rozmiar pliku w pikselach. Zasada: dłuższy bok ma 30 cm (3543 px w 300 dpi).
+       Bez kwadratu 30 × 17,5 cm, kwadrat jako tło 30 × 30 cm,
+       logo nad kwadratem ok. 20,7 × 30 cm (pion). Większe płótno nie otworzyłoby się na iPhonie. */
+    function printSize() {
+      const aspect = compositionAspect();
+      if (aspect <= 1) return { w: PRINT_W, h: Math.round(PRINT_W * aspect) };
+      return { w: Math.round(PRINT_W / aspect), h: PRINT_W };
+    }
+
+    function cmOf(px) {
+      return (px / EXPORT_DPI * 2.54).toFixed(1).replace('.0', '').replace('.', ',');
+    }
+
     function renderPrintCanvas() {
-      const out = makeCanvas(PRINT_W, PRINT_H);
+      const { w, h } = printSize();
+      const out = makeCanvas(w, h);
       const ctx = out.getContext('2d', { willReadFrequently: true });
-      drawComposition(ctx, PRINT_W, PRINT_H, true, 1);
+      drawComposition(ctx, w, h, true, 1);
       return out;
     }
 
@@ -1424,8 +1601,8 @@
       const rgbFilter = rgbZ ? '/Filter /FlateDecode ' : '';
       const alphaFilter = alphaZ ? '/Filter /FlateDecode ' : '';
 
-      const pageW = (PRINT_WIDTH_CM / 2.54 * 72).toFixed(2);     // punkty PDF (1/72 cala)
-      const pageH = (PRINT_WIDTH_CM / 2.54 * 72 * h / w).toFixed(2);
+      const pageW = (w / EXPORT_DPI * 72).toFixed(2);     // punkty PDF (1/72 cala), obraz 300 dpi
+      const pageH = (h / EXPORT_DPI * 72).toFixed(2);
 
       const enc = new TextEncoder();
       const parts = [];
@@ -1450,7 +1627,7 @@
       if (hasAlpha) {
         obj(6, `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceGray /BitsPerComponent 8 ${alphaFilter}/Length ${alphaData.length} >>`, alphaData);
       }
-      obj(infoN, `<< /Title (Logo 451 - do druku ${PRINT_WIDTH_CM} cm) /Producer (Logo Studio 451) >>`);
+      obj(infoN, `<< /Title (Logo 451 - do druku ${cmOf(w)} x ${cmOf(h)} cm) /Producer (Logo Studio 451) >>`);
 
       const xrefPos = pos;
       const size = infoN + 1;
@@ -1496,8 +1673,9 @@
         let ok;
         if (kind === 'pdf') {
           const pdf = await buildPDF(canvas);
-          ok = await deliverFile(pdf, `logo-451-do-druku-${PRINT_WIDTH_CM}cm.pdf`, 'application/pdf');
-          if (ok) showToast(`Gotowe: PDF do druku, ${PRINT_WIDTH_CM} cm`);
+          const sizeTxt = `${cmOf(canvas.width)} × ${cmOf(canvas.height)} cm`;
+          ok = await deliverFile(pdf, `logo-451-do-druku-${cmOf(canvas.width)}x${cmOf(canvas.height)}cm.pdf`, 'application/pdf');
+          if (ok) showToast(`Gotowe: PDF do druku, ${sizeTxt}`);
         } else {
           const raw = await new Promise(res => canvas.toBlob(res, 'image/png'));
           if (!raw) throw new Error('png');
@@ -1519,7 +1697,7 @@
     /* =======================================================================
        7. KROKI (ROZWIJANE PANELE) I KARTA STARTOWA
        ======================================================================= */
-    const SECTIONS = ['tlo', 'kolor', 'tekst', 'pobierz'];
+    const SECTIONS = ['tlo', 'kolor', 'tekst', 'kwadrat', 'pobierz'];
 
     function syncSections() {
       SECTIONS.forEach(id => {
@@ -1628,6 +1806,60 @@
       renderStage();
     }
 
+    /* Krok 4: kwadrat z haseł */
+    function setSqMode(mode) {
+      state.sqMode = SQ_MODES.includes(mode) ? mode : 'off';
+      syncUI();
+      renderStage();
+    }
+
+    // Dotknięcie hasła: dodaje je na koniec kolejności albo usuwa (reszta numerów się przesuwa)
+    function sqToggle(phrase) {
+      const picks = [...sqPicksNow()];
+      const at = picks.indexOf(phrase);
+      if (at >= 0) picks.splice(at, 1); else picks.push(phrase);
+      state.sqPicks = picks;
+      syncUI();
+      scheduleRender();
+    }
+
+    function sqPickAll() {
+      state.sqPicks = [...phrasePool];
+      syncUI();
+      scheduleRender();
+    }
+
+    function sqClear() {
+      state.sqPicks = [];
+      syncUI();
+      scheduleRender();
+    }
+
+    // Lista haseł z pliku jako przyciski (budowana po wczytaniu pliku)
+    function buildSqList() {
+      const box = document.getElementById('sqList');
+      box.innerHTML = '';
+      phrasePool.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'sq-item';
+        b.dataset.phrase = p;
+        const num = document.createElement('span');
+        num.className = 'sq-num';
+        b.appendChild(num);
+        b.appendChild(document.createTextNode(p));
+        b.onclick = () => sqToggle(p);
+        box.appendChild(b);
+      });
+    }
+
+    function sqSummary() {
+      if (state.sqMode === 'off') return 'wyłączony';
+      const n = sqPicksNow().length;
+      const how = state.sqMode === 'bg' ? 'jako tło' : 'logo nad kwadratem';
+      if (!n) return how + ' — wybierz hasła';
+      return `${how} · ${n} ${n === 1 ? 'hasło' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'hasła' : 'haseł')} · ${state.sqCols}×${state.sqCols}`;
+    }
+
     function invertContrast() {
       state.keepOriginalColor = false;
       const isDark = state.canvasBg === '#0f1115' || state.canvasBg === '#2a2e38';
@@ -1649,7 +1881,7 @@
     const SAVED_KEYS = [
       'openSection', 'logoColor', 'keepOriginalColor',
       'subVisible', 'subText', 'subSize', 'subGap', 'subTrack', 'subFont',
-      'canvasBg'
+      'canvasBg', 'sqMode', 'sqCols', 'sqFade', 'sqPicks'
     ];
     let saveTimer = null;
     function saveSettings() {
@@ -1775,7 +2007,26 @@
       document.getElementById('valSubTrack').textContent = state.subTrack.toFixed(2);
       document.querySelectorAll('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === state.subFont));
 
-      // Krok 4: co dokładnie zostanie pobrane
+      // Krok 4: kwadrat z haseł
+      document.querySelector('.app-shell').classList.toggle('sq-on', state.sqMode !== 'off');
+      document.querySelectorAll('[data-sqmode]').forEach(b => b.classList.toggle('active', b.dataset.sqmode === state.sqMode));
+      document.getElementById('sqSettings').classList.toggle('off', state.sqMode === 'off');
+      document.getElementById('sqFadeBox').style.display = state.sqMode === 'bg' ? '' : 'none';
+      document.getElementById('inSqCols').value = state.sqCols;
+      document.getElementById('valSqCols').textContent = state.sqCols;
+      document.getElementById('inSqFade').value = state.sqFade;
+      document.getElementById('valSqFade').textContent = state.sqFade + '%';
+      const picks = sqPicksNow();
+      document.querySelectorAll('#sqList .sq-item').forEach(b => {
+        const at = picks.indexOf(b.dataset.phrase);
+        b.classList.toggle('on', at >= 0);
+        b.querySelector('.sq-num').textContent = at >= 0 ? String(at + 1) : '';
+      });
+      document.getElementById('subKwadrat').textContent = sqSummary();
+
+      // Krok 5: co dokładnie zostanie pobrane
+      const ps = printSize();
+      document.getElementById('pdfSizeNote').textContent = `Dla drukarni: ${cmOf(ps.w)} × ${cmOf(ps.h)} cm, 300 dpi. Można drukować mniejszy.`;
       document.getElementById('exportNote').innerHTML = state.canvasBg === 'transparent'
         ? 'Plik będzie <b>bez tła</b> — najlepszy do nadruku.'
         : 'Plik będzie z tłem jak na podglądzie. Do nadruku na materiale wybierz w kroku 1 <b>Bez tła</b>.';
@@ -1795,6 +2046,11 @@
           if (lines.length) phrasePool = lines;
         }
       } catch (_) {}
+      // Kwadrat: zostają tylko hasła, które nadal są w pliku
+      if (Array.isArray(state.sqPicks)) state.sqPicks = state.sqPicks.filter(p => phrasePool.includes(p));
+      buildSqList();
+      syncUI();
+      renderStage();
     }
 
     function usePhrase(p) {
@@ -1836,8 +2092,13 @@
 
       loadSettings();
       if (!['', ...SECTIONS].includes(state.openSection)) state.openSection = 'tlo';
+      if (!SQ_MODES.includes(state.sqMode)) state.sqMode = 'off';
+      state.sqCols = Math.min(60, Math.max(8, Math.round(state.sqCols) || 24));
+      state.sqFade = Math.min(100, Math.max(10, Math.round(state.sqFade) || 30));
+      if (state.sqPicks !== null && !Array.isArray(state.sqPicks)) state.sqPicks = null;
 
       buildAllChoices();
+      buildSqList();
       syncSections();
       syncUI();
       renderStage();
