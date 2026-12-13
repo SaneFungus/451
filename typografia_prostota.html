@@ -522,8 +522,59 @@
       color: var(--text-muted);
     }
 
-    /* Kolory: kółka jak w Logo Studio */
-    .choice-row { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+    /* Wybór koloru: kółko z nazwą pod spodem (jak w Logo Studio, index.html) */
+    .choice-row { display: flex; flex-wrap: wrap; gap: 8px 4px; }
+    .choice {
+      width: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+      position: relative;
+      text-align: center;
+    }
+    .choice .sw {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      display: block;
+    }
+    .choice.active { color: #fff; }
+    .choice.active .sw {
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(255, 85, 0, 0.35);
+    }
+    .choice:active .sw { transform: scale(0.92); }
+    .sw.checker {
+      background-color: #242832;
+      background-image:
+        linear-gradient(45deg, #4b5263 25%, transparent 25%),
+        linear-gradient(-45deg, #4b5263 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #4b5263 75%),
+        linear-gradient(-45deg, transparent 75%, #4b5263 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    }
+    .sw.rainbow { background: conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444); }
+    /* „Jak tekst”: kółko w kolorze liter z małą literą w środku */
+    .sw.same { display: flex !important; align-items: center; justify-content: center; font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000; }
+    .choice input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
     .pal-sw {
       width: 40px;
       height: 40px;
@@ -1013,6 +1064,30 @@
                 </div>
               </details>
 
+              <details class="more" id="moreBleed">
+                <summary><span>Spady <small>pusty pas dookoła bloku, teraz: <span id="bleedSummary">brak</span></small></span></summary>
+                <div class="more-body">
+                  <p class="field-label"><b>Spad</b> to pas dookoła bloku tekstu. Plik robi się o tyle większy z każdej strony, a blok tekstu zostaje w środku w tym samym rozmiarze. Przy tle białym lub czarnym tło wchodzi też na spad, więc po przycięciu nie zostanie biały brzeg. Przerywana linia na podglądzie to brzeg bloku — w pliku jej nie ma.</p>
+                  <div class="pill-row" id="bleedRow">
+                    <button type="button" class="pill-btn" data-bleed="0">brak</button>
+                    <button type="button" class="pill-btn" data-bleed="3">3 mm</button>
+                    <button type="button" class="pill-btn" data-bleed="5">5 mm</button>
+                    <button type="button" class="pill-btn" data-bleed="10">1 cm</button>
+                    <button type="button" class="pill-btn" data-bleed="20">2 cm</button>
+                  </div>
+                  <div>
+                    <div class="ctrl-label"><span>Własny spad (mm, z każdej strony)</span><span class="ctrl-val">0–100 mm</span></div>
+                    <div class="step-row">
+                      <button type="button" class="act-btn bleed-step" data-step="-5">−5</button>
+                      <button type="button" class="act-btn bleed-step" data-step="-1">−1</button>
+                      <input id="bleedNum" class="num-input" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="0" aria-label="Spad w milimetrach" />
+                      <button type="button" class="act-btn bleed-step" data-step="1">+1</button>
+                      <button type="button" class="act-btn bleed-step" data-step="5">+5</button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
               <details class="more">
                 <summary><span>Dokładność druku <small>teraz: <span id="dpiSummary">300 DPI</span></small></span></summary>
                 <div class="more-body">
@@ -1056,6 +1131,42 @@
                   <button class="act-btn" id="btnSizePlus" aria-label="Większe litery">+</button>
                 </div>
               </div>
+
+              <details class="more" id="moreCap">
+                <summary><span>Inicjał <small id="capSummary">wyłączony — duża pierwsza litera jak w starych księgach</small></span></summary>
+                <div class="more-body">
+                  <button class="act-btn toggle" id="btnCap">Duża pierwsza litera (inicjał)</button>
+                  <div class="more-body hidden" id="capControls" style="padding:0">
+                    <p class="field-label">Pierwsza litera tekstu wychodzi z wiersza i zajmuje kilka wierszy w dół, a tekst ją opływa.</p>
+                    <div>
+                      <div class="ctrl-label"><span>Wysokość inicjału</span><span class="ctrl-val" id="capLinesVal">3 wiersze</span></div>
+                      <div class="slider-row">
+                        <button class="act-btn" id="btnCapMinus" aria-label="Niższy inicjał">−</button>
+                        <input id="capLines" type="range" min="2" max="12" step="1" value="3" aria-label="Wysokość inicjału w wierszach" />
+                        <button class="act-btn" id="btnCapPlus" aria-label="Wyższy inicjał">+</button>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="ctrl-label"><span>Dokładna wielkość <small>(100% = równo z wierszami)</small></span><span class="ctrl-val" id="capScaleVal">100%</span></div>
+                      <div class="slider-row">
+                        <button class="act-btn" id="btnCapScaleMinus" aria-label="Mniejszy inicjał">−</button>
+                        <input id="capScale" type="range" min="50" max="200" step="5" value="100" aria-label="Dokładna wielkość inicjału w procentach" />
+                        <button class="act-btn" id="btnCapScalePlus" aria-label="Większy inicjał">+</button>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="ctrl-label"><span>Odstęp inicjału od tekstu</span><span class="ctrl-val" id="capGapVal">0,30</span></div>
+                      <input id="capGap" type="range" min="0" max="1.5" step="0.05" value="0.3" aria-label="Odstęp inicjału od tekstu" />
+                    </div>
+                    <span class="field-label">Krój inicjału:</span>
+                    <div class="font-grid" id="capFontGrid">
+                      <button type="button" class="font-btn" data-capfont="" style="grid-column: span 2; font-family: var(--font-ui); font-size: 13px; font-weight: 700;">Taki sam jak tekst</button>
+                    </div>
+                    <span class="field-label">Kolor inicjału. <b>Własny</b> otwiera paletę wszystkich kolorów.</span>
+                    <div class="choice-row" id="capChoices"></div>
+                  </div>
+                </div>
+              </details>
 
               <details class="more">
                 <summary><span>Grubość i odstępy <small>grubość liter, odstępy, wyrównanie</small></span></summary>
@@ -1105,26 +1216,14 @@
               <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
             </button>
             <div class="acc-body" id="body-color">
-              <p class="field-label">Kolor liter:</p>
-              <div class="choice-row" id="swatchRow">
-                <button type="button" class="pal-sw" data-color="#000000" style="background:#000000" title="Czarny" aria-label="Czarny"></button>
-                <button type="button" class="pal-sw" data-color="#FFFFFF" style="background:#FFFFFF" title="Biały" aria-label="Biały"></button>
-                <button type="button" class="pal-sw" data-color="#1A1A1A" style="background:#1A1A1A" title="Ciemny grafit" aria-label="Ciemny grafit"></button>
-                <button type="button" class="pal-sw" data-color="#991B1B" style="background:#991B1B" title="Czerwień" aria-label="Czerwień"></button>
-              </div>
-              <div class="color-row">
-                <label class="color-pick" title="Własny kolor — otwiera paletę">
-                  <span class="color-now" id="colorNow" style="background-color:#000000"></span>
-                  <input id="nativeColor" type="color" value="#000000" aria-label="Własny kolor liter" />
-                </label>
-                <div class="hex-box"><span>#</span><input id="hexInput" type="text" maxlength="6" value="000000" aria-label="Kod koloru liter" /></div>
-              </div>
+              <p class="field-label">Kolor liter. <b>Własny</b> otwiera paletę wszystkich kolorów.</p>
+              <div class="choice-row" id="textChoices"></div>
 
-              <p class="field-label">Tło pliku:</p>
-              <div class="opt-list" id="bgList">
-                <button class="opt-item" data-bg="transparent"><span class="opt-dot"></span><span class="opt-txt"><strong>Przezroczyste</strong><small>drukują się tylko litery — zwykle tak do DTF i DTG</small></span></button>
-                <button class="opt-item" data-bg="white"><span class="opt-dot"></span><span class="opt-txt"><strong>Białe</strong><small>biały prostokąt pod literami</small></span></button>
-                <button class="opt-item" data-bg="black"><span class="opt-dot"></span><span class="opt-txt"><strong>Czarne</strong><small>czarny prostokąt pod literami</small></span></button>
+              <p class="field-label">Tło pliku. <b>Bez tła</b> (szachownica) jest najlepsze do nadruku na materiale — drukują się tylko litery.</p>
+              <div class="choice-row" id="bgChoices"></div>
+
+              <div class="act-row">
+                <button class="act-btn" id="btnInvert" title="Jasne litery na ciemnym tle albo odwrotnie">⇄ Zamień jasne i ciemne</button>
               </div>
             </div>
           </div>
@@ -1141,7 +1240,9 @@
             </button>
             <div class="acc-body" id="body-export">
               <div class="spec-box">
-                <div><span>Rozmiar nadruku</span><span id="specCm">28 × 28 cm</span></div>
+                <div><span>Blok tekstu</span><span id="specCm">28 × 28 cm</span></div>
+                <div><span>Spady</span><span id="specBleed">brak</span></div>
+                <div><span>Cały plik</span><span id="specFileCm">28 × 28 cm</span></div>
                 <div><span>Wielkość pliku</span><span id="specPx">3307 × 3307 px</span></div>
                 <div><span>Dokładność</span><span id="specDpi">300 DPI</span></div>
                 <div><span>Czy wszystko w porządku</span><span id="specQuality" class="q-ok-txt">tak</span></div>
@@ -1189,7 +1290,7 @@
           <li><span class="acc-num">4</span><strong>Kolor liter i tło</strong></li>
           <li><span class="acc-num">5</span><strong>Pobierz plik</strong></li>
         </ol>
-        <p class="start-tip">Na podglądzie pomarańczowa ramka to brzeg nadruku. Szachownica oznacza przezroczyste tło — w pliku jej nie ma.</p>
+        <p class="start-tip">Na podglądzie pomarańczowa ramka to brzeg pliku. Szachownica oznacza „bez tła” — w pliku jej nie ma.</p>
         <button class="start-go" id="btnStartGo">Zaczynam</button>
       </div>
     </div>
@@ -1251,9 +1352,17 @@
       { name: 'Courier Prime',    group: 'classic', weights: [400, 700] }
     ];
 
-    const BG_NAMES = { transparent: 'tło przezroczyste', white: 'tło białe', black: 'tło czarne' };
-    const BG_FILE = { transparent: 'przezroczyste', white: 'biale', black: 'czarne' };
-    const COLOR_NAMES = { '#000000': 'czarne', '#FFFFFF': 'białe', '#1A1A1A': 'grafitowe', '#991B1B': 'czerwone' };
+    // Kolory do wyboru — te same listy co w Logo Studio (index.html): [wartość, nazwa pod kółkiem]
+    const BG_CHOICES = [
+      ['#f4f5f7', 'Białe'], ['#0f1115', 'Czarne'], ['#2a2e38', 'Grafit'],
+      ['#ff5500', 'Pomarańcz'], ['transparent', 'Bez tła']
+    ];
+    const TEXT_CHOICES = [
+      ['#0f1115', 'Czarny'], ['#ffffff', 'Biały'], ['#ff5500', 'Pomarańcz'],
+      ['#ef4444', 'Czerwony'], ['#facc15', 'Żółty']
+    ];
+    // Nazwy tła bez polskich znaków — do nazwy pliku
+    const BG_FILE = { '#f4f5f7': 'biale', '#0f1115': 'czarne', '#2a2e38': 'grafit', '#ff5500': 'pomarancz', transparent: 'bez-tla' };
     const ALIGN_NAMES = { 'justify-all': 'pełny blok', justify: 'justowanie', left: 'do lewej', center: 'do środka' };
 
     function generateRandomText() {
@@ -1283,11 +1392,19 @@
       lineHeight: 1.2,
       letterSpacing: 0,          // -2..10 (1 jednostka = 0,015 wielkości litery)
       align: 'justify-all',
-      color: '#000000',
-      exportBg: 'transparent',
+      color: '#0f1115',          // kolor liter (zawsze małe litery w zapisie #rrggbb)
+      exportBg: 'transparent',   // 'transparent' albo kolor #rrggbb
       isExporting: false,
-      preset: 'kwadrat'
+      preset: 'kwadrat',
+      bleedMm: 0,                // spad z każdej strony, w mm
+      dropCap: false,            // inicjał wł./wył.
+      capLines: 3,               // ile wierszy w dół zajmuje inicjał
+      capGap: 0.3,               // odstęp od tekstu (w wielkościach litery tekstu)
+      capFont: '',               // '' = taki sam krój jak tekst
+      capColor: '',              // '' = taki sam kolor jak tekst
+      capScale: 100              // dokładna wielkość inicjału w % (100 = równo z wierszami)
     };
+    let lastLayout = { capRatio: 0, capSkipped: false };
     const customFonts = [];      // nazwy wgranych krojów
     let lastExport = null;
 
@@ -1326,12 +1443,32 @@
       return s.replace('.', ',');
     }
     function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function linesWord(n) {
+      // 2 wiersze, 5 wierszy, 22 wiersze
+      const d = n % 10, t = n % 100;
+      return (d >= 2 && d <= 4 && !(t >= 12 && t <= 14)) ? 'wiersze' : 'wierszy';
+    }
     function fontInfo(name) {
       for (let i = 0; i < FONTS.length; i++) if (FONTS[i].name === name) return FONTS[i];
       return { name: name, group: 'custom', weights: [400] };
     }
     function fontString(sizePx) {
       return state.fontWeight + ' ' + sizePx + 'px "' + state.fontFamily + '", "Times New Roman", serif';
+    }
+    // Najbliższa grubość, jaką dany krój naprawdę ma
+    function weightFor(name, desired) {
+      const info = fontInfo(name);
+      if (info.variable) return clamp(desired, info.min, info.max);
+      let best = info.weights[0];
+      info.weights.forEach(function (w) {
+        if (Math.abs(w - desired) < Math.abs(best - desired)) best = w;
+      });
+      return best;
+    }
+    function capFontString(sizePx) {
+      const family = state.capFont || state.fontFamily;
+      const weight = state.capFont ? weightFor(state.capFont, state.fontWeight) : state.fontWeight;
+      return weight + ' ' + sizePx + 'px "' + family + '", "Times New Roman", serif';
     }
     function luminance(hex) {
       const h = hex.replace('#', '');
@@ -1346,7 +1483,9 @@
     function ensureFont(timeoutMs) {
       try {
         if (!document.fonts || !document.fonts.load) return Promise.resolve();
-        const load = document.fonts.load(fontString(24), 'ŻźĄąĘę').catch(function () {});
+        const loads = [document.fonts.load(fontString(24), 'ŻźĄąĘę')];
+        if (state.dropCap) loads.push(document.fonts.load(capFontString(24), 'ŻźĄąĘę'));
+        const load = Promise.all(loads).catch(function () {});
         const timeout = new Promise(function (r) { setTimeout(r, timeoutMs || 4000); });
         return Promise.race([load, timeout]);
       } catch (e) {
@@ -1361,11 +1500,23 @@
       const dpi = overrideDpi || state.dpi;
       const wCm = state.widthCm;
       const hCm = state.shape === 'square' ? state.widthCm : state.heightCm;
-      const pxW = Math.max(10, Math.round((wCm / 2.54) * dpi));
-      const pxH = Math.max(10, Math.round((hCm / 2.54) * dpi));
+      const pxPerCm = dpi / 2.54;
+      // blok tekstu
+      const blockW = Math.max(10, Math.round(wCm * pxPerCm));
+      const blockH = Math.max(10, Math.round(hCm * pxPerCm));
+      // spad dookoła → cały plik
+      const bleedCm = state.bleedMm / 10;
+      const bleedPx = Math.round(bleedCm * pxPerCm);
+      const pxW = blockW + 2 * bleedPx;
+      const pxH = blockH + 2 * bleedPx;
       const fontSizePx = state.fontSizePt * (dpi / 72);
       const mp = (pxW * pxH) / 1000000;
-      return { dpi: dpi, wCm: wCm, hCm: hCm, pxW: pxW, pxH: pxH, fontSizePx: fontSizePx, mp: mp };
+      return {
+        dpi: dpi, wCm: wCm, hCm: hCm, blockW: blockW, blockH: blockH,
+        bleedMm: state.bleedMm, bleedPx: bleedPx,
+        fileWcm: wCm + 2 * bleedCm, fileHcm: hCm + 2 * bleedCm,
+        pxW: pxW, pxH: pxH, fontSizePx: fontSizePx, mp: mp
+      };
     }
 
     function getWarnings(s) {
@@ -1376,14 +1527,20 @@
       if (s.mp > 16) {
         w.push('Plik jest bardzo duży (' + fmt(s.mp) + ' mln punktów). Telefon może go nie udźwignąć — wybierz 150 DPI w kroku 2 albo pobierz na komputerze.');
       }
-      const lum = luminance(state.color);
-      if (state.exportBg === 'white' && lum > 0.85) {
-        w.push('Jasne litery na białym tle będą prawie niewidoczne.');
-      } else if (state.exportBg === 'black' && lum < 0.12) {
-        w.push('Ciemne litery na czarnym tle będą prawie niewidoczne.');
+      if (state.exportBg !== 'transparent' && Math.abs(luminance(state.color) - luminance(state.exportBg)) < 0.2) {
+        w.push('Litery i tło mają podobną jasność — litery będą słabo widoczne. Spróbuj przycisku ⇄ Zamień jasne i ciemne w kroku 4.');
+      }
+      if (state.dropCap && state.capColor && state.exportBg !== 'transparent' &&
+          Math.abs(luminance(state.capColor) - luminance(state.exportBg)) < 0.2) {
+        w.push('Inicjał ma kolor podobny do tła — będzie słabo widoczny.');
       }
       if (!state.text.trim()) {
         w.push('Brak tekstu — plik będzie pusty. Wpisz coś w kroku 1.');
+      }
+      if (state.dropCap && lastLayout.capSkipped) {
+        w.push('Pierwsze słowo nie zawiera litery, więc inicjał się nie pojawi.');
+      } else if (state.dropCap && lastLayout.capRatio > 0.6) {
+        w.push('Inicjał zajmuje ponad połowę szerokości bloku — zmniejsz jego wysokość w kroku 3.');
       }
       return w;
     }
@@ -1410,16 +1567,9 @@
       }
     }
 
-    function layoutLines(ctx, rawText, maxWidth, maxLines, loop, spacingPx) {
-      const cleaned = (rawText || '').replace(/\s+/g, ' ').trim();
-      if (!cleaned) return [];
-
-      // Array.from dzieli na prawdziwe znaki (także emoji), a nie na połówki
-      const baseWords = cleaned.split(' ').map(function (w) {
-        const chars = Array.from(w);
-        return { chars: chars, width: measureWordWidth(ctx, chars, spacingPx) };
-      });
-      const spaceWidth = ctx.measureText(' ').width + spacingPx;
+    // firstPass: słowa za pierwszym razem (przy inicjale pierwsze słowo bez pierwszej litery),
+    // baseWords: pełne słowa do powtarzania. lineWidth(i) = szerokość wiersza nr i.
+    function layoutLines(firstPass, baseWords, loop, maxLines, lineWidth, spaceWidth) {
       const lines = [];
       let currentLine = [];
       let currentWidth = 0;
@@ -1428,11 +1578,14 @@
 
       while (lines.length < maxLines && safety < 40000) {
         safety++;
-        if (!loop && wordIdx >= baseWords.length) {
+        let word = null;
+        if (wordIdx < firstPass.length) word = firstPass[wordIdx];
+        else if (loop && baseWords.length) word = baseWords[(wordIdx - firstPass.length) % baseWords.length];
+        if (!word) {
           if (currentLine.length > 0) lines.push(currentLine);
           break;
         }
-        const word = baseWords[wordIdx % baseWords.length];
+        const maxWidth = lineWidth(lines.length);
         if (currentLine.length === 0) {
           currentLine.push(word);
           currentWidth = word.width;
@@ -1450,7 +1603,7 @@
       return lines;
     }
 
-    function renderToCanvas(canvas, renderScale, bgMode, overrideDpi) {
+    function renderToCanvas(canvas, renderScale, bgMode, overrideDpi, guides) {
       const s = getSpecs(overrideDpi);
       const outW = Math.max(10, Math.round(s.pxW * renderScale));
       const outH = Math.max(10, Math.round(s.pxH * renderScale));
@@ -1463,10 +1616,16 @@
       ctx.save();
       ctx.scale(outW / s.pxW, outH / s.pxH);
       ctx.clearRect(0, 0, s.pxW, s.pxH);
-      if (bgMode === 'white' || bgMode === 'black') {
-        ctx.fillStyle = bgMode === 'white' ? '#FFFFFF' : '#000000';
+      if (bgMode && bgMode !== 'transparent') {
+        ctx.fillStyle = bgMode;
         ctx.fillRect(0, 0, s.pxW, s.pxH);
       }
+
+      // Od tego miejsca liczymy w układzie bloku tekstu (spad jest dookoła)
+      ctx.translate(s.bleedPx, s.bleedPx);
+      const W = s.blockW;
+      const H = s.blockH;
+      const info = { capRatio: 0, capSkipped: false };
 
       const fontSizePx = s.fontSizePx;
       const spacingPx = fontSizePx * (state.letterSpacing * 0.015);
@@ -1476,21 +1635,85 @@
       ctx.textAlign = 'left';
 
       const lineHeightPx = fontSizePx * state.lineHeight;
-      const maxLines = Math.max(1, Math.floor((s.pxH - fontSizePx) / lineHeightPx) + 1);
-      const lines = layoutLines(ctx, state.text, s.pxW, maxLines, state.loopText, spacingPx);
+      const maxLines = Math.max(1, Math.floor((H - fontSizePx) / lineHeightPx) + 1);
+      const fullStep = maxLines > 1 ? (H - fontSizePx) / (maxLines - 1) : lineHeightPx;
+      const cleaned = (state.text || '').replace(/\s+/g, ' ').trim();
 
-      if (lines.length > 0) {
-        // Pełne wiersze rozkładamy równo od górnej do dolnej krawędzi bloku
-        let stepY = lineHeightPx;
-        if (lines.length === maxLines && lines.length > 1) {
-          stepY = (s.pxH - fontSizePx) / (lines.length - 1);
+      if (cleaned) {
+        // Array.from dzieli na prawdziwe znaki (także emoji), a nie na połówki
+        const mkWord = function (chars) {
+          return { chars: chars, width: measureWordWidth(ctx, chars, spacingPx) };
+        };
+        const baseWords = cleaned.split(' ').map(function (w) { return mkWord(Array.from(w)); });
+        const spaceWidth = ctx.measureText(' ').width + spacingPx;
+
+        // --- Inicjał: pierwsza litera (razem z ewentualnym cudzysłowem przed nią) ---
+        let capStr = '';
+        let firstPass = baseWords;
+        if (state.dropCap) {
+          const fw = baseWords[0].chars;
+          let k = 0;
+          while (k < fw.length && !/[\p{L}\p{N}]/u.test(fw[k])) k++;
+          if (k < fw.length) {
+            capStr = fw.slice(0, k + 1).join('');
+            const rest = fw.slice(k + 1);
+            firstPass = (rest.length ? [mkWord(rest)] : []).concat(baseWords.slice(1));
+          } else {
+            info.capSkipped = true;
+          }
         }
-        const normalSpace = ctx.measureText(' ').width + spacingPx;
 
+        // Położenie i wielkość inicjału: góra = góra wielkiej litery w 1. wierszu,
+        // dół = linia pisma w wierszu nr capLines
+        const mH = ctx.measureText('H');
+        const capTopOff = isFinite(mH.actualBoundingBoxAscent) ? -mH.actualBoundingBoxAscent : 0.15 * fontSizePx;
+        const baseOff = isFinite(mH.actualBoundingBoxDescent) ? mH.actualBoundingBoxDescent : 0.8 * fontSizePx;
+        function computeCap(stepY) {
+          if (!capStr) return null;
+          const top = capTopOff;
+          const bottom = (state.capLines - 1) * stepY + baseOff;
+          ctx.save();
+          ctx.font = capFontString(100);
+          ctx.textBaseline = 'alphabetic';
+          const m = ctx.measureText(capStr);
+          ctx.restore();
+          const asc = (isFinite(m.actualBoundingBoxAscent) && m.actualBoundingBoxAscent > 1) ? m.actualBoundingBoxAscent : 70;
+          const left = isFinite(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : 0;
+          const right = isFinite(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width;
+          // Przy 100% inicjał sięga dokładnie od 1. do ostatniego wybranego wiersza;
+          // inna wartość powiększa go lub zmniejsza, z górą w tym samym miejscu
+          const size = 100 * (bottom - top) / asc * (state.capScale / 100);
+          const k = size / 100;
+          const inkW = (left + right) * k;
+          const capBottom = top + asc * k;
+          // Ile wierszy musi go opływać: każdy, którego wielkie litery zaczynają się nad dołem inicjału
+          let lines = 0;
+          while (lines < 200 && lines * stepY + capTopOff < capBottom - 0.1 * fontSizePx) lines++;
+          return { size: size, x: left * k, baseline: capBottom, indent: inkW + state.capGap * fontSizePx, lines: Math.max(1, lines) };
+        }
+        function doLayout(cap) {
+          const lw = function (i) { return cap && i < cap.lines ? Math.max(1, W - cap.indent) : W; };
+          return layoutLines(firstPass, baseWords, state.loopText, maxLines, lw, spaceWidth);
+        }
+
+        // Wiersze bloku są rozciągane w pionie, gdy go wypełniają — inicjał musi to uwzględnić
+        let stepY = state.loopText ? fullStep : lineHeightPx;
+        let cap = computeCap(stepY);
+        let lines = doLayout(cap);
+        const realStep = (lines.length === maxLines && lines.length > 1) ? fullStep : lineHeightPx;
+        if (cap && realStep !== stepY) {
+          cap = computeCap(realStep);
+          lines = doLayout(cap);
+        }
+        stepY = (lines.length === maxLines && lines.length > 1) ? fullStep : lineHeightPx;
+
+        const normalSpace = spaceWidth;
         for (let i = 0; i < lines.length; i++) {
           const words = lines[i];
           const y = i * stepY;
           const isLast = i === lines.length - 1;
+          const x0 = cap && i < cap.lines ? cap.indent : 0;
+          const lineW = W - x0;
           let totalWordsW = 0;
           for (let w = 0; w < words.length; w++) totalWordsW += words[w].width;
           const naturalW = totalWordsW + normalSpace * Math.max(0, words.length - 1);
@@ -1499,23 +1722,45 @@
             (state.align === 'justify-all' || (state.align === 'justify' && !isLast));
 
           if (shouldJustify) {
-            const gap = (s.pxW - totalWordsW) / (words.length - 1);
-            let curX = 0;
+            const gap = (lineW - totalWordsW) / (words.length - 1);
+            let curX = x0;
             for (let w = 0; w < words.length; w++) {
               drawWord(ctx, words[w].chars, curX, y, spacingPx);
               curX += words[w].width + gap;
             }
           } else {
-            let curX = state.align === 'center' ? (s.pxW - naturalW) / 2 : 0;
+            let curX = state.align === 'center' ? x0 + (lineW - naturalW) / 2 : x0;
             for (let w = 0; w < words.length; w++) {
               drawWord(ctx, words[w].chars, curX, y, spacingPx);
               curX += words[w].width + normalSpace;
             }
           }
         }
+
+        if (cap) {
+          ctx.save();
+          ctx.font = capFontString(cap.size);
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = state.capColor || state.color;
+          ctx.fillText(capStr, cap.x, cap.baseline);
+          ctx.restore();
+          info.capRatio = cap.indent / W;
+        }
       }
+
+      // Tylko w podglądzie: przerywana linia = brzeg bloku (gdy jest spad)
+      if (guides && s.bleedPx > 0) {
+        const px = s.pxW / canvas.width; // jeden punkt ekranu w jednostkach pliku
+        ctx.save();
+        ctx.strokeStyle = '#ff5500';
+        ctx.lineWidth = 1.5 * px;
+        ctx.setLineDash([6 * px, 4 * px]);
+        ctx.strokeRect(0, 0, W, H);
+        ctx.restore();
+      }
+
       ctx.restore();
-      return true;
+      return info;
     }
 
     /* =====================================================================
@@ -1546,14 +1791,16 @@
       // Rysujemy tyle punktów, ile ekran naprawdę pokazuje (ostro także na telefonie)
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const scale = Math.min(1, (cssW * dpr) / s.pxW);
-      renderToCanvas(canvas, scale, 'transparent');
+      lastLayout = renderToCanvas(canvas, scale, 'transparent', null, true) || lastLayout;
 
-      canvas.classList.remove('bg-checker', 'bg-white', 'bg-black', 'dark');
-      if (state.exportBg === 'white') canvas.classList.add('bg-white');
-      else if (state.exportBg === 'black') canvas.classList.add('bg-black');
-      else {
+      // Tło pokazujemy przez CSS (płótno podglądu jest przezroczyste)
+      canvas.classList.remove('bg-checker', 'dark');
+      canvas.style.backgroundColor = '';
+      if (state.exportBg === 'transparent') {
         canvas.classList.add('bg-checker');
         if (luminance(state.color) > 0.7) canvas.classList.add('dark');
+      } else {
+        canvas.style.backgroundColor = state.exportBg;
       }
       syncInfo(s);
     }
@@ -1564,9 +1811,10 @@
     function syncInfo(s) {
       const warnings = getWarnings(s);
       const sizeTxt = fmt(s.wCm) + ' × ' + fmt(s.hCm) + ' cm';
+      const bleedTxt = s.bleedMm > 0 ? 'spad ' + fmt(s.bleedMm) + ' mm' : '';
 
       const tag = $('stageTag');
-      tag.textContent = sizeTxt + ' • ' + s.dpi + ' DPI' + (warnings.length ? ' • ⚠ uwaga' : '');
+      tag.textContent = sizeTxt + (bleedTxt ? ' + ' + bleedTxt : '') + ' • ' + s.dpi + ' DPI' + (warnings.length ? ' • ⚠ uwaga' : '');
       tag.className = 'stage-tag ' + (warnings.length ? 'q-warn' : 'q-ok');
 
       const words = state.text.trim() ? state.text.trim().split(/\s+/).length : 0;
@@ -1575,13 +1823,20 @@
         (state.loopText ? ', powtarzany' : '');
       $('subText').classList.toggle('warn', !words);
 
-      $('subFormat').textContent = 'teraz: ' + sizeTxt + ', ' + s.dpi + ' DPI';
+      $('subFormat').textContent = 'teraz: ' + sizeTxt + ', ' + s.dpi + ' DPI' + (bleedTxt ? ', ' + bleedTxt : '');
       $('dpiSummary').textContent = s.dpi + ' DPI';
-      $('subFont').textContent = state.fontFamily + ', ' + fmt(state.fontSizePt) + ' pt, ' + ALIGN_NAMES[state.align];
-      const colorName = COLOR_NAMES[state.color.toUpperCase()] || ('kolor #' + state.color.slice(1).toUpperCase());
-      $('subColor').textContent = colorName + ' litery, ' + BG_NAMES[state.exportBg];
+      $('bleedSummary').textContent = bleedTxt ? fmt(s.bleedMm) + ' mm' : 'brak';
+      $('subFont').textContent = state.fontFamily + ', ' + fmt(state.fontSizePt) + ' pt, ' + ALIGN_NAMES[state.align] +
+        (state.dropCap ? ', inicjał' : '');
+      $('capSummary').textContent = state.dropCap
+        ? 'włączony: ' + state.capLines + ' ' + linesWord(state.capLines) + ', ' + (state.capFont || 'krój jak tekst')
+        : 'wyłączony — duża pierwsza litera jak w starych księgach';
+      $('subColor').textContent = 'litery: ' + nameOf(TEXT_CHOICES, state.color, 'własny') +
+        ', tło: ' + nameOf(BG_CHOICES, state.exportBg, 'własne');
 
       $('specCm').textContent = sizeTxt;
+      $('specBleed').textContent = s.bleedMm > 0 ? fmt(s.bleedMm) + ' mm z każdej strony' : 'brak';
+      $('specFileCm').textContent = fmt(s.fileWcm, 2) + ' × ' + fmt(s.fileHcm, 2) + ' cm';
       $('specPx').textContent = s.pxW + ' × ' + s.pxH + ' px';
       $('specDpi').textContent = s.dpi + ' DPI';
       const q = $('specQuality');
@@ -1704,6 +1959,20 @@
       document.querySelectorAll('#dpiRow .pill-btn').forEach(function (b) {
         b.classList.toggle('active', parseInt(b.dataset.dpi, 10) === state.dpi);
       });
+      document.querySelectorAll('#bleedRow .pill-btn').forEach(function (b) {
+        b.classList.toggle('active', parseFloat(b.dataset.bleed) === state.bleedMm);
+      });
+      if (document.activeElement !== $('bleedNum')) $('bleedNum').value = state.bleedMm;
+    }
+
+    function setBleed(v) {
+      const num = parseFloat(String(v).replace(',', '.'));
+      if (isNaN(num)) { syncSizeUI(); return; }
+      const c = Math.round(clamp(num, 0, 100) * 2) / 2;
+      if (c !== num) showToast('Spad: od 0 do 100 mm', 'warn');
+      state.bleedMm = c;
+      syncSizeUI();
+      schedulePreview();
     }
 
     function setWidth(v) {
@@ -1764,6 +2033,14 @@
       syncSizeUI();
       schedulePreview();
     });
+    $('bleedRow').addEventListener('click', function (e) {
+      const btn = e.target.closest('.pill-btn');
+      if (btn) setBleed(btn.dataset.bleed);
+    });
+    document.querySelectorAll('.bleed-step').forEach(function (b) {
+      b.addEventListener('click', function () { setBleed(state.bleedMm + parseFloat(b.dataset.step)); });
+    });
+    $('bleedNum').addEventListener('change', function () { setBleed(this.value); });
 
     /* =====================================================================
        KROK 3: LITERY
@@ -1779,14 +2056,44 @@
       b.addEventListener('click', function () { selectFont(name); });
       container.appendChild(b);
     }
+    // Przyciski krojów dla inicjału — ten sam zestaw co dla tekstu
+    function makeCapFontButton(name) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'font-btn';
+      b.dataset.capfont = name;
+      b.style.fontFamily = '"' + name + '", "Times New Roman", serif';
+      b.textContent = name;
+      b.title = name;
+      $('capFontGrid').appendChild(b);
+    }
     FONTS.forEach(function (f) {
       makeFontButton(f.name, f.group === 'gothic' ? $('fontGridGothic') : $('fontGridClassic'));
+      makeCapFontButton(f.name);
     });
 
+    function syncCapUI() {
+      $('btnCap').classList.toggle('on', state.dropCap);
+      $('capControls').classList.toggle('hidden', !state.dropCap);
+      $('capLines').value = state.capLines;
+      $('capLinesVal').textContent = state.capLines + ' ' + linesWord(state.capLines);
+      $('capGap').value = state.capGap;
+      $('capGapVal').textContent = state.capGap.toFixed(2).replace('.', ',');
+      document.querySelectorAll('#capFontGrid .font-btn').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.capfont === state.capFont);
+      });
+      $('capScale').value = state.capScale;
+      $('capScaleVal').textContent = state.capScale + '%';
+      markChoice('capChoices', state.capColor);
+      const same = document.querySelector('#capChoices .sw.same');
+      if (same) same.style.background = state.color;
+    }
+
     function syncFontUI() {
-      document.querySelectorAll('.font-btn').forEach(function (b) {
+      document.querySelectorAll('.font-btn[data-font]').forEach(function (b) {
         b.classList.toggle('on', b.dataset.font === state.fontFamily);
       });
+      syncCapUI();
       const info = fontInfo(state.fontFamily);
       const slider = $('fontWeight');
       if (info.variable) {
@@ -1820,16 +2127,7 @@
 
     // Grubość dopasowana do tego, co krój naprawdę ma (inaczej suwak "nic nie robił")
     function fitWeightToFont() {
-      const info = fontInfo(state.fontFamily);
-      if (info.variable) {
-        state.fontWeight = clamp(state.fontWeight, info.min, info.max);
-      } else {
-        let best = info.weights[0];
-        info.weights.forEach(function (w) {
-          if (Math.abs(w - state.fontWeight) < Math.abs(best - state.fontWeight)) best = w;
-        });
-        state.fontWeight = best;
-      }
+      state.fontWeight = weightFor(state.fontFamily, state.fontWeight);
     }
 
     function refreshFontThenPreview() {
@@ -1883,6 +2181,41 @@
       schedulePreview();
     });
 
+    // Inicjał
+    $('btnCap').addEventListener('click', function () {
+      state.dropCap = !state.dropCap;
+      syncCapUI();
+      refreshFontThenPreview();
+    });
+    function setCapLines(n) {
+      state.capLines = clamp(Math.round(n), 2, 12);
+      syncCapUI();
+      schedulePreview();
+    }
+    $('capLines').addEventListener('input', function () { setCapLines(parseInt(this.value, 10)); });
+    $('btnCapMinus').addEventListener('click', function () { setCapLines(state.capLines - 1); });
+    $('btnCapPlus').addEventListener('click', function () { setCapLines(state.capLines + 1); });
+    $('capGap').addEventListener('input', function () {
+      state.capGap = parseFloat(this.value);
+      syncCapUI();
+      schedulePreview();
+    });
+    $('capFontGrid').addEventListener('click', function (e) {
+      const b = e.target.closest('.font-btn');
+      if (!b) return;
+      state.capFont = b.dataset.capfont;
+      syncCapUI();
+      refreshFontThenPreview();
+    });
+    function setCapScale(v) {
+      state.capScale = clamp(Math.round(v / 5) * 5, 50, 200);
+      syncCapUI();
+      schedulePreview();
+    }
+    $('capScale').addEventListener('input', function () { setCapScale(parseFloat(this.value)); });
+    $('btnCapScaleMinus').addEventListener('click', function () { setCapScale(state.capScale - 5); });
+    $('btnCapScalePlus').addEventListener('click', function () { setCapScale(state.capScale + 5); });
+
     // Własny plik kroju
     $('btnUploadFont').addEventListener('click', function () { $('customFontInput').click(); });
     $('customFontInput').addEventListener('change', async function (e) {
@@ -1909,6 +2242,7 @@
         $('customFontLabel').classList.remove('hidden');
         $('fontGridCustom').classList.remove('hidden');
         makeFontButton(name, $('fontGridCustom'));
+        makeCapFontButton(name);
         selectFont(name);
         showToast('Dodano krój: ' + name, 'success');
       } catch (err) {
@@ -1919,41 +2253,107 @@
     /* =====================================================================
        KROK 4: KOLOR I TŁO
        ===================================================================== */
+    /* Kółka z kolorami — ta sama zasada co w Logo Studio (index.html):
+       kółko z nazwą pod spodem, na końcu "Własny" z paletą wszystkich kolorów;
+       kolor spoza listy podświetla "Własny". */
+    function buildChoices(boxId, list, onPick, withCustom, customLabel) {
+      const box = $(boxId);
+      box.innerHTML = '';
+      list.forEach(function (item) {
+        const value = item[0], name = item[1];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice';
+        b.dataset.value = value;
+        b.title = name;
+        const sw = document.createElement('span');
+        sw.className = 'sw' + (value === 'transparent' ? ' checker' : '') + (value === '' ? ' same' : '');
+        if (value === '') sw.textContent = 'A';
+        else if (value !== 'transparent') sw.style.background = value;
+        b.appendChild(sw);
+        b.appendChild(document.createTextNode(name));
+        b.addEventListener('click', function () { onPick(value); });
+        box.appendChild(b);
+      });
+      if (withCustom) {
+        const wrap = document.createElement('label');
+        wrap.className = 'choice';
+        wrap.dataset.value = 'custom';
+        wrap.title = customLabel;
+        const sw = document.createElement('span');
+        sw.className = 'sw rainbow';
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.setAttribute('aria-label', customLabel);
+        input.addEventListener('input', function () { onPick(input.value); });
+        wrap.appendChild(sw);
+        wrap.appendChild(document.createTextNode('Własny'));
+        wrap.appendChild(input);
+        box.appendChild(wrap);
+      }
+    }
+    function markChoice(boxId, value) {
+      let matched = false;
+      document.querySelectorAll('#' + boxId + ' .choice').forEach(function (b) {
+        const on = b.dataset.value === value;
+        if (on) matched = true;
+        b.classList.toggle('active', on);
+      });
+      const custom = document.querySelector('#' + boxId + ' .choice[data-value="custom"]');
+      if (custom) {
+        if (!matched) custom.classList.add('active');
+        const inp = custom.querySelector('input');
+        if (inp && /^#[0-9a-f]{6}$/.test(value)) inp.value = value;
+      }
+    }
+    function nameOf(list, value, fallback) {
+      for (let i = 0; i < list.length; i++) if (list[i][0] === value) return list[i][1].toLowerCase();
+      return fallback;
+    }
+
     function setColor(hex) {
-      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
-      state.color = hex.toUpperCase();
+      state.color = hex.toLowerCase();
       syncColorUI();
+      schedulePreview();
+    }
+    function setBg(value) {
+      state.exportBg = value === 'transparent' ? value : value.toLowerCase();
+      syncColorUI();
+      schedulePreview();
+    }
+    function setCapColor(value) {
+      state.capColor = value ? value.toLowerCase() : '';
+      syncCapUI();
       schedulePreview();
     }
     function syncColorUI() {
-      $('colorNow').style.backgroundColor = state.color;
-      $('nativeColor').value = state.color.toLowerCase();
-      if (document.activeElement !== $('hexInput')) $('hexInput').value = state.color.slice(1);
-      document.querySelectorAll('#swatchRow .pal-sw').forEach(function (sw) {
-        sw.classList.toggle('active', sw.dataset.color.toUpperCase() === state.color);
-      });
-      document.querySelectorAll('#bgList .opt-item').forEach(function (b) {
-        b.classList.toggle('on', b.dataset.bg === state.exportBg);
-      });
+      markChoice('textChoices', state.color);
+      markChoice('bgChoices', state.exportBg);
+      syncCapUI(); // kółko "Jak tekst" pokazuje kolor liter
     }
-    $('swatchRow').addEventListener('click', function (e) {
-      const sw = e.target.closest('.pal-sw');
-      if (sw) setColor(sw.dataset.color);
-    });
-    $('nativeColor').addEventListener('input', function () { setColor(this.value); });
-    $('hexInput').addEventListener('input', function () {
-      const v = this.value.replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
-      if (v !== this.value) this.value = v;
-      if (v.length === 6) setColor('#' + v);
-    });
-    $('hexInput').addEventListener('blur', function () { this.value = state.color.slice(1); });
-    $('bgList').addEventListener('click', function (e) {
-      const btn = e.target.closest('.opt-item');
-      if (!btn) return;
-      state.exportBg = btn.dataset.bg;
+
+    // ⇄ jak w Logo Studio: przy jasnym/ciemnym tle zamienia tło i litery,
+    // przy pomarańczowym lub bez tła odwraca tylko litery (biały ↔ czarny)
+    function invertContrast() {
+      const isDark = state.exportBg === '#0f1115' || state.exportBg === '#2a2e38';
+      const isLight = state.exportBg === '#f4f5f7';
+      if (isDark || isLight) {
+        state.exportBg = isDark ? '#f4f5f7' : '#0f1115';
+        state.color = isDark ? '#0f1115' : '#ffffff';
+      } else {
+        state.color = state.color === '#ffffff' ? '#0f1115' : '#ffffff';
+      }
+      if (state.capColor === '#ffffff' || state.capColor === '#0f1115') {
+        state.capColor = state.capColor === '#ffffff' ? '#0f1115' : '#ffffff';
+      }
       syncColorUI();
       schedulePreview();
-    });
+    }
+
+    buildChoices('textChoices', TEXT_CHOICES, setColor, true, 'Własny kolor liter');
+    buildChoices('bgChoices', BG_CHOICES, setBg, true, 'Własny kolor tła');
+    buildChoices('capChoices', [['', 'Jak tekst']].concat(TEXT_CHOICES), setCapColor, true, 'Własny kolor inicjału');
+    $('btnInvert').addEventListener('click', invertContrast);
 
     /* =====================================================================
        PNG Z ZAPISANYM ROZMIAREM (fragment "pHYs" = punkty na metr)
@@ -2037,7 +2437,8 @@
 
       const blob = new Blob([setPngDpi(await raw.arrayBuffer(), s.dpi)], { type: 'image/png' });
       const filename = 'blok-' + fmt(s.wCm).replace(',', '.') + 'x' + fmt(s.hCm).replace(',', '.') +
-        'cm-' + s.dpi + 'dpi-' + BG_FILE[state.exportBg] + '.png';
+        'cm-' + (s.bleedMm > 0 ? 'spad' + fmt(s.bleedMm).replace(',', '.') + 'mm-' : '') +
+        s.dpi + 'dpi-' + (BG_FILE[state.exportBg] || 'tlo-' + state.exportBg.slice(1)) + '.png';
 
       if (lastExport && lastExport.url) {
         const old = lastExport.url;
@@ -2055,7 +2456,8 @@
         ? fmt(asset.blob.size / 1048576) + ' MB'
         : Math.round(asset.blob.size / 1024) + ' KB';
       const img = $('resultImg');
-      img.className = asset.bg === 'transparent' ? ('bg-checker' + (asset.light ? ' dark' : '')) : 'bg-' + asset.bg;
+      img.className = asset.bg === 'transparent' ? ('bg-checker' + (asset.light ? ' dark' : '')) : '';
+      img.style.backgroundColor = asset.bg === 'transparent' ? '' : asset.bg;
       img.src = asset.url;
       const link = $('resultLink');
       link.href = asset.url;
