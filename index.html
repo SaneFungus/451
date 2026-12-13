@@ -652,21 +652,9 @@
     .start-box { user-select: text; -webkit-user-select: text; gap: 12px; }
     .start-box h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
     .start-lead { font-size: 14px; line-height: 1.5; color: var(--text-main); }
-    .start-where {
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--text-muted);
-      background: var(--bg-app);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .start-where b { color: var(--text-main); }
-    .start-steps { list-style: none; display: flex; flex-direction: column; gap: 9px; }
-    .start-steps li { display: flex; gap: 11px; align-items: flex-start; }
-    .start-steps .acc-num { margin-top: 1px; }
-    .start-steps strong { display: block; font-size: 14px; margin-bottom: 2px; }
-    .start-steps span { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+    .start-steps { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .start-steps li { display: flex; gap: 12px; align-items: center; }
+    .start-steps strong { font-size: 15px; }
     .start-go {
       height: 50px;
       border-radius: 12px;
@@ -860,18 +848,14 @@
           <h2 id="startTitle">Witaj w Logo Studio 451°</h2>
           <button class="modal-close" onclick="closeStart()" aria-label="Zamknij">✕</button>
         </div>
-        <p class="start-lead">Tu przygotujesz logo 451° do nadruku — np. na koszulkę albo bluzę. Logo jest gotowe; Ty wybierasz tylko <b>kolory</b> i <b>podpis</b>, a potem pobierasz plik.</p>
-        <div class="start-where">
-          <b>Gdzie patrzeć:</b> u góry jest <b>podgląd</b> — pokazuje każdą zmianę od razu. Pod nim są <b>4 kroki</b>; dotknij kroku (przycisk <b>Rozwiń ▾</b>), żeby zobaczyć jego opcje, i jeszcze raz (<b>Zwiń ▴</b>), żeby go schować.
-        </div>
+        <p class="start-lead">Przygotuj logo 451° do nadruku w 4 krokach:</p>
         <ol class="start-steps">
-          <li><span class="acc-num">1</span><div><strong>Zmień tło</strong><span>Kolor za logo. Do nadruku wybierz „Bez tła” (szachownica).</span></div></li>
-          <li><span class="acc-num">2</span><div><strong>Zmień kolor logo</strong><span>Dotknij kółka z kolorem. „Zamień jasne i ciemne” odwraca logo i tło.</span></div></li>
-          <li><span class="acc-num">3</span><div><strong>Zmień podpis</strong><span>Napis pod logo. Naciśnij „🎲 Losuj hasło” albo wpisz swój tekst. Podpis ma zawsze kolor logo.</span></div></li>
-          <li><span class="acc-num">4</span><div><strong>Pobierz plik</strong><span>„Na telefon” — obrazek PNG. „Do druku” — PDF dla drukarni (30 cm, 300 dpi).</span></div></li>
+          <li><span class="acc-num">1</span><strong>Zmień tło</strong></li>
+          <li><span class="acc-num">2</span><strong>Zmień kolor logo</strong></li>
+          <li><span class="acc-num">3</span><strong>Zmień podpis</strong></li>
+          <li><span class="acc-num">4</span><strong>Pobierz plik</strong></li>
         </ol>
-        <p class="note">Przycisk <b>?</b> u góry otwiera tę instrukcję ponownie. Ustawienia zapisują się same na tym urządzeniu.</p>
-        <button class="start-go" onclick="closeStart(true)">Zaczynam — krok 1</button>
+        <button class="start-go" onclick="closeStart(true)">Zaczynam</button>
       </div>
     </div>
 

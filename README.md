@@ -9,8 +9,8 @@ Nic nie jest wysyłane na serwer. Ustawienia zapisują się tylko w przeglądarc
 
 ## Jak to działa
 
-Przy pierwszej wizycie otwiera się **karta startowa**, która tłumaczy, gdzie patrzeć
-i co robić. Później otwiera ją przycisk **?** w górnym pasku.
+Przy pierwszej wizycie otwiera się krótka **karta startowa** z listą 4 kroków.
+Później otwiera ją przycisk **?** w górnym pasku.
 
 U góry jest **podgląd** — każdą zmianę widać od razu. Pod nim są **4 kroki**.
 Każdy krok ma po prawej przycisk **Rozwiń ▾**; po rozwinięciu zmienia się on w **Zwiń ▴**
