@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Typografia — Blok do Druku</title>
+
+    <!-- Google Fonts: Interfejs (Lexend, Azeret Mono) + Czcionki Gotyckie (latin-ext / PL) i Klasyczne -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Azeret+Mono:wght@400;500;600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Grenze+Gotisch:wght@100..900&family=Jacquard+24&family=Lexend:wght@400;500;600;700&family=MedievalSharp&family=Pirata+One&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Texturina:ital,opsz,wght@0,12..72,100..900;1,12..72,100..900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           DESIGN TOKENS — GRAFIT (CIEMNY) I CIEPŁY PAPIER (JASNY)
+           ========================================================================== */
+        :root,
+        [data-theme="dark"] {
+            --bg-app: #121215;
+            --bg-panel: #1b1b20;
+            --bg-elevated: #24242b;
+            --bg-input: #121215;
+            --border: #2e2e36;
+            --border-strong: #43434e;
+            --text-primary: #f0efe9;
+            --text-secondary: #a8a7a0;
+            --text-muted: #76756f;
+            --accent: #e07b39;
+            --accent-hover: #eb8a4a;
+            --accent-text: #121215;
+            --warn-bg: rgba(224, 123, 57, 0.14);
+            --warn-border: rgba(224, 123, 57, 0.45);
+            --warn-text: #f6b88e;
+            --err-bg: rgba(220, 38, 38, 0.16);
+            --err-border: rgba(220, 38, 38, 0.55);
+            --err-text: #fca5a5;
+            --ok-dot: #4ade80;
+            --shadow-canvas: 0 18px 48px rgba(0, 0, 0, 0.55);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --font-ui: 'Lexend', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Azeret Mono', ui-monospace, monospace;
+        }
+
+        [data-theme="light"] {
+            --bg-app: #f3efe6;
+            --bg-panel: #fcfaf5;
+            --bg-elevated: #efeae0;
+            --bg-input: #ffffff;
+            --border: #dcd5c7;
+            --border-strong: #bfb6a4;
+            --text-primary: #1a1917;
+            --text-secondary: #58544b;
+            --text-muted: #7e796d;
+            --accent: #b85418;
+            --accent-hover: #9d4512;
+            --accent-text: #fcfaf5;
+            --warn-bg: rgba(184, 84, 24, 0.09);
+            --warn-border: rgba(184, 84, 24, 0.38);
+            --warn-text: #8c3d0e;
+            --err-bg: rgba(185, 28, 28, 0.10);
+            --err-border: rgba(185, 28, 28, 0.45);
+            --err-text: #991b1b;
+            --ok-dot: #16a34a;
+            --shadow-canvas: 0 16px 38px rgba(26, 25, 23, 0.12);
+        }
+
+        /* ==========================================================================
+           RESET I BAZA
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 14px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, input, select, textarea {
+            touch-action: manipulation;
+        }
+
+        /* Pasek diagnostyczny — widoczny wyłącznie przy nieoczekiwanym błędzie */
+        .diag-bar {
+            display: none;
+            background-color: var(--err-bg);
+            border-bottom: 1px solid var(--err-border);
+            color: var(--err-text);
+            padding: 10px 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            word-break: break-word;
+        }
+
+        .diag-bar.is-visible {
+            display: block;
+        }
+
+        /* ==========================================================================
+           NAGŁÓWEK GŁÓWNY
+           ========================================================================== */
+        .top-header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-sub {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+
+        .theme-btn {
+            min-height: 44px;
+            padding: 0 12px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent);
+        }
+
+        /* ==========================================================================
+           UKŁAD RESPONSIVNY (MOBILE: PODGLĄD U GÓRY / DESKTOP: 2 KOLUMNY)
+           ========================================================================== */
+        .layout {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .preview-pane {
+            padding: 14px 14px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background-color: var(--bg-app);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .controls-pane {
+            padding: 14px 14px 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 1024px) {
+            .layout {
+                flex-direction: row-reverse;
+                align-items: flex-start;
+            }
+            .controls-pane {
+                width: 420px;
+                flex-shrink: 0;
+                border-right: 1px solid var(--border);
+                background-color: var(--bg-panel);
+                min-height: calc(100vh - 61px);
+                padding: 16px 18px 40px;
+            }
+            .preview-pane {
+                flex: 1;
+                position: sticky;
+                top: 61px;
+                min-height: calc(100vh - 61px);
+                justify-content: center;
+                padding: 24px 32px;
+                border-bottom: none;
+            }
+        }
+
+        /* ==========================================================================
+           PASEK TECHNICZNY I PŁÓTNO PODGLĄDU
+           ========================================================================== */
+        .tech-bar {
+            width: 100%;
+            max-width: 720px;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .tech-metrics {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .guard-pill {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .guard-pill.is-ok .guard-dot {
+            background-color: var(--ok-dot);
+        }
+
+        .guard-pill.is-warn {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .guard-pill.is-warn .guard-dot {
+            background-color: var(--accent);
+        }
+
+        .guard-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .canvas-stage {
+            position: relative;
+            max-width: 100%;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-canvas);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+        }
+
+        .canvas-stage.bg-checker {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(45deg, #d8dce3 25%, transparent 25%),
+                linear-gradient(-45deg, #d8dce3 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #d8dce3 75%),
+                linear-gradient(-45deg, transparent 75%, #d8dce3 75%);
+            background-size: 18px 18px;
+            background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+        }
+
+        .canvas-stage.bg-white {
+            background-color: #ffffff;
+        }
+
+        .canvas-stage.bg-black {
+            background-color: #000000;
+        }
+
+        #previewCanvas {
+            display: block;
+            max-width: 100%;
+            max-height: 54vh;
+            width: auto;
+            height: auto;
+        }
+
+        @media (min-width: 1024px) {
+            #previewCanvas {
+                max-height: 72vh;
+            }
+        }
+
+        .quality-box {
+            display: none;
+            width: 100%;
+            max-width: 720px;
+            background-color: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .quality-box.is-visible {
+            display: block;
+        }
+
+        .quality-box strong {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 3px;
+        }
+
+        /* ==========================================================================
+           SEKCJE STEROWANIA (DETAILS)
+           ========================================================================== */
+        details.section-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        details.section-card > summary {
+            list-style: none;
+            min-height: 46px;
+            padding: 10px 14px;
+            background-color: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        details.section-card > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.section-card > summary::after {
+            content: "+";
+            font-family: var(--font-mono);
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+
+        details.section-card[open] > summary {
+            border-bottom: 1px solid var(--border);
+        }
+
+        details.section-card[open] > summary::after {
+            content: "−";
+            color: var(--accent);
+        }
+
+        .section-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* ==========================================================================
+           KONTROLKI (DOTYKOWE MIN. 44PX)
+           ========================================================================== */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .field-label {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .mono-pill {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-primary);
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+        }
+
+        textarea,
+        select,
+        input[type="number"] {
+            width: 100%;
+            min-height: 44px;
+            background-color: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-family: var(--font-ui);
+            font-size: 14px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 104px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        input[type="number"] {
+            width: 88px;
+            min-height: 38px;
+            padding: 6px 8px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            text-align: right;
+        }
+
+        textarea:focus,
+        select:focus,
+        input[type="number"]:focus {
+            border-color: var(--accent);
+        }
+
+        .num-unit {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .unit-lbl {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* Suwaki przyjazne dla palca */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 36px;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            background: var(--border-strong);
+            border-radius: 99px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            margin-top: -8px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg-panel);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            background: var(--border-strong);
+            border-radius: 99px;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg-panel);
+        }
+
+        /* Przełączniki segmentowe */
+        .segmented {
+            display: grid;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            padding: 3px;
+            gap: 4px;
+        }
+
+        .seg-2 { grid-template-columns: repeat(2, 1fr); }
+        .seg-3 { grid-template-columns: repeat(3, 1fr); }
+
+        .seg-btn {
+            min-height: 40px;
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 8px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .seg-btn.is-active {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            font-weight: 600;
+        }
+
+        .seg-btn.mono {
+            font-family: var(--font-mono);
+        }
+
+        /* Presety koszulkowe */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .preset-btn {
+            min-height: 44px;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .preset-btn span {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+
+        .preset-btn.is-active {
+            border-color: var(--accent);
+            background-color: var(--warn-bg);
+        }
+
+        /* Przyciski */
+        .btn {
+            min-height: 44px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-elevated);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn:active {
+            transform: scale(0.985);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-text);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-dashed {
+            border-style: dashed;
+            background-color: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 12.5px;
+        }
+
+        .btn-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* Checkbox */
+        .check-card {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 12px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .check-card span {
+            font-size: 12.5px;
+            color: var(--text-primary);
+        }
+
+        .check-card input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        /* Kolor tekstu */
+        .color-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="color"] {
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-input);
+            padding: 3px;
+            cursor: pointer;
+        }
+
+        .swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--border-strong);
+            cursor: pointer;
+        }
+
+        .swatch.is-active {
+            border-color: var(--accent);
+            transform: scale(1.08);
+        }
+
+        .is-hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           TOAST I MODAL RĘCZNEGO ZAPISU (ANDROID / IFRAME)
+           ========================================================================== */
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1px solid var(--accent);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 250;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast.is-visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(10, 10, 12, 0.88);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 200;
+        }
+
+        .modal-backdrop.is-open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 560px;
+            max-height: 92vh;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-head {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            min-height: 40px;
+            padding: 0 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-elevated);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-hint {
+            background-color: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        .modal-meta {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-secondary);
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            word-break: break-word;
+        }
+
+        .modal-img-stage {
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-strong);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 180px;
+            max-height: 46vh;
+            background-color: #ffffff;
+        }
+
+        .modal-img-stage.is-checker {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(45deg, #d8dce3 25%, transparent 25%),
+                linear-gradient(-45deg, #d8dce3 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #d8dce3 75%),
+                linear-gradient(-45deg, transparent 75%, #d8dce3 75%);
+            background-size: 18px 18px;
+            background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+        }
+
+        .modal-img-stage img {
+            display: block;
+            max-width: 100%;
+            max-height: 46vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            -webkit-touch-callout: default;
+            user-select: auto;
+        }
+
+        .modal-foot {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pasek diagnostyczny (pokazuje się tylko w przypadku błędu JS) -->
+    <div id="diagBar" class="diag-bar" role="alert"></div>
+
+    <!-- Nagłówek -->
+    <header class="top-header">
+        <div class="brand-wrap">
+            <div class="brand-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <line x1="7" y1="8" x2="17" y2="8"></line>
+                    <line x1="7" y1="12" x2="17" y2="12"></line>
+                    <line x1="7" y1="16" x2="13" y2="16"></line>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">Typografia — Blok do Druku</h1>
+                <p class="brand-sub">DTG / DTF / Sitodruk • PNG + pHYs</p>
+            </div>
+        </div>
+        <button id="themeToggle" type="button" class="theme-btn">Motyw: Grafit</button>
+    </header>
+
+    <!-- Główny układ -->
+    <div class="layout">
+
+        <!-- PRAWY / GÓRNY PANEL: PODGLĄD NA ŻYWO -->
+        <main class="preview-pane">
+            <div class="tech-bar">
+                <div id="techMetrics" class="tech-metrics">28.0 × 28.0 cm | 3307 × 3307 px @ 300 DPI</div>
+                <div id="guardPill" class="guard-pill is-ok">
+                    <span class="guard-dot"></span>
+                    <span id="guardPillText">Quality Guard: OK</span>
+                </div>
+            </div>
+
+            <div id="canvasStage" class="canvas-stage bg-checker">
+                <canvas id="previewCanvas"></canvas>
+            </div>
+
+            <div id="qualityBox" class="quality-box" role="alert">
+                <strong>Quality Guard — Ostrzeżenie drukarskie</strong>
+                <span id="qualityBoxMsg"></span>
+            </div>
+        </main>
+
+        <!-- LEWY / DOLNY PANEL: STEROWANIE -->
+        <aside class="controls-pane">
+
+            <!-- 1. TEKST -->
+            <details class="section-card" open>
+                <summary>1. Tekst i Wypełnienie</summary>
+                <div class="section-body">
+                    <div class="field">
+                        <textarea id="textInput" placeholder="Wpisz własne zdania..."></textarea>
+                    </div>
+                    <div class="btn-row-2">
+                        <button id="btnRandomize" type="button" class="btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                            Losuj polskie zdania
+                        </button>
+                        <button id="btnClear" type="button" class="btn">Wyczyść</button>
+                    </div>
+                    <label class="check-card">
+                        <span>Powtarzaj tekst, aby wypełnić cały blok</span>
+                        <input id="loopText" type="checkbox" checked>
+                    </label>
+                </div>
+            </details>
+
+            <!-- 2. FORMAT I DRUK -->
+            <details class="section-card" open>
+                <summary>2. Format i Druk (Koszulki)</summary>
+                <div class="section-body">
+                    <div class="field">
+                        <span class="field-label">Kształt bloku</span>
+                        <div class="segmented seg-2" id="shapeGroup">
+                            <button type="button" class="seg-btn is-active" data-shape="square">Kwadrat (1:1)</button>
+                            <button type="button" class="seg-btn" data-shape="rect">Prostokąt (dowolne boki)</button>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <span class="field-label">Szybkie presety pól nadruku</span>
+                        <div class="preset-grid" id="presetGrid">
+                            <button type="button" class="preset-btn" data-preset="kieszonka">Kieszonka<span>10 × 10 cm</span></button>
+                            <button type="button" class="preset-btn is-active" data-preset="kwadrat">Kwadrat front<span>28 × 28 cm</span></button>
+                            <button type="button" class="preset-btn" data-preset="a4">Przód A4<span>21 × 29.7 cm</span></button>
+                            <button type="button" class="preset-btn" data-preset="a3">Duży front A3<span>29.7 × 42 cm</span></button>
+                            <button type="button" class="preset-btn" data-preset="plecy" style="grid-column: span 2;">Plecy pion<span>30 × 40 cm</span></button>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-head">
+                            <label for="widthRange" class="field-label" id="widthLabel">Bok kwadratu (cm)</label>
+                            <div class="num-unit">
+                                <input id="widthNum" type="number" min="5" max="45" step="0.5" value="28">
+                                <span class="unit-lbl">cm</span>
+                            </div>
+                        </div>
+                        <input id="widthRange" type="range" min="5" max="45" step="0.5" value="28">
+                    </div>
+
+                    <div class="field is-hidden" id="heightField">
+                        <div class="field-head">
+                            <label for="heightRange" class="field-label">Wysokość (cm)</label>
+                            <div class="num-unit">
+                                <input id="heightNum" type="number" min="5" max="55" step="0.5" value="28">
+                                <span class="unit-lbl">cm</span>
+                            </div>
+                        </div>
+                        <input id="heightRange" type="range" min="5" max="55" step="0.5" value="28">
+                    </div>
+
+                    <div class="field">
+                        <span class="field-label">Rozdzielczość eksportu (DPI)</span>
+                        <div class="segmented seg-3" id="dpiGroup">
+                            <button type="button" class="seg-btn mono" data-dpi="150">150 DPI</button>
+                            <button type="button" class="seg-btn mono is-active" data-dpi="300">300 DPI</button>
+                            <button type="button" class="seg-btn mono" data-dpi="360">360 DPI</button>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- 3. TYPOGRAFIA -->
+            <details class="section-card" open>
+                <summary>3. Typografia i Czcionki</summary>
+                <div class="section-body">
+                    <div class="field">
+                        <label for="fontFamily" class="field-label">Krój pisma (polskie znaki)</label>
+                        <select id="fontFamily">
+                            <optgroup label="Gotyckie (Google Fonts PL)">
+                                <option value="Grenze Gotisch" selected>Grenze Gotisch (Variable 100–900)</option>
+                                <option value="Pirata One">Pirata One</option>
+                                <option value="Texturina">Texturina (Variable 100–900)</option>
+                                <option value="MedievalSharp">MedievalSharp</option>
+                                <option value="Almendra">Almendra</option>
+                                <option value="Jacquard 24">Jacquard 24</option>
+                            </optgroup>
+                            <optgroup label="Klasyczne i Szeryfowe">
+                                <option value="Times New Roman">Times New Roman (systemowa)</option>
+                                <option value="Georgia">Georgia (systemowa)</option>
+                                <option value="EB Garamond">EB Garamond</option>
+                                <option value="Playfair Display">Playfair Display</option>
+                                <option value="Courier Prime">Courier Prime</option>
+                            </optgroup>
+                            <optgroup id="customFontGroup" label="Własne czcionki" hidden></optgroup>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <input id="customFontInput" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
+                        <button id="btnUploadFont" type="button" class="btn btn-dashed">
+                            Wgraj własny plik czcionki (.ttf / .otf / .woff2)
+                        </button>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-head">
+                            <label for="fontSizePt" class="field-label">Rozmiar czcionki (punkty druku)</label>
+                            <span id="fontSizeVal" class="mono-pill">18 pt</span>
+                        </div>
+                        <input id="fontSizePt" type="range" min="6" max="72" step="0.5" value="18">
+                    </div>
+
+                    <div class="field">
+                        <div class="field-head">
+                            <label for="fontWeight" class="field-label">Grubość (Weight)</label>
+                            <span id="fontWeightVal" class="mono-pill">400</span>
+                        </div>
+                        <input id="fontWeight" type="range" min="100" max="900" step="100" value="400">
+                    </div>
+
+                    <div class="field">
+                        <div class="field-head">
+                            <label for="lineHeight" class="field-label">Interlinia (Line height)</label>
+                            <span id="lineHeightVal" class="mono-pill">1.20</span>
+                        </div>
+                        <input id="lineHeight" type="range" min="0.85" max="1.80" step="0.05" value="1.20">
+                    </div>
+
+                    <div class="field">
+                        <div class="field-head">
+                            <label for="letterSpacing" class="field-label">Światło międzyliterowe</label>
+                            <span id="letterSpacingVal" class="mono-pill">0</span>
+                        </div>
+                        <input id="letterSpacing" type="range" min="-2" max="10" step="0.5" value="0">
+                    </div>
+
+                    <div class="field">
+                        <label for="alignSelect" class="field-label">Wyrównanie tekstu</label>
+                        <select id="alignSelect">
+                            <option value="justify-all" selected>Justowanie pełne (wraz z ostatnim wierszem)</option>
+                            <option value="justify">Justowanie klasyczne</option>
+                            <option value="left">Do lewej</option>
+                            <option value="center">Wyśrodkowane</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-head">
+                            <span class="field-label">Kolor tekstu</span>
+                            <span id="textColorVal" class="mono-pill">#000000</span>
+                        </div>
+                        <div class="color-wrap">
+                            <input id="textColor" type="color" value="#000000">
+                            <button type="button" class="swatch is-active" data-color="#000000" style="background:#000000" title="Czarny #000000"></button>
+                            <button type="button" class="swatch" data-color="#FFFFFF" style="background:#FFFFFF" title="Biały #FFFFFF"></button>
+                            <button type="button" class="swatch" data-color="#1A1A1A" style="background:#1A1A1A" title="Ciemny grafit #1A1A1A"></button>
+                            <button type="button" class="swatch" data-color="#991B1B" style="background:#991B1B" title="Czerwień #991B1B"></button>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- 4. EKSPORT PNG -->
+            <details class="section-card" open>
+                <summary>4. Eksport PNG (DTG / DTF)</summary>
+                <div class="section-body">
+                    <div class="field">
+                        <span class="field-label">Tło eksportowanego pliku PNG</span>
+                        <div class="segmented seg-3" id="exportBgGroup">
+                            <button type="button" class="seg-btn is-active" data-bg="transparent">Przezroczyste</button>
+                            <button type="button" class="seg-btn" data-bg="white">Białe</button>
+                            <button type="button" class="seg-btn" data-bg="black">Czarne</button>
+                        </div>
+                    </div>
+
+                    <button id="btnDownload" type="button" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Pobierz PNG
+                    </button>
+
+                    <div class="btn-row-2">
+                        <button id="btnShare" type="button" class="btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                            Udostępnij (Telefon)
+                        </button>
+                        <button id="btnModalPreview" type="button" class="btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                            Podgląd obrazu
+                        </button>
+                    </div>
+                </div>
+            </details>
+
+        </aside>
+    </div>
+
+    <!-- Powiadomienie Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Modal ręcznego zapisu (Data URL — działa w 100% w sandboxed iframe na Android Chrome) -->
+    <div id="exportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="modalTitle" class="modal-title">Gotowy obraz PNG</h2>
+                <button id="modalCloseBtn" type="button" class="modal-close">Zamknij</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-hint">
+                    <strong>Zapis na telefonie:</strong> Przytrzymaj obraz palcem i wybierz <em>Pobierz obraz</em> (Chrome) lub <em>Zapisz w Zdjęciach</em> (iOS).
+                </div>
+                <div id="modalMeta" class="modal-meta"></div>
+                <div id="modalImgStage" class="modal-img-stage is-checker">
+                    <img id="modalImg" alt="Wygenerowany blok typograficzny PNG">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <div class="btn-row-2">
+                    <button id="modalDownloadBtn" type="button" class="btn btn-primary">Pobierz plik</button>
+                    <button id="modalShareBtn" type="button" class="btn">Udostępnij</button>
+                </div>
+                <button id="modalFallback150Btn" type="button" class="btn btn-dashed">
+                    Zmniejsz do 150 DPI (jeśli 300/360 DPI jest za ciężkie)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ==========================================================================
+               DIAGNOSTYKA BŁĘDÓW (WIDOCZNA TYLKO W RAZIE WYJĄTKU)
+               ========================================================================== */
+            const diagBar = document.getElementById('diagBar');
+            function showDiagError(msg) {
+                if (!diagBar) return;
+                diagBar.textContent = 'Błąd aplikacji: ' + msg;
+                diagBar.classList.add('is-visible');
+            }
+
+            window.onerror = function (msg) {
+                showDiagError(String(msg));
+            };
+
+            try {
+                /* ==========================================================================
+                   BEZPIECZNY WRAPPER STORAGE (ZERO SECURITYERROR W SANDBOXED IFRAME)
+                   ========================================================================== */
+                const safeStorage = {
+                    get: function (key, fallback) {
+                        try {
+                            const val = window.localStorage.getItem(key);
+                            return val !== null ? val : fallback;
+                        } catch (e) {
+                            return fallback;
+                        }
+                    },
+                    set: function (key, val) {
+                        try {
+                            window.localStorage.setItem(key, val);
+                        } catch (e) {
+                            // Ignoruj w sandboxed iframe
+                        }
+                    }
+                };
+
+                /* ==========================================================================
+                   STAŁE I ZESTAW POLSKICH ZDAŃ
+                   ========================================================================== */
+                const POLISH_SENTENCES = [
+                    "Zażółć gęślą jaźń — powtarzał stary zecer, układając ołowiane czcionki w drewnianej kaszcie.",
+                    "Księżyc wznosił się powoli ponad wilgotną mgłą, rzucając chłodny blask na kamienne schody klasztoru.",
+                    "W ciszy opustoszałej biblioteki słychać było wyłącznie szelest przewracanych kart pergaminu.",
+                    "Późną jesienią liście dębu i buku pokrywają wąską ścieżkę gęstym, szeleszczącym kobiercem.",
+                    "Zegar na ratuszowej wieży wybił północ głębokim, drżącym dźwiękiem, który niósł się nad uśpionym miastem.",
+                    "Światło świecy drgało przy każdym podmuchu wiatru wpadającym przez niedomkniętą okiennicę.",
+                    "W starym rękopisie zachowały się drobne notatki na marginesach, skreślone wyblakłym atramentem.",
+                    "Pociąg pospieszny przemknął przez zaśnieżony wiadukt, zostawiając za sobą smugę białej pary.",
+                    "Każda litera w zwartym bloku tekstu pełni rolę cegły budującej nieruchomą architekturę ciszy.",
+                    "Rzęsisty deszcz bębnił miarowo o ołowiane szyby, rozmywając kontury odległych latarń ulicznych.",
+                    "Na mosiężnej tacy stała porcelanowa filiżanka, z której dawno już ulotnił się zapach gorzkiej kawy.",
+                    "Żaden z podróżnych nie pamiętał dokładnej nazwy miasteczka, w którym zatrzymał się nocny dyliżans.",
+                    "Wiosenny wiatr przyniósł ze sobą woń mokrej ziemi, żywicy oraz kwitnących w sadzie czereśni.",
+                    "Cień starej lipy kładł się ukośnie na brukowanym dziedzińcu, skracając się z każdą godziną.",
+                    "Złocone inicjały na pierwszej karcie kroniki wciąż zachwycały precyzją dawnego rzemiosła.",
+                    "Klucz do ciężkich, dębowych drzwi zaginął przed laty w jednym z zakurzonych kufrów na strychu.",
+                    "Słońce chyliło się ku zachodowi, barwiąc chmury na kolor ciemnej miedzi i głębokiego karmazynu.",
+                    "Ostatnie zdanie rozdziału urwało się w połowie wersu, pozostawiając czytelnika z pytaniem."
+                ];
+
+                const PRESETS = {
+                    kieszonka: { w: 10, h: 10, shape: 'square' },
+                    kwadrat:   { w: 28, h: 28, shape: 'square' },
+                    a4:        { w: 21, h: 29.7, shape: 'rect' },
+                    a3:        { w: 29.7, h: 42, shape: 'rect' },
+                    plecy:     { w: 30, h: 40, shape: 'rect' }
+                };
+
+                function generateRandomText() {
+                    const copy = POLISH_SENTENCES.slice();
+                    for (let i = copy.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        const tmp = copy[i];
+                        copy[i] = copy[j];
+                        copy[j] = tmp;
+                    }
+                    return copy.slice(0, 14).join(' ');
+                }
+
+                /* ==========================================================================
+                   STAN APLIKACJI
+                   ========================================================================== */
+                const state = {
+                    theme: safeStorage.get('typo_theme', 'dark'),
+                    shape: 'square',         // 'square' | 'rect'
+                    widthCm: 28,
+                    heightCm: 28,
+                    dpi: 300,                // 150 | 300 | 360
+                    text: generateRandomText(),
+                    loopText: true,
+                    fontFamily: 'Grenze Gotisch',
+                    fontSizePt: 18,
+                    fontWeight: 400,
+                    lineHeight: 1.20,
+                    letterSpacing: 0,        // -2..10 (1 jednostka = 0.015 em)
+                    align: 'justify-all',    // 'justify-all' | 'justify' | 'left' | 'center'
+                    color: '#000000',
+                    exportBg: 'transparent', // 'transparent' | 'white' | 'black'
+                    isExporting: false
+                };
+
+                let lastExport = {
+                    blob: null,
+                    dataUrl: '',
+                    objectUrl: '',
+                    filename: '',
+                    file: null
+                };
+
+                /* ==========================================================================
+                   REFERENCJE DOM
+                   ========================================================================== */
+                const $ = function (id) { return document.getElementById(id); };
+                const els = {
+                    themeToggle: $('themeToggle'),
+                    techMetrics: $('techMetrics'),
+                    guardPill: $('guardPill'),
+                    guardPillText: $('guardPillText'),
+                    canvasStage: $('canvasStage'),
+                    previewCanvas: $('previewCanvas'),
+                    qualityBox: $('qualityBox'),
+                    qualityBoxMsg: $('qualityBoxMsg'),
+                    textInput: $('textInput'),
+                    btnRandomize: $('btnRandomize'),
+                    btnClear: $('btnClear'),
+                    loopText: $('loopText'),
+                    shapeGroup: $('shapeGroup'),
+                    presetGrid: $('presetGrid'),
+                    widthLabel: $('widthLabel'),
+                    widthNum: $('widthNum'),
+                    widthRange: $('widthRange'),
+                    heightField: $('heightField'),
+                    heightNum: $('heightNum'),
+                    heightRange: $('heightRange'),
+                    dpiGroup: $('dpiGroup'),
+                    fontFamily: $('fontFamily'),
+                    customFontGroup: $('customFontGroup'),
+                    customFontInput: $('customFontInput'),
+                    btnUploadFont: $('btnUploadFont'),
+                    fontSizePt: $('fontSizePt'),
+                    fontSizeVal: $('fontSizeVal'),
+                    fontWeight: $('fontWeight'),
+                    fontWeightVal: $('fontWeightVal'),
+                    lineHeight: $('lineHeight'),
+                    lineHeightVal: $('lineHeightVal'),
+                    letterSpacing: $('letterSpacing'),
+                    letterSpacingVal: $('letterSpacingVal'),
+                    alignSelect: $('alignSelect'),
+                    textColor: $('textColor'),
+                    textColorVal: $('textColorVal'),
+                    exportBgGroup: $('exportBgGroup'),
+                    btnDownload: $('btnDownload'),
+                    btnShare: $('btnShare'),
+                    btnModalPreview: $('btnModalPreview'),
+                    toast: $('toast'),
+                    exportModal: $('exportModal'),
+                    modalCloseBtn: $('modalCloseBtn'),
+                    modalMeta: $('modalMeta'),
+                    modalImgStage: $('modalImgStage'),
+                    modalImg: $('modalImg'),
+                    modalDownloadBtn: $('modalDownloadBtn'),
+                    modalShareBtn: $('modalShareBtn'),
+                    modalFallback150Btn: $('modalFallback150Btn')
+                };
+
+                /* ==========================================================================
+                   POWIADOMIENIA TOAST
+                   ========================================================================== */
+                let toastTimer = null;
+                function showToast(msg) {
+                    if (!els.toast) return;
+                    els.toast.textContent = msg;
+                    els.toast.classList.add('is-visible');
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(function () {
+                        els.toast.classList.remove('is-visible');
+                    }, 3000);
+                }
+
+                /* ==========================================================================
+                   METADANE PNG: CHUNK pHYs + CRC32 (FIZYCZNE DPI)
+                   ========================================================================== */
+                const CRC32_TABLE = (function () {
+                    const table = new Uint32Array(256);
+                    for (let n = 0; n < 256; n++) {
+                        let c = n;
+                        for (let k = 0; k < 8; k++) {
+                            c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+                        }
+                        table[n] = c >>> 0;
+                    }
+                    return table;
+                })();
+
+                function computeCrc32(bytes) {
+                    let crc = 0xffffffff;
+                    for (let i = 0; i < bytes.length; i++) {
+                        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+                    }
+                    return (crc ^ 0xffffffff) >>> 0;
+                }
+
+                function injectPngPhysChunk(pngArrayBuffer, dpi) {
+                    const src = new Uint8Array(pngArrayBuffer);
+                    if (src.length < 33) return src;
+
+                    const ppm = Math.round(dpi / 0.0254);
+                    const phys = new Uint8Array(21);
+                    const view = new DataView(phys.buffer);
+
+                    view.setUint32(0, 9, false);
+                    phys[4] = 0x70; // p
+                    phys[5] = 0x48; // H
+                    phys[6] = 0x59; // Y
+                    phys[7] = 0x73; // s
+                    view.setUint32(8, ppm, false);
+                    view.setUint32(12, ppm, false);
+                    phys[16] = 1;   // metry
+                    const crc = computeCrc32(phys.subarray(4, 17));
+                    view.setUint32(17, crc, false);
+
+                    const out = new Uint8Array(src.length + phys.length);
+                    out.set(src.subarray(0, 33), 0);
+                    out.set(phys, 33);
+                    out.set(src.subarray(33), 33 + phys.length);
+                    return out;
+                }
+
+                /* ==========================================================================
+                   OBLICZENIA GEOMETRII I QUALITY GUARD
+                   ========================================================================== */
+                function getSpecs(overrideDpi) {
+                    const dpi = overrideDpi || state.dpi;
+                    const wCm = state.widthCm;
+                    const hCm = state.shape === 'square' ? state.widthCm : state.heightCm;
+                    const pxW = Math.max(10, Math.round((wCm / 2.54) * dpi));
+                    const pxH = Math.max(10, Math.round((hCm / 2.54) * dpi));
+                    const fontSizePx = state.fontSizePt * (dpi / 72);
+                    const mp = (pxW * pxH) / 1000000;
+                    return { dpi, wCm, hCm, pxW, pxH, fontSizePx, mp };
+                }
+
+                function updateStatusAndGuard() {
+                    const s = getSpecs();
+                    if (els.techMetrics) {
+                        els.techMetrics.textContent =
+                            s.wCm.toFixed(1) + ' × ' + s.hCm.toFixed(1) + ' cm | ' +
+                            s.pxW + ' × ' + s.pxH + ' px @ ' + s.dpi + ' DPI';
+                    }
+
+                    const warnings = [];
+                    if (state.fontSizePt < 8) {
+                        warnings.push('Rozmiar czcionki (' + state.fontSizePt + ' pt) jest poniżej 8 pt — drobne detale mogą się zlać w druku DTF/DTG.');
+                    }
+                    if (s.mp > 16) {
+                        warnings.push('Wynikowy plik ma ' + s.mp.toFixed(1) + ' Mpx (> 16 Mpx). Na telefonie eksport może przekroczyć pamięć — zalecamy 150 DPI lub eksport na komputerze.');
+                    }
+
+                    if (warnings.length > 0) {
+                        if (els.guardPill) {
+                            els.guardPill.classList.remove('is-ok');
+                            els.guardPill.classList.add('is-warn');
+                        }
+                        if (els.guardPillText) els.guardPillText.textContent = 'Quality Guard: Uwaga';
+                        if (els.qualityBox) els.qualityBox.classList.add('is-visible');
+                        if (els.qualityBoxMsg) els.qualityBoxMsg.textContent = warnings.join(' ');
+                    } else {
+                        if (els.guardPill) {
+                            els.guardPill.classList.remove('is-warn');
+                            els.guardPill.classList.add('is-ok');
+                        }
+                        if (els.guardPillText) els.guardPillText.textContent = 'Quality Guard: OK';
+                        if (els.qualityBox) els.qualityBox.classList.remove('is-visible');
+                    }
+                }
+
+                /* ==========================================================================
+                   SILNIK SKŁADU TEKSTU NA CANVAS (IDENTYCZNY UKŁAD DLA KAŻDEGO DPI)
+                   ========================================================================== */
+                function measureWordWidth(ctx, word, spacingPx) {
+                    if (Math.abs(spacingPx) < 0.01) {
+                        return ctx.measureText(word).width;
+                    }
+                    let total = 0;
+                    for (let i = 0; i < word.length; i++) {
+                        total += ctx.measureText(word[i]).width;
+                        if (i < word.length - 1) total += spacingPx;
+                    }
+                    return total;
+                }
+
+                function drawWord(ctx, word, x, y, spacingPx) {
+                    if (Math.abs(spacingPx) < 0.01) {
+                        ctx.fillText(word, x, y);
+                        return;
+                    }
+                    let curX = x;
+                    for (let i = 0; i < word.length; i++) {
+                        const ch = word[i];
+                        ctx.fillText(ch, curX, y);
+                        curX += ctx.measureText(ch).width + spacingPx;
+                    }
+                }
+
+                function layoutLines(ctx, rawText, maxWidth, maxLines, loop, spacingPx) {
+                    const cleaned = (rawText || '').replace(/\s+/g, ' ').trim();
+                    if (!cleaned) return [];
+
+                    const baseWords = cleaned.split(' ');
+                    const spaceWidth = ctx.measureText(' ').width + spacingPx;
+                    const lines = [];
+                    let currentLine = [];
+                    let currentWidth = 0;
+                    let wordIdx = 0;
+                    let safety = 0;
+
+                    while (lines.length < maxLines && safety < 25000) {
+                        safety++;
+                        if (!loop && wordIdx >= baseWords.length) {
+                            if (currentLine.length > 0) lines.push(currentLine);
+                            break;
+                        }
+
+                        const word = baseWords[wordIdx % baseWords.length];
+                        const wordWidth = measureWordWidth(ctx, word, spacingPx);
+
+                        if (currentLine.length === 0) {
+                            currentLine.push({ text: word, width: wordWidth });
+                            currentWidth = wordWidth;
+                            wordIdx++;
+                        } else if (currentWidth + spaceWidth + wordWidth <= maxWidth) {
+                            currentLine.push({ text: word, width: wordWidth });
+                            currentWidth += spaceWidth + wordWidth;
+                            wordIdx++;
+                        } else {
+                            lines.push(currentLine);
+                            currentLine = [];
+                            currentWidth = 0;
+                        }
+                    }
+
+                    return lines;
+                }
+
+                function renderToCanvas(canvas, renderScale, bgMode, overrideDpi) {
+                    if (!canvas) return;
+                    const s = getSpecs(overrideDpi);
+                    const outW = Math.max(10, Math.round(s.pxW * renderScale));
+                    const outH = Math.max(10, Math.round(s.pxH * renderScale));
+
+                    canvas.width = outW;
+                    canvas.height = outH;
+
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return;
+
+                    ctx.save();
+                    ctx.scale(renderScale, renderScale);
+
+                    ctx.clearRect(0, 0, s.pxW, s.pxH);
+                    if (bgMode === 'white') {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, s.pxW, s.pxH);
+                    } else if (bgMode === 'black') {
+                        ctx.fillStyle = '#000000';
+                        ctx.fillRect(0, 0, s.pxW, s.pxH);
+                    }
+
+                    const fontSizePx = s.fontSizePx;
+                    const spacingPx = fontSizePx * (state.letterSpacing * 0.015);
+                    ctx.font = state.fontWeight + ' ' + fontSizePx + 'px "' + state.fontFamily + '", "Times New Roman", serif';
+                    ctx.fillStyle = state.color;
+                    ctx.textBaseline = 'top';
+                    ctx.textAlign = 'left';
+
+                    const lineHeightPx = fontSizePx * state.lineHeight;
+                    const maxLines = Math.max(1, Math.floor((s.pxH - fontSizePx) / lineHeightPx) + 1);
+                    const lines = layoutLines(ctx, state.text, s.pxW, maxLines, state.loopText, spacingPx);
+
+                    if (lines.length === 0) {
+                        ctx.restore();
+                        return;
+                    }
+
+                    let stepY = lineHeightPx;
+                    if (lines.length === maxLines && lines.length > 1) {
+                        stepY = (s.pxH - fontSizePx) / (lines.length - 1);
+                    }
+
+                    const normalSpace = ctx.measureText(' ').width + spacingPx;
+
+                    for (let i = 0; i < lines.length; i++) {
+                        const words = lines[i];
+                        const y = i * stepY;
+                        const isLast = i === lines.length - 1;
+
+                        let totalWordsW = 0;
+                        for (let w = 0; w < words.length; w++) {
+                            totalWordsW += words[w].width;
+                        }
+                        const naturalW = totalWordsW + normalSpace * Math.max(0, words.length - 1);
+
+                        const shouldJustify =
+                            words.length > 1 &&
+                            (state.align === 'justify-all' || (state.align === 'justify' && !isLast));
+
+                        if (shouldJustify) {
+                            const gap = (s.pxW - totalWordsW) / (words.length - 1);
+                            let curX = 0;
+                            for (let w = 0; w < words.length; w++) {
+                                drawWord(ctx, words[w].text, curX, y, spacingPx);
+                                curX += words[w].width + gap;
+                            }
+                        } else {
+                            let curX = 0;
+                            if (state.align === 'center') {
+                                curX = (s.pxW - naturalW) / 2;
+                            }
+                            for (let w = 0; w < words.length; w++) {
+                                drawWord(ctx, words[w].text, curX, y, spacingPx);
+                                curX += words[w].width + normalSpace;
+                            }
+                        }
+                    }
+
+                    ctx.restore();
+                }
+
+                /* ==========================================================================
+                   SYNCHRONICZNY RENDER PODGLĄDU (BEZ BLOKOWANIA NA DOCUMENT.FONTS)
+                   ========================================================================== */
+                function renderPreview() {
+                    updateStatusAndGuard();
+                    const s = getSpecs();
+                    const maxDim = Math.max(s.pxW, s.pxH);
+                    const previewScale = Math.min(1, 1000 / maxDim);
+
+                    // Podgląd zawsze z przezroczystym płótnem — tło (szachownica / białe / czarne) kontroluje CSS stage
+                    renderToCanvas(els.previewCanvas, previewScale, 'transparent');
+
+                    if (els.canvasStage) {
+                        els.canvasStage.classList.remove('bg-checker', 'bg-white', 'bg-black');
+                        if (state.exportBg === 'white') {
+                            els.canvasStage.classList.add('bg-white');
+                        } else if (state.exportBg === 'black') {
+                            els.canvasStage.classList.add('bg-black');
+                        } else {
+                            els.canvasStage.classList.add('bg-checker');
+                        }
+                    }
+                }
+
+                /* ==========================================================================
+                   NIEZAWODNY EKSPORT PNG (BLOB + DATA URL + WEB SHARE + MODAL)
+                   ========================================================================== */
+                function blobToDataUrl(blob) {
+                    return new Promise(function (resolve, reject) {
+                        const reader = new FileReader();
+                        reader.onloadend = function () { resolve(reader.result); };
+                        reader.onerror = function () { reject(new Error('Błąd odczytu pliku.')); };
+                        reader.readAsDataURL(blob);
+                    });
+                }
+
+                function setExportBusy(busy) {
+                    state.isExporting = busy;
+                    if (els.btnDownload) els.btnDownload.disabled = busy;
+                    if (els.btnShare) els.btnShare.disabled = busy;
+                    if (els.btnModalPreview) els.btnModalPreview.disabled = busy;
+                }
+
+                async function buildPngAsset(overrideDpi) {
+                    const s = getSpecs(overrideDpi);
+                    showToast('Generowanie PNG ' + s.pxW + '×' + s.pxH + ' px (' + s.dpi + ' DPI)...');
+                    await new Promise(function (r) { setTimeout(r, 30); });
+
+                    const offscreen = document.createElement('canvas');
+                    renderToCanvas(offscreen, 1.0, state.exportBg, s.dpi);
+
+                    const rawBlob = await new Promise(function (resolve) {
+                        try {
+                            offscreen.toBlob(function (b) { resolve(b); }, 'image/png');
+                        } catch (e) {
+                            resolve(null);
+                        }
+                    });
+
+                    if (!rawBlob || rawBlob.size < 200) {
+                        throw new Error('MEMORY_LIMIT');
+                    }
+
+                    const rawBuf = await rawBlob.arrayBuffer();
+                    const withPhys = injectPngPhysChunk(rawBuf, s.dpi);
+                    const finalBlob = new Blob([withPhys], { type: 'image/png' });
+                    const dataUrl = await blobToDataUrl(finalBlob);
+
+                    const wStr = Number.isInteger(s.wCm) ? s.wCm : s.wCm.toFixed(1);
+                    const hStr = Number.isInteger(s.hCm) ? s.hCm : s.hCm.toFixed(1);
+                    const filename = 'blok-' + wStr + 'x' + hStr + 'cm-' + s.dpi + 'dpi-' + state.exportBg + '.png';
+
+                    let objectUrl = '';
+                    try {
+                        objectUrl = URL.createObjectURL(finalBlob);
+                        const oldUrl = lastExport.objectUrl;
+                        if (oldUrl) {
+                            setTimeout(function () {
+                                try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+                            }, 60000);
+                        }
+                    } catch (e) {
+                        objectUrl = dataUrl;
+                    }
+
+                    let fileObj = null;
+                    try {
+                        fileObj = new File([finalBlob], filename, { type: 'image/png' });
+                    } catch (e) {
+                        fileObj = null;
+                    }
+
+                    lastExport = {
+                        blob: finalBlob,
+                        dataUrl: dataUrl,
+                        objectUrl: objectUrl,
+                        filename: filename,
+                        file: fileObj,
+                        specs: s
+                    };
+
+                    return lastExport;
+                }
+
+                function openManualModal(asset) {
+                    if (!els.exportModal || !els.modalImg) return;
+                    const mb = (asset.blob.size / (1024 * 1024)).toFixed(2);
+                    if (els.modalMeta) {
+                        els.modalMeta.textContent =
+                            asset.filename + ' • ' + asset.specs.pxW + ' × ' + asset.specs.pxH +
+                            ' px @ ' + asset.specs.dpi + ' DPI (' + mb + ' MB)';
+                    }
+                    if (els.modalImgStage) {
+                        els.modalImgStage.classList.toggle('is-checker', state.exportBg === 'transparent');
+                    }
+                    els.modalImg.src = asset.dataUrl;
+                    els.exportModal.classList.add('is-open');
+                }
+
+                function triggerDownload(asset) {
+                    try {
+                        const a = document.createElement('a');
+                        a.href = asset.objectUrl || asset.dataUrl;
+                        a.download = asset.filename;
+                        a.rel = 'noopener';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        showToast('Rozpoczęto pobieranie. Jeśli przeglądarka blokuje zapis, użyj „Podgląd obrazu”.');
+                    } catch (e) {
+                        openManualModal(asset);
+                    }
+                }
+
+                async function triggerShare(asset) {
+                    try {
+                        if (asset.file && navigator.share && navigator.canShare && navigator.canShare({ files: [asset.file] })) {
+                            await navigator.share({
+                                files: [asset.file],
+                                title: 'Typografia — Blok do Druku',
+                                text: 'Plik PNG: ' + asset.filename
+                            });
+                            showToast('Udostępniono plik PNG.');
+                            return;
+                        }
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                    showToast('Udostępnianie niedostępne w tym oknie — otwieram podgląd do zapisu ręcznego.');
+                    openManualModal(asset);
+                }
+
+                async function runExport(mode, overrideDpi) {
+                    if (state.isExporting) return;
+                    setExportBusy(true);
+                    try {
+                        const asset = await buildPngAsset(overrideDpi);
+                        if (mode === 'download') {
+                            triggerDownload(asset);
+                        } else if (mode === 'share') {
+                            await triggerShare(asset);
+                        } else {
+                            openManualModal(asset);
+                            showToast('Przytrzymaj obraz palcem, aby zapisać.');
+                        }
+                    } catch (err) {
+                        if (err && err.message === 'MEMORY_LIMIT') {
+                            showToast('Brak pamięci dla tej rozdzielczości! Spróbuj 150 DPI.');
+                        } else {
+                            showToast('Nie udało się wygenerować pliku PNG.');
+                        }
+                    } finally {
+                        setExportBusy(false);
+                    }
+                }
+
+                /* ==========================================================================
+                   SYNCHRONIZACJA UI I ZDARZENIA
+                   ========================================================================== */
+                function applyTheme(theme) {
+                    state.theme = theme === 'light' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', state.theme);
+                    if (els.themeToggle) {
+                        els.themeToggle.textContent = state.theme === 'dark' ? 'Motyw: Grafit' : 'Motyw: Ciepły papier';
+                    }
+                    safeStorage.set('typo_theme', state.theme);
+                }
+
+                function syncShapeUI() {
+                    const isSquare = state.shape === 'square';
+                    if (els.heightField) els.heightField.classList.toggle('is-hidden', isSquare);
+                    if (els.widthLabel) els.widthLabel.textContent = isSquare ? 'Bok kwadratu (cm)' : 'Szerokość (cm)';
+                    if (els.shapeGroup) {
+                        els.shapeGroup.querySelectorAll('.seg-btn').forEach(function (b) {
+                            b.classList.toggle('is-active', b.dataset.shape === state.shape);
+                        });
+                    }
+                    if (els.widthRange) els.widthRange.value = state.widthCm;
+                    if (els.widthNum) els.widthNum.value = state.widthCm;
+                    if (els.heightRange) els.heightRange.value = state.heightCm;
+                    if (els.heightNum) els.heightNum.value = state.heightCm;
+                }
+
+                function clearPresetHighlight() {
+                    if (!els.presetGrid) return;
+                    els.presetGrid.querySelectorAll('.preset-btn').forEach(function (b) {
+                        b.classList.remove('is-active');
+                    });
+                }
+
+                // Motyw
+                if (els.themeToggle) {
+                    els.themeToggle.addEventListener('click', function () {
+                        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                    });
+                }
+
+                // Tekst
+                if (els.textInput) {
+                    els.textInput.value = state.text;
+                    els.textInput.addEventListener('input', function (e) {
+                        state.text = e.target.value;
+                        renderPreview();
+                    });
+                }
+
+                if (els.btnRandomize) {
+                    els.btnRandomize.addEventListener('click', function () {
+                        state.text = generateRandomText();
+                        if (els.textInput) els.textInput.value = state.text;
+                        renderPreview();
+                    });
+                }
+
+                if (els.btnClear) {
+                    els.btnClear.addEventListener('click', function () {
+                        state.text = '';
+                        if (els.textInput) {
+                            els.textInput.value = '';
+                            els.textInput.focus();
+                        }
+                        renderPreview();
+                    });
+                }
+
+                if (els.loopText) {
+                    els.loopText.addEventListener('change', function (e) {
+                        state.loopText = e.target.checked;
+                        renderPreview();
+                    });
+                }
+
+                // Kształt
+                if (els.shapeGroup) {
+                    els.shapeGroup.addEventListener('click', function (e) {
+                        const btn = e.target.closest('.seg-btn');
+                        if (!btn) return;
+                        state.shape = btn.dataset.shape;
+                        if (state.shape === 'square') {
+                            state.heightCm = state.widthCm;
+                        }
+                        clearPresetHighlight();
+                        syncShapeUI();
+                        renderPreview();
+                    });
+                }
+
+                // Presety koszulkowe
+                if (els.presetGrid) {
+                    els.presetGrid.addEventListener('click', function (e) {
+                        const btn = e.target.closest('.preset-btn');
+                        if (!btn) return;
+                        const p = PRESETS[btn.dataset.preset];
+                        if (!p) return;
+                        state.widthCm = p.w;
+                        state.heightCm = p.h;
+                        state.shape = p.shape;
+                        clearPresetHighlight();
+                        btn.classList.add('is-active');
+                        syncShapeUI();
+                        renderPreview();
+                    });
+                }
+
+                // Szerokość i wysokość
+                function setWidthCm(val) {
+                    const num = parseFloat(val);
+                    if (isNaN(num)) return;
+                    state.widthCm = Math.min(45, Math.max(5, num));
+                    if (state.shape === 'square') state.heightCm = state.widthCm;
+                    clearPresetHighlight();
+                    syncShapeUI();
+                    renderPreview();
+                }
+
+                function setHeightCm(val) {
+                    const num = parseFloat(val);
+                    if (isNaN(num)) return;
+                    state.heightCm = Math.min(55, Math.max(5, num));
+                    clearPresetHighlight();
+                    syncShapeUI();
+                    renderPreview();
+                }
+
+                if (els.widthRange) els.widthRange.addEventListener('input', function (e) { setWidthCm(e.target.value); });
+                if (els.widthNum) els.widthNum.addEventListener('change', function (e) { setWidthCm(e.target.value); });
+                if (els.heightRange) els.heightRange.addEventListener('input', function (e) { setHeightCm(e.target.value); });
+                if (els.heightNum) els.heightNum.addEventListener('change', function (e) { setHeightCm(e.target.value); });
+
+                // DPI
+                if (els.dpiGroup) {
+                    els.dpiGroup.addEventListener('click', function (e) {
+                        const btn = e.target.closest('.seg-btn');
+                        if (!btn) return;
+                        state.dpi = parseInt(btn.dataset.dpi, 10) || 300;
+                        els.dpiGroup.querySelectorAll('.seg-btn').forEach(function (b) {
+                            b.classList.toggle('is-active', b === btn);
+                        });
+                        renderPreview();
+                    });
+                }
+
+                // Czcionka
+                if (els.fontFamily) {
+                    els.fontFamily.addEventListener('change', function (e) {
+                        state.fontFamily = e.target.value;
+                        renderPreview();
+                        try {
+                            if (document.fonts && document.fonts.load) {
+                                document.fonts.load(state.fontWeight + ' 24px "' + state.fontFamily + '"').then(renderPreview).catch(function () {});
+                            }
+                        } catch (err) {}
+                    });
+                }
+
+                // Własny plik czcionki
+                if (els.btnUploadFont && els.customFontInput) {
+                    els.btnUploadFont.addEventListener('click', function () {
+                        els.customFontInput.click();
+                    });
+                    els.customFontInput.addEventListener('change', async function (e) {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const name = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9\s\-_]/g, '').trim() || 'WlasnyFont';
+                        try {
+                            const buf = await file.arrayBuffer();
+                            const ff = new FontFace(name, buf);
+                            await ff.load();
+                            document.fonts.add(ff);
+
+                            if (els.customFontGroup) {
+                                els.customFontGroup.hidden = false;
+                                const opt = document.createElement('option');
+                                opt.value = name;
+                                opt.textContent = name + ' (własny plik)';
+                                els.customFontGroup.appendChild(opt);
+                            }
+                            state.fontFamily = name;
+                            if (els.fontFamily) els.fontFamily.value = name;
+                            renderPreview();
+                            showToast('Załadowano czcionkę: ' + name);
+                        } catch (err) {
+                            showToast('Nie udało się wczytać pliku czcionki.');
+                        }
+                        e.target.value = '';
+                    });
+                }
+
+                // Rozmiar, waga, interlinia, światło, wyrównanie
+                if (els.fontSizePt) {
+                    els.fontSizePt.addEventListener('input', function (e) {
+                        state.fontSizePt = parseFloat(e.target.value);
+                        if (els.fontSizeVal) els.fontSizeVal.textContent = state.fontSizePt + ' pt';
+                        renderPreview();
+                    });
+                }
+
+                if (els.fontWeight) {
+                    els.fontWeight.addEventListener('input', function (e) {
+                        state.fontWeight = parseInt(e.target.value, 10);
+                        if (els.fontWeightVal) els.fontWeightVal.textContent = String(state.fontWeight);
+                        renderPreview();
+                    });
+                }
+
+                if (els.lineHeight) {
+                    els.lineHeight.addEventListener('input', function (e) {
+                        state.lineHeight = parseFloat(e.target.value);
+                        if (els.lineHeightVal) els.lineHeightVal.textContent = state.lineHeight.toFixed(2);
+                        renderPreview();
+                    });
+                }
+
+                if (els.letterSpacing) {
+                    els.letterSpacing.addEventListener('input', function (e) {
+                        state.letterSpacing = parseFloat(e.target.value);
+                        if (els.letterSpacingVal) els.letterSpacingVal.textContent = String(state.letterSpacing);
+                        renderPreview();
+                    });
+                }
+
+                if (els.alignSelect) {
+                    els.alignSelect.addEventListener('change', function (e) {
+                        state.align = e.target.value;
+                        renderPreview();
+                    });
+                }
+
+                // Kolor tekstu
+                function setTextColor(hex) {
+                    state.color = hex;
+                    if (els.textColor) els.textColor.value = hex;
+                    if (els.textColorVal) els.textColorVal.textContent = hex.toUpperCase();
+                    document.querySelectorAll('.swatch').forEach(function (sw) {
+                        sw.classList.toggle('is-active', sw.dataset.color.toUpperCase() === hex.toUpperCase());
+                    });
+                    renderPreview();
+                }
+
+                if (els.textColor) {
+                    els.textColor.addEventListener('input', function (e) { setTextColor(e.target.value); });
+                }
+                document.querySelectorAll('.swatch').forEach(function (sw) {
+                    sw.addEventListener('click', function () { setTextColor(sw.dataset.color); });
+                });
+
+                // Tło eksportu
+                if (els.exportBgGroup) {
+                    els.exportBgGroup.addEventListener('click', function (e) {
+                        const btn = e.target.closest('.seg-btn');
+                        if (!btn) return;
+                        state.exportBg = btn.dataset.bg;
+                        els.exportBgGroup.querySelectorAll('.seg-btn').forEach(function (b) {
+                            b.classList.toggle('is-active', b === btn);
+                        });
+                        renderPreview();
+                    });
+                }
+
+                // 3 przyciski eksportu
+                if (els.btnDownload) els.btnDownload.addEventListener('click', function () { runExport('download'); });
+                if (els.btnShare) els.btnShare.addEventListener('click', function () { runExport('share'); });
+                if (els.btnModalPreview) els.btnModalPreview.addEventListener('click', function () { runExport('modal'); });
+
+                // Modal ręcznego zapisu
+                function closeModal() {
+                    if (els.exportModal) els.exportModal.classList.remove('is-open');
+                }
+                if (els.modalCloseBtn) els.modalCloseBtn.addEventListener('click', closeModal);
+                if (els.exportModal) {
+                    els.exportModal.addEventListener('click', function (e) {
+                        if (e.target === els.exportModal) closeModal();
+                    });
+                }
+                if (els.modalDownloadBtn) {
+                    els.modalDownloadBtn.addEventListener('click', function () {
+                        if (lastExport.blob) triggerDownload(lastExport);
+                    });
+                }
+                if (els.modalShareBtn) {
+                    els.modalShareBtn.addEventListener('click', function () {
+                        if (lastExport.blob) triggerShare(lastExport);
+                    });
+                }
+                if (els.modalFallback150Btn) {
+                    els.modalFallback150Btn.addEventListener('click', function () {
+                        runExport('modal', 150);
+                    });
+                }
+
+                /* ==========================================================================
+                   START APLIKACJI (SYNCHRONICZNY RENDER + ODŚWIEŻENIE PO ZAŁADOWANIU FONTÓW)
+                   ========================================================================== */
+                applyTheme(state.theme);
+                syncShapeUI();
+                renderPreview();
+
+                try {
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(function () {
+                            renderPreview();
+                        }).catch(function () {});
+                    }
+                } catch (err) {}
+
+            } catch (err) {
+                showDiagError(err && err.message ? err.message : String(err));
+            }
+        })();
+    </script>
+</body>
+</html>
