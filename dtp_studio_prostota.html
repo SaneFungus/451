@@ -746,6 +746,44 @@
 
     .note { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
 
+    /* KROK 6: arkusz naklejek A4 */
+    .sheet-list { display: flex; flex-direction: column; gap: 8px; }
+    .sheet-empty { font-size: 12px; color: var(--text-muted); line-height: 1.45; padding: 10px 12px; border: 1px dashed var(--border-light); border-radius: 12px; }
+    .sd-row {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg-card);
+    }
+    .sd-thumb {
+      width: 56px; height: 56px; flex-shrink: 0; object-fit: contain;
+      background: #fff; border-radius: 6px; border: 1px solid var(--border);
+    }
+    .sd-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .sd-name { font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sd-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .sd-line .num-input { width: 64px; height: 38px; font-size: 16px; }
+    .sd-line .act-btn { flex: 0 0 38px; min-height: 38px; padding: 0; font-size: 16px; }
+    .sd-cap { font-size: 11.5px; color: var(--text-muted); }
+    .sd-cap.bad { color: var(--bad); }
+    .sd-del { flex: 0 0 34px !important; min-height: 34px !important; padding: 0 !important; }
+    .sheet-tips { display: flex; flex-direction: column; gap: 8px; }
+    .sheet-tips:empty { display: none; }
+    .tip-card {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border-light); background: var(--bg-card);
+      font-size: 12.5px; line-height: 1.45;
+    }
+    .tip-card.good { border-color: var(--ok); }
+    .tip-card.save { border-color: var(--warn); }
+    .tip-card b { color: var(--text-main); }
+    .tip-card small { color: var(--text-muted); font-size: 11.5px; }
+    .sheet-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .sheet-previews:empty { display: none; }
+    .sp-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .sp-item canvas { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); background: #fff; }
+    .sp-item span { font-size: 11px; color: var(--text-muted); font-family: var(--font-num); }
+
     /* Lupa pipety nad palcem */
     .loupe {
       position: fixed;
@@ -1187,6 +1225,79 @@
               </div>
             </div>
           </div>
+
+          <!-- KROK 6: ARKUSZ NAKLEJEK A4 -->
+          <div class="acc" id="sec-sheet">
+            <button class="acc-head" onclick="toggleSection('sheet')" aria-expanded="false" aria-controls="body-sheet">
+              <span class="acc-num">6</span>
+              <span class="acc-text">
+                <span class="acc-title">Arkusz naklejek A4</span>
+                <span class="acc-sub" id="subSheet">wiele naklejek na jednej kartce</span>
+              </span>
+              <span class="acc-toggle" aria-hidden="true"><span class="t-open">Rozwiń</span><span class="t-close">Zwiń</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="acc-body" id="body-sheet">
+              <p class="field-label">Ułóż naklejki na kartce A4 z papieru samoprzylepnego. Drukarnia tnie <b>gilotyną</b>, więc naklejki stoją w <b>prostych rzędach</b>: najpierw cięcie na poziome pasy, potem każdy pas na naklejki.</p>
+              <div class="act-row">
+                <button class="act-btn" id="btnSheetAddCurrent">➕ Dodaj obecny projekt</button>
+                <button class="act-btn" id="btnSheetAddFiles">📂 Dodaj pliki</button>
+              </div>
+
+              <div class="sheet-list" id="sheetDesignList"></div>
+
+              <details class="more">
+                <summary><span>Kartka i cięcie <small id="sheetLayoutSummary">margines 5 mm, odstęp 2 mm</small></span></summary>
+                <div class="more-body">
+                  <p class="field-label"><b>Margines od brzegu kartki</b> — pas, na którym drukarka nie drukuje. Zapytaj drukarnię; 5 mm to bezpieczne założenie.</p>
+                  <div class="pill-row">
+                    <button type="button" class="pill-btn sheet-margin-btn" data-v="3">3 mm</button>
+                    <button type="button" class="pill-btn sheet-margin-btn" data-v="5">5 mm</button>
+                    <button type="button" class="pill-btn sheet-margin-btn" data-v="10">10 mm</button>
+                    <input id="sheetMarginInput" class="num-input small" type="number" inputmode="decimal" step="0.5" min="0" max="40" value="5" aria-label="Margines od brzegu kartki w mm" />
+                  </div>
+                  <p class="field-label"><b>Odstęp między naklejkami</b>. Przy 0 mm sąsiednie naklejki dzieli jedno cięcie — mieści się więcej, ale krzywe cięcie pokaże pasek sąsiedniej naklejki. Przy 2 mm gilotyna wycina wąski pasek odpadu i brzegi są czyste.</p>
+                  <div class="pill-row">
+                    <button type="button" class="pill-btn sheet-gap-btn" data-v="0">0 mm</button>
+                    <button type="button" class="pill-btn sheet-gap-btn" data-v="2">2 mm</button>
+                    <button type="button" class="pill-btn sheet-gap-btn" data-v="3">3 mm</button>
+                    <input id="sheetGapInput" class="num-input small" type="number" inputmode="decimal" step="0.5" min="0" max="30" value="2" aria-label="Odstęp między naklejkami w mm" />
+                  </div>
+                  <div class="act-row">
+                    <button class="act-btn toggle on" id="btnSheetRotate" title="Naklejki mogą leżeć bokiem, jeśli tak zmieści się ich więcej">Obracaj, gdy zmieści się więcej</button>
+                    <button class="act-btn toggle on" id="btnSheetMarks" title="Krótkie kreski na marginesie pokazują drukarni, gdzie ciąć">Znaczniki cięcia</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="more">
+                <summary><span>Ceny w drukarni <small id="sheetPriceSummary">3,60 zł druk, 5,00 zł cięcie</small></span></summary>
+                <div class="more-body">
+                  <div class="ctrl-label"><span>Druk jednej kartki (zł)</span><input id="sheetPricePrint" class="num-input small" type="number" inputmode="decimal" step="0.01" min="0" value="3.60" aria-label="Cena druku jednej kartki w złotych" /></div>
+                  <div class="ctrl-label"><span>Cięcie gilotyną (zł)</span><input id="sheetPriceCut" class="num-input small" type="number" inputmode="decimal" step="0.01" min="0" value="5.00" aria-label="Cena cięcia w złotych" /></div>
+                  <p class="field-label">Cena cięcia liczona:</p>
+                  <div class="pill-row">
+                    <button type="button" class="pill-btn sheet-cutmode-btn" data-v="sheet">za każdą kartkę</button>
+                    <button type="button" class="pill-btn sheet-cutmode-btn" data-v="order">raz za całe zamówienie</button>
+                  </div>
+                </div>
+              </details>
+
+              <div class="spec-box hidden" id="sheetSummary"></div>
+              <div class="sheet-tips" id="sheetTips"></div>
+              <div class="sheet-previews" id="sheetPreviews"></div>
+
+              <button class="act-btn accent big" id="btnSheetPdf" disabled>⬇ Pobierz PDF A4 dla drukarni</button>
+              <div class="result-card hidden" id="sheetResultCard">
+                <div class="result-head">
+                  <span class="result-name" id="sheetReadyFileName">arkusz.pdf</span>
+                  <span class="result-size" id="sheetReadyFileSize">0 KB</span>
+                </div>
+                <div class="act-row">
+                  <a class="act-btn accent" id="sheetDownloadLink" href="#" download="arkusz.pdf">💾 Zapisz plik</a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -1198,13 +1309,14 @@
           <h2 id="startTitle">Witaj w Studiu Druku</h2>
           <button class="modal-close" onclick="closeStart()" aria-label="Zamknij">✕</button>
         </div>
-        <p class="start-lead">Przygotuj obrazek do druku w dokładnym rozmiarze, w 5 krokach:</p>
+        <p class="start-lead">Przygotuj obrazek do druku w dokładnym rozmiarze, krok po kroku:</p>
         <ol class="start-steps">
           <li><span class="acc-num">1</span><strong>Wczytaj obrazek</strong></li>
           <li><span class="acc-num">2</span><strong>Ustaw rozmiar wydruku</strong></li>
           <li><span class="acc-num">3</span><strong>Ułóż obrazek na kartce</strong></li>
           <li><span class="acc-num">4</span><strong>Wypełnij puste brzegi</strong></li>
           <li><span class="acc-num">5</span><strong>Pobierz plik</strong></li>
+          <li><span class="acc-num">6</span><strong>Ułóż naklejki na arkuszu A4</strong> <small>(gdy potrzebujesz wielu sztuk)</small></li>
         </ol>
         <p class="start-tip">Na podglądzie pomarańczowa ramka to brzeg kartki. Jeden palec przesuwa obrazek, dwa palce go powiększają.</p>
         <button class="start-go" onclick="closeStart(true)">Zaczynam</button>
@@ -1223,6 +1335,7 @@
   </div>
 
   <input id="hiddenFileInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden" />
+  <input id="sheetFileInput" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden" />
 
   <script>
     // Konfiguracja PDF.js Worker
@@ -1429,7 +1542,7 @@
     /**
      * KROKI (ROZWIJANE PANELE) — jak w Logo Studio 451°
      */
-    const SECTIONS = ['plik', 'format', 'fit', 'bleed', 'export'];
+    const SECTIONS = ['plik', 'format', 'fit', 'bleed', 'export', 'sheet'];
 
     function syncSections() {
       SECTIONS.forEach(id => {
@@ -1440,9 +1553,9 @@
       });
     }
 
-    // Kroki 2–5 mają sens dopiero z wczytanym obrazkiem
+    // Kroki 2–5 mają sens dopiero z wczytanym obrazkiem (krok 6 przyjmuje też własne pliki)
     function needsImage(id) {
-      if (id === 'plik' || state.sourceCanvas) return false;
+      if (id === 'plik' || id === 'sheet' || state.sourceCanvas) return false;
       showToast('Najpierw wczytaj obrazek (krok 1)', 'info');
       openSection('plik', true);
       return true;
@@ -1454,6 +1567,7 @@
       syncSections();
       if (state.openSection) scrollToSection(id);
       if (state.openSection === 'export') prepareExportArtifact(false);
+      if (state.openSection === 'sheet') onSheetSectionOpen();
     }
 
     function openSection(id, highlight = false) {
@@ -1462,6 +1576,7 @@
       syncSections();
       scrollToSection(id);
       if (id === 'export') prepareExportArtifact(false);
+      if (id === 'sheet') onSheetSectionOpen();
       if (highlight) {
         const sec = document.getElementById('sec-' + id);
         sec.classList.remove('pulse');
@@ -2742,6 +2857,689 @@
     }
 
     /**
+     * KROK 6: ARKUSZ NAKLEJEK A4 (układanie pod gilotynę, koszty, PDF)
+     *
+     * Układ "półkowy": kartka dzielona jest na poziome pasy, w każdym pasie
+     * naklejki stoją obok siebie. Taki układ da się pociąć gilotyną: najpierw
+     * cięcia przez całą szerokość kartki (pasy), potem każdy pas osobno.
+     */
+    const A4_W_MM = 210;
+    const A4_H_MM = 297;
+    const SHEET_DPI = 300;
+
+    const sheet = {
+      designs: [],          // { id, name, canvas, aspect, w, h, qty, thumbUrl, preview }
+      margin: 5,
+      gap: 2,
+      rotate: true,
+      marks: true,
+      pricePrint: 3.60,
+      priceCut: 5.00,
+      cutMode: 'sheet',     // 'sheet' = za każdą kartkę, 'order' = raz za zamówienie
+      result: null,
+      nextId: 1
+    };
+    let sheetRecalcTimer = null;
+    let sheetPdfUrl = null;
+
+    function plural(n, one, few, many) {
+      if (n === 1) return one;
+      const d = n % 10, t = n % 100;
+      if (d >= 2 && d <= 4 && !(t >= 12 && t <= 14)) return few;
+      return many;
+    }
+    const nArk = (n) => `${n} ${plural(n, 'arkusz', 'arkusze', 'arkuszy')}`;
+    const nNakl = (n) => `${n} ${plural(n, 'naklejka', 'naklejki', 'naklejek')}`;
+    const zl = (v) => v.toFixed(2).replace('.', ',') + ' zł';
+    const mmTxt = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+
+    function sheetUsable() {
+      return { W: A4_W_MM - 2 * sheet.margin, H: A4_H_MM - 2 * sheet.margin };
+    }
+
+    function sheetCost(nSheets) {
+      if (nSheets <= 0) return 0;
+      const cut = sheet.cutMode === 'sheet' ? nSheets * sheet.priceCut : sheet.priceCut;
+      return nSheets * sheet.pricePrint + cut;
+    }
+
+    // Układa naklejki przy ustalonej orientacji każdego wzoru (0 = prosto, 1 = bokiem).
+    // Zwraca listę kartek albo null, gdy któraś naklejka nie mieści się na kartce.
+    function packSheets(designs, qtys, orient) {
+      const { W, H } = sheetUsable();
+      const g = sheet.gap;
+      const EPS = 1e-6;
+      const dims = (i, r) => r ? { w: designs[i].h, h: designs[i].w } : { w: designs[i].w, h: designs[i].h };
+
+      const list = [];
+      designs.forEach((d, i) => { for (let k = 0; k < qtys[i]; k++) list.push(i); });
+      list.sort((a, b) => (dims(b, orient[b]).h - dims(a, orient[a]).h) || (a - b));
+
+      const sheets = []; // { usedH, shelves: [{ y, h, usedW, items: [{ i, x, w, h, r }] }] }
+      for (const i of list) {
+        const opts = sheet.rotate ? [orient[i], 1 - orient[i]] : [orient[i]];
+        let placed = false;
+
+        // 1. Wolne miejsce w istniejącym pasie
+        for (const r of opts) {
+          if (placed) break;
+          const { w, h } = dims(i, r);
+          for (const s of sheets) {
+            if (placed) break;
+            for (const sh of s.shelves) {
+              const x = sh.usedW > 0 ? sh.usedW + g : 0;
+              if (h <= sh.h + EPS && x + w <= W + EPS) {
+                sh.items.push({ i, x, w, h, r });
+                sh.usedW = x + w;
+                placed = true;
+                break;
+              }
+            }
+          }
+        }
+        // 2. Nowy pas na istniejącej kartce
+        for (const r of opts) {
+          if (placed) break;
+          const { w, h } = dims(i, r);
+          if (w > W + EPS) continue;
+          for (const s of sheets) {
+            const y = s.usedH > 0 ? s.usedH + g : 0;
+            if (y + h <= H + EPS) {
+              s.shelves.push({ y, h, usedW: w, items: [{ i, x: 0, w, h, r }] });
+              s.usedH = y + h;
+              placed = true;
+              break;
+            }
+          }
+        }
+        // 3. Nowa kartka
+        for (const r of opts) {
+          if (placed) break;
+          const { w, h } = dims(i, r);
+          if (w <= W + EPS && h <= H + EPS) {
+            sheets.push({ usedH: h, shelves: [{ y: 0, h, usedW: w, items: [{ i, x: 0, w, h, r }] }] });
+            placed = true;
+          }
+        }
+        if (!placed) return null;
+      }
+      return sheets;
+    }
+
+    // Szuka najlepszej orientacji wzorów: najmniej kartek, a przy remisie najmniej zajęta ostatnia.
+    function bestPack(designs, qtys, fixedOrient = null) {
+      const k = designs.length;
+      let combos;
+      if (fixedOrient) combos = [fixedOrient];
+      else if (!sheet.rotate) combos = [new Array(k).fill(0)];
+      else if (k <= 6) {
+        combos = [];
+        for (let m = 0; m < (1 << k); m++) combos.push(Array.from({ length: k }, (_, j) => (m >> j) & 1));
+      } else combos = [new Array(k).fill(0), new Array(k).fill(1)];
+
+      let best = null;
+      for (const o of combos) {
+        const s = packSheets(designs, qtys, o);
+        if (!s) continue;
+        const lastH = s.length ? s[s.length - 1].usedH : 0;
+        if (!best || s.length < best.sheets.length ||
+            (s.length === best.sheets.length && lastH < best.lastH - 1e-6)) {
+          best = { sheets: s, lastH, orient: o };
+        }
+      }
+      return best;
+    }
+
+    // Ile sztuk jednego wzoru zmieści się na jednej kartce
+    function sheetCapacity(d) {
+      const { W, H } = sheetUsable();
+      if (d.w <= 0 || d.h <= 0) return 0;
+      const guess = Math.ceil((W * H) / (d.w * d.h)) + 2;
+      const r = bestPack([d], [guess]);
+      if (!r || !r.sheets.length) return 0;
+      return r.sheets[0].shelves.reduce((n, sh) => n + sh.items.length, 0);
+    }
+
+    const countOn = (s) => s.shelves.reduce((n, sh) => n + sh.items.length, 0);
+
+    function recalcSheet() {
+      const ds = sheet.designs;
+      const qtys = ds.map(d => d.qty);
+      const total = qtys.reduce((a, b) => a + b, 0);
+      ds.forEach(d => { d.capacity = sheetCapacity(d); });
+
+      if (!ds.length || total === 0) {
+        sheet.result = null;
+        renderSheetUI();
+        return;
+      }
+
+      const res = bestPack(ds, qtys);
+      if (!res) {
+        sheet.result = { error: 'Któraś naklejka jest większa niż pole do druku na kartce A4. Zmniejsz ją albo margines.' };
+        renderSheetUI();
+        return;
+      }
+      const N = res.sheets.length;
+      const { W, H } = sheetUsable();
+      const usedArea = ds.reduce((a, d) => a + d.w * d.h * d.qty, 0);
+
+      // Wariant A: dopełnij kartki do pełna (ta sama liczba kartek, ta sama cena)
+      const fillQ = qtys.slice();
+      const active = ds.map((d, i) => i).filter(i => qtys[i] > 0);
+      let guard = 0;
+      while (active.length && guard < 3000) {
+        for (let a = active.length - 1; a >= 0; a--) {
+          const i = active[a];
+          fillQ[i]++;
+          guard++;
+          const r = bestPack(ds, fillQ, res.orient);
+          if (!r || r.sheets.length > N) { fillQ[i]--; active.splice(a, 1); }
+        }
+      }
+      const fillAdded = fillQ.map((q, i) => q - qtys[i]);
+      const fillTotal = fillQ.reduce((a, b) => a + b, 0);
+
+      // Wariant B: zrezygnuj z kilku naklejek, żeby zmieścić się na jednej kartce mniej
+      let trim = null;
+      if (N >= 2) {
+        const tq = qtys.slice();
+        let r = res;
+        guard = 0;
+        while (r && r.sheets.length >= N && guard < 3000) {
+          let pick = -1;
+          tq.forEach((q, i) => { if (q > 0 && (pick < 0 || q > tq[pick])) pick = i; });
+          if (pick < 0) break;
+          tq[pick]--;
+          guard++;
+          r = bestPack(ds, tq, res.orient);
+        }
+        if (r && r.sheets.length < N) {
+          const removed = qtys.map((q, i) => q - tq[i]);
+          trim = { qtys: tq, removed, total: tq.reduce((a, b) => a + b, 0), sheets: r.sheets.length };
+        }
+      }
+
+      sheet.result = {
+        sheets: res.sheets,
+        N,
+        total,
+        cost: sheetCost(N),
+        fillPct: Math.round((usedArea / (N * W * H)) * 100),
+        lastCount: countOn(res.sheets[N - 1]),
+        fill: { qtys: fillQ, added: fillAdded, total: fillTotal },
+        trim
+      };
+      renderSheetUI();
+    }
+
+    function scheduleSheetRecalc() {
+      clearTimeout(sheetRecalcTimer);
+      sheetRecalcTimer = setTimeout(recalcSheet, 150);
+    }
+
+    function listChanges(arr, sign) {
+      return arr.map((n, i) => n > 0 ? `${sign}${n} × ${escapeHtml(sheet.designs[i].name)}` : null)
+        .filter(Boolean).join(', ');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderSheetUI() {
+      const listEl = document.getElementById('sheetDesignList');
+      const ds = sheet.designs;
+
+      // Lista wzorów
+      if (!ds.length) {
+        listEl.innerHTML = `<div class="sheet-empty">Nie ma jeszcze żadnej naklejki. Dodaj obecny projekt z kroków 1–5 albo wczytaj gotowe pliki (PNG, JPG, PDF). Pliki pobrane w kroku 5 mają już właściwy rozmiar w milimetrach.</div>`;
+      } else {
+        const { W, H } = sheetUsable();
+        listEl.innerHTML = ds.map(d => {
+          const tooBig = !((d.w <= W && d.h <= H) || (sheet.rotate && d.h <= W && d.w <= H));
+          const cap = tooBig
+            ? `<span class="sd-cap bad">za duża na kartkę A4 z tym marginesem</span>`
+            : `<span class="sd-cap">na 1 kartce mieści się <b>${d.capacity}</b> szt.</span>`;
+          return `
+            <div class="sd-row" data-id="${d.id}">
+              <img class="sd-thumb" src="${d.thumbUrl}" alt="" />
+              <div class="sd-main">
+                <div class="sd-name" title="${escapeHtml(d.name)}">${escapeHtml(d.name)}</div>
+                <div class="sd-line">
+                  <input class="num-input sd-w" type="number" inputmode="decimal" step="0.1" min="5" value="${roundMm(d.w)}" aria-label="Szerokość naklejki w mm" />
+                  ×
+                  <input class="num-input sd-h" type="number" inputmode="decimal" step="0.1" min="5" value="${roundMm(d.h)}" aria-label="Wysokość naklejki w mm" />
+                  mm
+                </div>
+                ${cap}
+                <div class="sd-line">
+                  <span>Ile sztuk:</span>
+                  <button type="button" class="act-btn sd-minus" aria-label="Jedna mniej">−</button>
+                  <input class="num-input sd-qty" type="number" inputmode="numeric" step="1" min="0" value="${d.qty}" aria-label="Liczba naklejek" />
+                  <button type="button" class="act-btn sd-plus" aria-label="Jedna więcej">+</button>
+                </div>
+              </div>
+              <button type="button" class="act-btn sd-del" aria-label="Usuń ten wzór" title="Usuń ten wzór">✕</button>
+            </div>`;
+        }).join('');
+      }
+
+      // Podpisy ustawień
+      document.getElementById('sheetLayoutSummary').textContent = `margines ${mmTxt(sheet.margin)} mm, odstęp ${mmTxt(sheet.gap)} mm`;
+      document.getElementById('sheetPriceSummary').textContent =
+        `${zl(sheet.pricePrint)} druk, ${zl(sheet.priceCut)} cięcie ${sheet.cutMode === 'sheet' ? 'za kartkę' : 'za zamówienie'}`;
+      document.querySelectorAll('.sheet-margin-btn').forEach(b => b.classList.toggle('active', parseFloat(b.dataset.v) === sheet.margin));
+      document.querySelectorAll('.sheet-gap-btn').forEach(b => b.classList.toggle('active', parseFloat(b.dataset.v) === sheet.gap));
+      document.querySelectorAll('.sheet-cutmode-btn').forEach(b => b.classList.toggle('active', b.dataset.v === sheet.cutMode));
+
+      const sumEl = document.getElementById('sheetSummary');
+      const tipsEl = document.getElementById('sheetTips');
+      const prevEl = document.getElementById('sheetPreviews');
+      const pdfBtn = document.getElementById('btnSheetPdf');
+      const subEl = document.getElementById('subSheet');
+      const res = sheet.result;
+
+      if (!res || res.error) {
+        sumEl.classList.add('hidden');
+        tipsEl.innerHTML = res && res.error ? `<div class="tip-card save">${res.error}</div>` : '';
+        prevEl.innerHTML = '';
+        pdfBtn.disabled = true;
+        subEl.textContent = 'wiele naklejek na jednej kartce';
+        return;
+      }
+
+      // Podsumowanie
+      const perOne = res.cost / res.total;
+      sumEl.classList.remove('hidden');
+      sumEl.innerHTML = `
+        <div><span>Naklejek razem</span><span>${res.total} szt.</span></div>
+        <div><span>Kartek A4 do druku</span><span>${res.N}</span></div>
+        <div><span>Druk</span><span>${res.N} × ${zl(sheet.pricePrint)} = ${zl(res.N * sheet.pricePrint)}</span></div>
+        <div><span>Cięcie gilotyną</span><span>${sheet.cutMode === 'sheet' ? `${res.N} × ${zl(sheet.priceCut)} = ${zl(res.N * sheet.priceCut)}` : zl(sheet.priceCut)}</span></div>
+        <div><span>Razem</span><span class="q-ok-txt">${zl(res.cost)}</span></div>
+        <div><span>Jedna naklejka kosztuje</span><span>${zl(perOne)}</span></div>
+        <div><span>Zajęte miejsce na kartkach</span><span>${res.fillPct}%</span></div>`;
+      subEl.textContent = `${nArk(res.N)} • ${res.total} szt. • ${zl(res.cost)}`;
+
+      // Podpowiedzi
+      const tips = [];
+      const fillExtra = res.fill.total - res.total;
+      if (fillExtra > 0) {
+        const perFill = res.cost / res.fill.total;
+        tips.push(`
+          <div class="tip-card good">
+            <div>Na ${res.N === 1 ? 'kartce' : 'kartkach'} zostało wolne miejsce. <b>Za tę samą cenę (${zl(res.cost)}) zmieścisz ${fillExtra} ${plural(fillExtra, 'naklejkę', 'naklejki', 'naklejek')} więcej</b> — razem ${res.fill.total} szt., po ${zl(perFill)} za sztukę.</div>
+            <small>Dodane: ${listChanges(res.fill.added, '+')}</small>
+            <div class="act-row"><button type="button" class="act-btn accent" data-sheet-apply="fill">Dopełnij kartki do pełna</button></div>
+          </div>`);
+      } else {
+        tips.push(`<div class="tip-card good">Na kartkach nie zmieści się już żadna z tych naklejek — wolne miejsce to tylko wąskie paski.</div>`);
+      }
+      if (res.trim) {
+        const t = res.trim;
+        const removedN = res.total - t.total;
+        const saved = res.cost - sheetCost(t.sheets);
+        tips.push(`
+          <div class="tip-card save">
+            <div>Ostatnia kartka mieści tylko ${nNakl(res.lastCount)}. <b>Jeśli zrezygnujesz z ${removedN} ${plural(removedN, 'naklejki', 'naklejek', 'naklejek')}</b>, wystarczy ${nArk(t.sheets)} i <b>oszczędzisz ${zl(saved)}</b> (razem ${zl(sheetCost(t.sheets))}, po ${zl(sheetCost(t.sheets) / t.total)} za sztukę).</div>
+            <small>Mniej: ${listChanges(t.removed, '−')}</small>
+            <div class="act-row"><button type="button" class="act-btn" data-sheet-apply="trim">Zrezygnuj i oszczędź ${zl(saved)}</button></div>
+          </div>`);
+      }
+      tipsEl.innerHTML = tips.join('');
+
+      // Podgląd kartek
+      prevEl.innerHTML = '';
+      res.sheets.forEach((s, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'sp-item';
+        const c = document.createElement('canvas');
+        drawSheetPreview(c, s, 260);
+        const lab = document.createElement('span');
+        lab.textContent = `Kartka ${idx + 1} • ${countOn(s)} szt.`;
+        wrap.appendChild(c);
+        wrap.appendChild(lab);
+        prevEl.appendChild(wrap);
+      });
+      pdfBtn.disabled = false;
+    }
+
+    // Położenia cięć: poziome przy każdym pasie, pionowe przy naklejkach górnego i dolnego pasa
+    function sheetCutMarks(s) {
+      const m = sheet.margin;
+      const { W } = sheetUsable();
+      const out = [];
+      const markLen = Math.min(5, m - 1.5);
+      if (markLen < 1) return out;
+      const off = 1; // odsunięcie znacznika od pola naklejek
+      const ys = new Set();
+      s.shelves.forEach(sh => { ys.add(m + sh.y); ys.add(m + sh.y + sh.h); });
+      ys.forEach(y => {
+        out.push([m - off - markLen, y, m - off, y]);
+        out.push([m + W + off, y, m + W + off + markLen, y]);
+      });
+      const top = s.shelves[0];
+      const bottom = s.shelves[s.shelves.length - 1];
+      const xsTop = new Set(); top.items.forEach(it => { xsTop.add(m + it.x); xsTop.add(m + it.x + it.w); });
+      const xsBot = new Set(); bottom.items.forEach(it => { xsBot.add(m + it.x); xsBot.add(m + it.x + it.w); });
+      xsTop.forEach(x => out.push([x, m - off - markLen, x, m - off]));
+      const yb = m + bottom.y + bottom.h;
+      xsBot.forEach(x => out.push([x, yb + off, x, yb + off + markLen]));
+      return out;
+    }
+
+    function drawSheetPreview(canvas, s, widthPx) {
+      const k = widthPx / A4_W_MM;
+      canvas.width = Math.round(A4_W_MM * k);
+      canvas.height = Math.round(A4_H_MM * k);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const m = sheet.margin;
+      const { W, H } = sheetUsable();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#c9ced8';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(m * k, m * k, W * k, H * k);
+      ctx.setLineDash([]);
+      ctx.imageSmoothingQuality = 'high';
+      s.shelves.forEach(sh => sh.items.forEach(it => {
+        const d = sheet.designs[it.i];
+        const x = (m + it.x) * k, y = (m + sh.y) * k, w = it.w * k, h = it.h * k;
+        if (it.r) {
+          ctx.save();
+          ctx.translate(x + w, y);
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(d.preview, 0, 0, h, w);
+          ctx.restore();
+        } else {
+          ctx.drawImage(d.preview, x, y, w, h);
+        }
+        ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+        ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      }));
+      if (sheet.marks) {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        sheetCutMarks(s).forEach(([x1, y1, x2, y2]) => {
+          ctx.beginPath();
+          ctx.moveTo(x1 * k, y1 * k);
+          ctx.lineTo(x2 * k, y2 * k);
+          ctx.stroke();
+        });
+      }
+    }
+
+    // Dodanie wzoru z gotowego płótna; wMm/hMm = rozmiar naklejki
+    function addSheetDesign(canvas, name, wMm, hMm, qty) {
+      const { W, H } = sheetUsable();
+      // Za duży plik: zmniejsz proporcjonalnie, żeby zmieścił się na kartce
+      const fitK = Math.min(1, W / Math.max(wMm, 1), H / Math.max(hMm, 1));
+      const fitKr = Math.min(1, W / Math.max(hMm, 1), H / Math.max(wMm, 1));
+      const k = Math.max(fitK, sheet.rotate ? fitKr : 0);
+      if (k < 1) showToast(`"${name}" był większy niż kartka — zmniejszono go`, 'info');
+
+      const mk = (maxPx) => {
+        const s = Math.min(1, maxPx / Math.max(canvas.width, canvas.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(canvas.width * s));
+        c.height = Math.max(1, Math.round(canvas.height * s));
+        const x = c.getContext('2d');
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(canvas, 0, 0, c.width, c.height);
+        return c;
+      };
+      const d = {
+        id: sheet.nextId++,
+        name,
+        canvas,
+        aspect: canvas.width / canvas.height,
+        w: roundMm(wMm * k),
+        h: roundMm(hMm * k),
+        qty: qty == null ? 0 : qty,
+        preview: mk(400),
+        capacity: 0
+      };
+      d.thumbUrl = mk(120).toDataURL('image/png');
+      if (qty == null) d.qty = Math.max(1, sheetCapacity(d)); // na start: jedna pełna kartka
+      sheet.designs.push(d);
+    }
+
+    function addCurrentProjectToSheet() {
+      if (!state.sourceCanvas) {
+        showToast('Najpierw wczytaj obrazek w kroku 1 albo dodaj pliki', 'info');
+        return;
+      }
+      const c = document.createElement('canvas');
+      renderFinalComposition(c);
+      const base = (state.fileName || 'projekt').replace(/\.[^/.]+$/, '');
+      addSheetDesign(c, `${base} ${mmTxt(state.matrixW_mm)}×${mmTxt(state.matrixH_mm)} mm`, state.matrixW_mm, state.matrixH_mm, null);
+      recalcSheet();
+      showToast('Dodano obecny projekt na arkusz', 'success');
+    }
+
+    async function addFilesToSheet(files) {
+      let added = 0;
+      for (const file of files) {
+        try {
+          if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+            const pages = Math.min(pdf.numPages, 20);
+            for (let p = 1; p <= pages; p++) {
+              const page = await pdf.getPage(p);
+              const vp1 = page.getViewport({ scale: 1 });   // 1 punkt PDF = 1/72 cala
+              const vp = page.getViewport({ scale: SHEET_DPI / 72 });
+              const c = document.createElement('canvas');
+              c.width = Math.round(vp.width);
+              c.height = Math.round(vp.height);
+              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+              const nm = pages > 1 ? `${file.name} (str. ${p})` : file.name;
+              addSheetDesign(c, nm, vp1.width * MM_PER_INCH / 72, vp1.height * MM_PER_INCH / 72, null);
+              added++;
+            }
+            if (pdf.numPages > 20) showToast('Z PDF wzięto pierwsze 20 stron', 'info');
+          } else if (file.type.startsWith('image/')) {
+            const url = URL.createObjectURL(file);
+            const img = await new Promise((ok, bad) => {
+              const im = new Image();
+              im.onload = () => ok(im);
+              im.onerror = bad;
+              im.src = url;
+            });
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            c.getContext('2d').drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            // Obrazek bez informacji o rozmiarze: przyjmujemy 300 DPI (tak zapisuje krok 5)
+            addSheetDesign(c, file.name, pxToMm(c.width, SHEET_DPI), pxToMm(c.height, SHEET_DPI), null);
+            added++;
+          }
+        } catch (err) {
+          showToast(`Nie udało się wczytać: ${file.name}`, 'error');
+        }
+      }
+      if (added) {
+        recalcSheet();
+        showToast(`Dodano ${added} ${plural(added, 'wzór', 'wzory', 'wzorów')} na arkusz`, 'success');
+      }
+    }
+
+    function onSheetSectionOpen() {
+      if (!sheet.designs.length && state.sourceCanvas) addCurrentProjectToSheet();
+      else recalcSheet();
+    }
+
+    function applySheetSuggestion(kind) {
+      const res = sheet.result;
+      if (!res) return;
+      const q = kind === 'fill' ? res.fill.qtys : (res.trim && res.trim.qtys);
+      if (!q) return;
+      sheet.designs.forEach((d, i) => { d.qty = q[i]; });
+      recalcSheet();
+      showToast(kind === 'fill' ? 'Kartki dopełnione do pełna' : 'Mniej naklejek — o jedną kartkę taniej', 'success');
+    }
+
+    function rotatedCanvas(src) {
+      const c = document.createElement('canvas');
+      c.width = src.height;
+      c.height = src.width;
+      const x = c.getContext('2d');
+      x.translate(c.width, 0);
+      x.rotate(Math.PI / 2);
+      x.drawImage(src, 0, 0);
+      return c;
+    }
+
+    // Obrazek naklejki w docelowej rozdzielczości, na białym tle (papier jest biały)
+    function designJpeg(d, rotated) {
+      const tw = Math.max(1, Math.round(mmToPx(d.w, SHEET_DPI)));
+      const th = Math.max(1, Math.round(mmToPx(d.h, SHEET_DPI)));
+      const s = Math.min(1, Math.max(tw / d.canvas.width, th / d.canvas.height) * 1.0);
+      let src = d.canvas;
+      if (s < 1) { // nie trzymamy w PDF więcej punktów niż potrzeba do 300 DPI
+        src = document.createElement('canvas');
+        src.width = tw; src.height = th;
+        const x = src.getContext('2d');
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(d.canvas, 0, 0, tw, th);
+      }
+      const flat = document.createElement('canvas');
+      flat.width = src.width; flat.height = src.height;
+      const fx = flat.getContext('2d');
+      fx.fillStyle = '#ffffff';
+      fx.fillRect(0, 0, flat.width, flat.height);
+      fx.drawImage(src, 0, 0);
+      return (rotated ? rotatedCanvas(flat) : flat).toDataURL('image/jpeg', 0.95);
+    }
+
+    async function exportSheetPdf() {
+      const res = sheet.result;
+      if (!res || res.error) return;
+      const btn = document.getElementById('btnSheetPdf');
+      btn.disabled = true;
+      showToast('Tworzę PDF…', 'info');
+      await new Promise(r => setTimeout(r, 30));
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+        const cache = {};
+        const m = sheet.margin;
+        res.sheets.forEach((s, idx) => {
+          if (idx > 0) pdf.addPage('a4', 'p');
+          s.shelves.forEach(sh => sh.items.forEach(it => {
+            const d = sheet.designs[it.i];
+            const key = `d${d.id}_${it.r}`;
+            if (!cache[key]) cache[key] = designJpeg(d, it.r === 1);
+            pdf.addImage(cache[key], 'JPEG', m + it.x, m + sh.y, it.w, it.h, key, 'FAST');
+          }));
+          if (sheet.marks) {
+            pdf.setDrawColor(0, 0, 0);
+            pdf.setLineWidth(0.15);
+            sheetCutMarks(s).forEach(([x1, y1, x2, y2]) => pdf.line(x1, y1, x2, y2));
+          }
+        });
+        const blob = pdf.output('blob');
+        const filename = `arkusz_naklejek_A4_${res.N}ark_${res.total}szt.pdf`;
+        if (sheetPdfUrl) URL.revokeObjectURL(sheetPdfUrl);
+        sheetPdfUrl = URL.createObjectURL(blob);
+        const link = document.getElementById('sheetDownloadLink');
+        link.href = sheetPdfUrl;
+        link.download = filename;
+        document.getElementById('sheetReadyFileName').textContent = filename;
+        document.getElementById('sheetReadyFileSize').textContent = `${Math.max(1, Math.round(blob.size / 1024))} KB`;
+        document.getElementById('sheetResultCard').classList.remove('hidden');
+        link.click();
+        showToast(`Pobieranie: ${filename}`, 'success');
+      } catch (err) {
+        showToast('Błąd tworzenia PDF: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function bindSheetEvents() {
+      const fileInput = document.getElementById('sheetFileInput');
+      document.getElementById('btnSheetAddCurrent').addEventListener('click', addCurrentProjectToSheet);
+      document.getElementById('btnSheetAddFiles').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (files.length) addFilesToSheet(files);
+      });
+
+      // Lista wzorów: rozmiar, liczba sztuk, usuwanie
+      const listEl = document.getElementById('sheetDesignList');
+      const findDesign = (el) => {
+        const row = el.closest('.sd-row');
+        return row ? sheet.designs.find(d => d.id === Number(row.dataset.id)) : null;
+      };
+      listEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const d = findDesign(btn);
+        if (!d) return;
+        if (btn.classList.contains('sd-minus')) d.qty = Math.max(0, d.qty - 1);
+        else if (btn.classList.contains('sd-plus')) d.qty += 1;
+        else if (btn.classList.contains('sd-del')) sheet.designs = sheet.designs.filter(x => x !== d);
+        else return;
+        recalcSheet();
+      });
+      // Zmiany w polach liczymy po wyjściu z pola, żeby lista nie przebudowywała się w trakcie pisania
+      listEl.addEventListener('change', (e) => {
+        const d = findDesign(e.target);
+        if (!d) return;
+        const v = parseFloat(String(e.target.value).replace(',', '.'));
+        if (e.target.classList.contains('sd-qty')) {
+          d.qty = Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0;
+        } else if (e.target.classList.contains('sd-w') && v >= 5) {
+          d.w = roundMm(v);
+          d.h = roundMm(v / d.aspect);
+        } else if (e.target.classList.contains('sd-h') && v >= 5) {
+          d.h = roundMm(v);
+          d.w = roundMm(v * d.aspect);
+        }
+        recalcSheet();
+      });
+
+      const numFrom = (el, min, max, fallback) => {
+        const v = parseFloat(String(el.value).replace(',', '.'));
+        return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+      };
+      const marginInput = document.getElementById('sheetMarginInput');
+      const gapInput = document.getElementById('sheetGapInput');
+      document.querySelectorAll('.sheet-margin-btn').forEach(b => b.addEventListener('click', () => {
+        sheet.margin = parseFloat(b.dataset.v); marginInput.value = sheet.margin; recalcSheet();
+      }));
+      document.querySelectorAll('.sheet-gap-btn').forEach(b => b.addEventListener('click', () => {
+        sheet.gap = parseFloat(b.dataset.v); gapInput.value = sheet.gap; recalcSheet();
+      }));
+      marginInput.addEventListener('input', () => { sheet.margin = numFrom(marginInput, 0, 40, sheet.margin); scheduleSheetRecalc(); });
+      gapInput.addEventListener('input', () => { sheet.gap = numFrom(gapInput, 0, 30, sheet.gap); scheduleSheetRecalc(); });
+
+      const rotBtn = document.getElementById('btnSheetRotate');
+      rotBtn.addEventListener('click', () => { sheet.rotate = !sheet.rotate; rotBtn.classList.toggle('on', sheet.rotate); recalcSheet(); });
+      const marksBtn = document.getElementById('btnSheetMarks');
+      marksBtn.addEventListener('click', () => { sheet.marks = !sheet.marks; marksBtn.classList.toggle('on', sheet.marks); renderSheetUI(); });
+
+      const pPrint = document.getElementById('sheetPricePrint');
+      const pCut = document.getElementById('sheetPriceCut');
+      pPrint.addEventListener('input', () => { sheet.pricePrint = numFrom(pPrint, 0, 10000, sheet.pricePrint); scheduleSheetRecalc(); });
+      pCut.addEventListener('input', () => { sheet.priceCut = numFrom(pCut, 0, 10000, sheet.priceCut); scheduleSheetRecalc(); });
+      document.querySelectorAll('.sheet-cutmode-btn').forEach(b => b.addEventListener('click', () => {
+        sheet.cutMode = b.dataset.v; recalcSheet();
+      }));
+
+      document.getElementById('sheetTips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sheet-apply]');
+        if (btn) applySheetSuggestion(btn.dataset.sheetApply);
+      });
+      document.getElementById('btnSheetPdf').addEventListener('click', exportSheetPdf);
+      renderSheetUI();
+    }
+
+    /**
      * PODPIĘCIE WSZYSTKICH ZDARZEŃ UI
      */
     function bindEvents() {
@@ -3022,6 +3820,7 @@
 
     // Start aplikacji
     bindEvents();
+    bindSheetEvents();
     syncUIWithState();
     renderEditor();
     try {
